@@ -69,7 +69,7 @@ def test_home_is_live_but_delivery_file_stays_offline(upstream):
         assert calls == []
         source = (Path(__file__).resolve().parents[1] / "index.html").read_bytes()
         assert b'<body data-api="" data-workspace-base="http://localhost:3000">' in source
-        for path in ("/assets/home.css", "/assets/home.js"):
+        for path in ("/assets/landing.css", "/assets/home.js"):
             assert request(gateway, path)[0] == 200
         assert calls == []
 

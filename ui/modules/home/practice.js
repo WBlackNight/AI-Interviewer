@@ -47,7 +47,6 @@
       select('#theme-field').hidden = !topicMode;
       select('#resume-field').hidden = topicMode;
       selectAll('#theme-options input').forEach((input) => { input.disabled = busy || (!input.checked && chosen.length >= themeLimit); });
-      select('#form-summary').textContent = summary() + (topicMode && chosen.length ? ' · ' + chosen.join('、') : '');
       error.textContent = '';
     }
 
@@ -75,15 +74,17 @@
         : '经历背景：参与团队项目，负责沟通需求、制定计划并跟进执行。\n希望展开：我采取的行动、遇到的困难与最终结果。';
       resumeText.dispatchEvent(new Event('input'));
     });
-    selectAll('[data-position-entry], [data-topic-entry], [data-practice-mode]').forEach((link) => link.addEventListener('click', () => {
+    select('#stage [data-example-practice]').addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
       if (busy) return;
-      if (link.dataset.positionEntry) { position.value = link.dataset.positionEntry; renderThemes(); }
-      if (link.hasAttribute('data-topic-entry')) form.elements.mode.value = 'topic';
-      if (link.dataset.practiceMode) form.elements.mode.value = link.dataset.practiceMode;
-      if (mode() === 'topic') select('#practice-options').open = true;
-      updateSummary();
+      const url = event.currentTarget.href;
+      if (url !== location.href) history.pushState(null, '', url);
+      restoreIntent();
       form.dispatchEvent(new Event('change', { bubbles: true }));
-    }));
+      select('#cta-title').focus({ preventScroll: true });
+      select('#start').scrollIntoView({ block: 'start' });
+    });
     select('#practice-copy').addEventListener('click', async () => {
       const status = select('#practice-copy-status');
       const url = location.origin + location.pathname + '?' + practiceIntentQuery(intent()) + '#start';
@@ -211,13 +212,13 @@
     });
     if (document.body.dataset.api) {
       submit.textContent = '开始模拟面试';
-      select('.cta-note').textContent = '点击开始后，才会提交所选配置及填写的简历。';
     }
     function restoreIntent() {
       if (busy) return;
       const stored = readPracticeIntent(location.search, catalog, themeLimit);
       position.value = stored.position; difficulty.value = stored.difficulty;
       duration.value = location.search ? stored.duration : '5'; form.elements.mode.value = stored.mode;
+      if (stored.mode === 'topic' || stored.difficulty !== 'mid') select('#practice-options').open = true;
       renderThemes();
       selectAll('#theme-options input').forEach(input => { input.checked = stored.themes.includes(input.value); });
       updateSummary();

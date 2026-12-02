@@ -19,7 +19,7 @@ def test_native_pages_and_assets_are_same_origin(api):
     assert 'id="guide-title"' in guide.text
     assert client.get('/guide.html', follow_redirects=False).headers['location'] == '/guide'
     assert client.get('/assets/guide.js').status_code == 200
-    assert client.get('/assets/home.css').status_code == 200
+    assert client.get('/assets/landing.css').status_code == 200
     assert client.get('/account').status_code == 200
     assert client.get('/account.html?next=%2Fcatalog', follow_redirects=False).headers['location'] == '/account?next=%2Fcatalog'
     interview_id = 'a' * 32
@@ -56,7 +56,7 @@ def test_account_backdrop_and_guide_are_served_same_origin(api):
     image = client.get(asset_path[1])
     assert image.status_code == 200 and image.headers['content-type'] == 'image/webp'
     assert image.content.startswith(b'RIFF') and len(image.content) < 250_000
-    assert 'id="onboarding"' in client.get('/?tour=1').text
+    assert 'id="home-guide"' in client.get('/?tour=1').text
     assert 'href="/?tour=1"' in client.get('/guide').text
 
 

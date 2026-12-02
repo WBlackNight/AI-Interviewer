@@ -10,7 +10,7 @@
 - [account_ui_check.mjs](account_ui_check.mjs)
 - [avatar_crop_check.mjs](avatar_crop_check.mjs)
 - [batch_selection_check.mjs](batch_selection_check.mjs)
-- [carousel_check.mjs](carousel_check.mjs)
+- [feedback_check.mjs](feedback_check.mjs)
 - [home_interaction_check.mjs](home_interaction_check.mjs)
 - [microphone_check.mjs](microphone_check.mjs)
 - [native_home_check.py](native_home_check.py)

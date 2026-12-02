@@ -1,12 +1,8 @@
-/* Exercise source functions with a controlled animation clock and tab events. */
+/* Exercise homepage tabs, form confirmation and resume input. */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const source=readFileSync(new URL('../ui/pages/home.js',import.meta.url),'utf8').replace(/\/\* @module ([a-z]+\/[a-z]+) \*\//g, (_,name)=>readFileSync(new URL('../ui/modules/'+name+'.js',import.meta.url),'utf8'));
-const extract=name=>{
-  const start=source.indexOf('  function '+name+'('),end=source.indexOf('\n  function ',start+5);
-  assert.ok(start>0&&end>start);return source.slice(start,end);
-};
+const homeModule = name => readFileSync(new URL('../ui/modules/home/' + name + '.js', import.meta.url), 'utf8');
 class Node {
   constructor(){this.dataset={};this.events={};this.attributes={};this.hidden=false;this.textContent='';}
   addEventListener(key,fn){this.events[key]=fn;}
@@ -14,33 +10,15 @@ class Node {
   getAttribute(key){return this.attributes[key];}
   focus(){this.focused=true;}
 }
-const nodes=[6,120,3,2].map(target=>{const n=new Node();n.dataset.count=String(target);return n;});
-let callback,clock=0,id=0;const frames=new Map(),motion={matches:false,addEventListener(key,fn){this.change=fn;}};
-vm.runInNewContext(extract('homepageCounts')+'\nhomepageCounts();',{
-  selectAll:()=>nodes,reducedMotion:motion,window:{IntersectionObserver:true},
-  IntersectionObserver:class {constructor(fn){callback=fn;}observe(){}unobserve(){}disconnect(){}},
-  performance:{now:()=>clock},requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),addEventListener(){}
-});
-assert.ok(nodes.every(n=>n.textContent==='0'));
-callback(nodes.map(target=>({target,isIntersecting:true})));
-function advance(time){clock=time;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(time));}
-advance(400);assert.ok(+nodes[1].textContent>0&&+nodes[1].textContent<120);
-advance(1200);assert.deepEqual(nodes.map(n=>+n.textContent),[6,120,3,2]);
-motion.matches=true;motion.change();assert.equal(frames.size,0);
-nodes.forEach(n=>{n.textContent='0';});
-vm.runInNewContext(extract('homepageCounts')+'\nhomepageCounts();',{
-  selectAll:()=>nodes,reducedMotion:motion,cancelAnimationFrame(){},addEventListener(){}
-});
-assert.deepEqual(nodes.map(n=>+n.textContent),[6,120,3,2],'Reduced motion renders final values immediately');
 const tabs=[0,1,2].map(i=>{const n=new Node();n.setAttribute('aria-controls','hero-panel-'+i);return n;});
 const all=new Map();const select=q=>{if(!all.has(q))all.set(q,new Node());return all.get(q);};
-vm.runInNewContext(extract('demoTabs') + extract('heroDemo') + '\nheroDemo();',{selectAll:()=>tabs,select});
+vm.runInNewContext(homeModule('demonstration') + '\nheroDemo();',{selectAll:()=>tabs,select});
 tabs[1].events.click();assert.equal(tabs[1].getAttribute('aria-selected'),'true');assert.equal(select('#hero-panel-0').hidden,true);assert.equal(select('#hero-panel-1').hidden,false);
 assert.equal(select('#hero-panel-1').getAttribute('data-direction'),'next');
-tabs[1].events.keydown({key:'ArrowDown',preventDefault(){}});assert.equal(tabs[2].focused,true);assert.equal(select('#hero-panel-2').hidden,false);
+tabs[1].events.keydown({key:'ArrowRight',preventDefault(){}});assert.equal(tabs[2].focused,true);assert.equal(select('#hero-panel-2').hidden,false);
 tabs[2].events.keydown({key:'Home',preventDefault(){}});assert.equal(tabs[0].focused,true);assert.equal(select('#hero-panel-0').hidden,false);
 assert.equal(select('#hero-panel-0').getAttribute('data-direction'),'previous');
-console.log('Passed: zero start, intermediate/final counts, reduced-motion cleanup, hero clicks and keyboard navigation.');
+console.log('Passed: manual demo tabs, directional animation, and keyboard navigation.');
 
 const fields = new Map();
 const field = key => {
@@ -61,7 +39,7 @@ field('#resume-text').value = '合成项目经验';
 field('#theme-options').replaceChildren = () => {};
 let identity = null;
 const intentSource=readFileSync(new URL('../ui/shared/practiceintent.js',import.meta.url),'utf8');
-vm.runInNewContext(intentSource + extract('practiceForm') + '\npracticeForm();', {
+vm.runInNewContext(intentSource + homeModule('practice') + '\npracticeForm();', {
   notify() {}, select: field, selectAll: () => [], catalog: { java_backend: { name: 'Java 后端', themes: [] } },
   readSession: () => identity, document: { body: { dataset: { api: '/api' } } },
   URLSearchParams, addEventListener(){}, location: { search: '?duration=10' }
@@ -86,29 +64,6 @@ await submit();
 identity = { access_token: 'new-session' };
 field('#preview-confirm').events.click();
 assert.match(field('#form-error').textContent, /登录状态已变化/);
-
-const deviceCode = readFileSync(new URL('../ui/modules/home/navigation.js', import.meta.url), 'utf8');
-const deviceStart = deviceCode.indexOf('  function deviceHome(');
-const deviceSource = deviceCode.slice(deviceStart).split('\n  }')[0] + '\n  }\ndeviceHome();';
-function deviceState(navigator, matches, coarse) {
-  const document = { documentElement: { dataset: {} } };
-  const compactHome = { matches, addEventListener(_, fn) { this.change = fn; } };
-  const touch = { matches: coarse, addEventListener(_, fn) { this.change = fn; } };
-  const label = {};
-  vm.runInNewContext(deviceSource, { navigator, document, compactHome, matchMedia: () => touch, select: () => label });
-  return { dataset: document.documentElement.dataset, compactHome, label };
-}
-const phone = deviceState({ userAgent: 'Android Mobile' }, true, true);
-assert.equal(phone.dataset.device, 'mobile');
-assert.equal(phone.dataset.homeLayout, 'compact');
-assert.match(phone.label.textContent, /手机/);
-const desktop = deviceState({ userAgent: 'Windows' }, false, false);
-assert.equal(desktop.dataset.device, 'desktop');
-desktop.compactHome.matches = true;
-desktop.compactHome.change();
-assert.equal(desktop.dataset.homeLayout, 'compact', 'Narrow desktop uses the mobile layout independently of device type');
-const tablet = deviceState({ platform: 'MacIntel', maxTouchPoints: 5, userAgent: 'Macintosh' }, true, true);
-assert.equal(tablet.dataset.device, 'touch');
 
 const resumeSource = readFileSync(new URL('../ui/modules/home/input.js', import.meta.url), 'utf8');
 const inputDoc = { activeElement: field('#resume-text') };

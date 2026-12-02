@@ -142,6 +142,9 @@
       "route": "/",
       "template": "index.html",
       "script": "home.js",
+      "stylesheet": "landing.css",
+      "style_source": "107-landing.css",
+      "standalone_stylesheet": true,
       "workspace_navigation": false,
       "javascript_budget": 39000
     },

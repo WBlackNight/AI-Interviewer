@@ -71,7 +71,7 @@ def package():
     source.update({'evals/native_home_check.py', 'evals/native_home_gateway.py',
                    'evals/test_native_home_gateway.py'})
     bundles = {
-        'qingzhan-native-home.zip': {'index.html', 'assets/home.css', 'assets/home.js', 'assets/account-menu.js', 'assets/qing-pet.js', 'assets/qing-widget.js', 'assets/onboarding.js', 'assets/README.md'},
+        'qingzhan-native-home.zip': {'index.html', 'assets/home.css', 'assets/landing.css', 'assets/home.js', 'assets/account-menu.js', 'assets/qing-pet.js', 'assets/qing-widget.js', 'assets/README.md'},
         'qingzhan-native-workspace.zip': generated | images | {'assets/README.md'},
         'qingzhan-native-source.zip': source | images,
     }

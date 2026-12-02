@@ -18,17 +18,6 @@ function readSession() {
 			&& Date.parse(value.expires_at) > Date.now() ? value : null;
 	} catch { return null; }
 }
-async function guardedFetch(url, options) {
-	const identity = readSession()?.access_token || '';
-	const response = await fetch(url, options);
-	const read = response.json.bind(response);
-	response.json = async () => {
-		const data = await read();
-		if ((readSession()?.access_token || '') !== identity) throw Object.assign(new Error('会话已变化，请重新读取。'), { status: 401 });
-		return data;
-	};
-	return response;
-}
 async function requestJSON(path, { auth = false, timeout = 10000, signal, ...options } = {}) {
 	const identity = auth ? readSession()?.access_token : '';
 	if (auth && !identity) throw Object.assign(new Error('请先登录后继续。'), { status: 401 });
@@ -123,35 +112,8 @@ function practiceIntentQuery(intent) {
 	}
 	const select = (selector) => document.querySelector(selector);
 	const selectAll = (selector) => Array.from(document.querySelectorAll(selector));
-	const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 	const compactHome = matchMedia('(max-width: 700px), (max-width: 950px) and (pointer: coarse)');
 	const catalog = {"java_backend": {"name": "Java 后端", "group": "技术研发", "summary": "从语言基础到并发、数据存储与服务设计。", "focus": "原理、边界与工程取舍", "count": 20, "themes": ["Java基础", "MySQL", "并发编程", "JVM", "Spring", "Redis", "计算机网络"]}, "python_backend": {"name": "Python 后端", "group": "技术研发", "summary": "围绕 Python、异步编程与接口服务展开。", "focus": "实现思路与可靠性", "count": 20, "themes": ["Python基础", "Web与数据", "异步与并发"]}, "marketing": {"name": "市场营销", "group": "业务与管理", "summary": "练习用户定位、品牌传播与活动效果分析。", "focus": "目标、行动与效果", "count": 20, "themes": ["内容与渠道", "品牌与协作", "用户与定位", "活动与评估"]}, "operations": {"name": "运营管理", "group": "业务与管理", "summary": "梳理流程协作、用户服务与数据增长案例。", "focus": "问题分析与落地改进", "count": 20, "themes": ["数据与增长", "项目与风险", "流程与协作", "服务与改进"]}, "education": {"name": "教育教学", "group": "教育与语言", "summary": "通过教学设计、课堂场景与评价练习表达。", "focus": "情境判断与沟通", "count": 20, "themes": ["教学设计", "沟通与评价", "课堂管理", "教师成长"]}, "english_interview": {"name": "英语面试", "group": "教育与语言", "summary": "用英语讲述经历、职业动机与解决问题的过程。", "focus": "清晰表达与具体案例", "count": 20, "themes": ["Introduction", "Workplace communication", "Career motivation", "Problem solving"]}};
-	function mobileHome() {
-		const start = select('#start');
-		if (!start) return;
-		const hero = select('.hero');
-		const end = start.parentNode;
-		const options = select('#practice-options');
-		function arrange() {
-			const focused = document.activeElement;
-			if (start.contains(focused)) return;
-			if (compactHome.matches) {
-				if (hero.nextElementSibling !== start) hero.after(start);
-			} else if (end.lastElementChild !== start) end.append(start);
-		}
-		arrange();
-		compactHome.addEventListener('change', arrange);
-		start.addEventListener('focusout', event => { if (!start.contains(event.relatedTarget)) queueMicrotask(arrange); });
-		function revealIntent() {
-			const intent = new URLSearchParams(location.search);
-			if (intent.get('mode') === 'topic' || intent.has('theme') || ['easy', 'hard'].includes(intent.get('difficulty'))) options.open = true;
-		}
-		revealIntent();
-		addEventListener('popstate', revealIntent);
-		for (const link of selectAll('.hero-actions [href="#start"]')) {
-			link.addEventListener('click', () => { select('#cta-title').focus({ preventScroll: true }); });
-		}
-	}
 	function navigation() {
 		const header = select('#nav');
 		let pending = false;
@@ -166,27 +128,21 @@ function practiceIntentQuery(intent) {
 	}
 	function workspaceLinks() {
 		const base = (document.body.dataset.workspaceBase || '').replace(/\/$/, '');
-		selectAll('[data-workspace-path]').forEach((link) => { link.href = base + link.dataset.workspacePath; });
+		selectAll('[data-workspace-path]').forEach(link => { link.href = base + link.dataset.workspacePath; });
 	}
-	function deviceHome() {
-		const touch = matchMedia('(pointer: coarse)');
-		const mobileAgent = navigator.userAgentData?.mobile === true ||
-			/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent);
-		const tabletAgent = /iPad|Android/i.test(navigator.userAgent) ||
-			(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-		const label = select('#home-device');
-		function update() {
-			const compact = compactHome.matches;
-			const device = mobileAgent ? 'mobile' :
-				tabletAgent || touch.matches ? 'touch' : 'desktop';
-			document.documentElement.dataset.device = device;
-			document.documentElement.dataset.homeLayout = compact ? 'compact' : 'wide';
-			const prefix = { mobile: '手机 · ', touch: '触屏 · ', desktop: compact ? '' : '电脑 · ' };
-			label.textContent = prefix[device] + (compact ? '移动布局' : '桌面布局');
-		}
-		update();
-		compactHome.addEventListener('change', update);
-		touch.addEventListener('change', update);
+	function homeGuide() {
+		const dialog = select('#home-guide');
+		if (typeof dialog.showModal !== 'function') return;
+		select('.landing-guide').addEventListener('click', event => {
+			if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
+			dialog.showModal();
+		});
+		const url = new URL(location.href);
+		if (url.searchParams.get('tour') !== '1') return;
+		url.searchParams.delete('tour');
+		history.replaceState(history.state, '', url.href);
+		dialog.showModal();
 	}
 	function resumeInput() {
 		const textArea = select('#resume-text');
@@ -214,129 +170,34 @@ function practiceIntentQuery(intent) {
 			if (document.activeElement === textArea) textArea.blur();
 		}, { capture: true });
 	}
-	function demoTabs(tabs, { vertical = false, onChange, autoPlay = false } = {}) {
+	function heroDemo() {
+		const tabs = selectAll('[data-hero-step]');
+		const panels = tabs.map(tab => select('#' + tab.getAttribute('aria-controls')));
 		let current = 0;
-		let reschedule = () => {};
-		function activate(index, focus) {
+		function activate(index) {
 			if (index === current) return;
-			const direction = index > current ? 'next' : 'previous';
+			panels[current].hidden = true;
+			panels[index].setAttribute('data-direction', index > current ? 'next' : 'previous');
+			panels[index].hidden = false;
+			tabs[current].setAttribute('aria-selected', 'false');
+			tabs[current].tabIndex = -1;
+			tabs[index].setAttribute('aria-selected', 'true');
+			tabs[index].tabIndex = 0;
 			current = index;
-			tabs.forEach((tab, position) => {
-				const active = position === index;
-				tab.setAttribute('aria-selected', String(active));
-				tab.tabIndex = active ? 0 : -1;
-				const panel = select('#' + tab.getAttribute('aria-controls'));
-				if (active) panel.setAttribute('data-direction', direction);
-				panel.hidden = !active;
-			});
-			onChange?.(index);
-			if (focus) tabs[index].focus();
-			reschedule();
 		}
 		tabs.forEach((tab, index) => {
-			tab.addEventListener('click', () => activate(index, false));
-			tab.addEventListener('keydown', (event) => {
-				let next = index;
-				if (event.key === 'ArrowRight' || vertical && event.key === 'ArrowDown') next = (index + 1) % tabs.length;
-				else if (event.key === 'ArrowLeft' || vertical && event.key === 'ArrowUp') next = (index + tabs.length - 1) % tabs.length;
+			tab.addEventListener('click', () => activate(index));
+			tab.addEventListener('keydown', event => {
+				let next;
+				if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+				else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
 				else if (event.key === 'Home') next = 0;
 				else if (event.key === 'End') next = tabs.length - 1;
 				else return;
 				event.preventDefault();
-				activate(next, true);
+				activate(next);
+				tabs[next].focus();
 			});
-		});
-		if (autoPlay && typeof IntersectionObserver === 'function') {
-			const root = tabs[0].closest('.hero-visual');
-			let timer, visible = false, hovered = false, focused = false, disposed = false;
-			reschedule = () => {
-				clearTimeout(timer);
-				if (!visible || hovered || focused || disposed || document.hidden || reducedMotion.matches || compactHome.matches) return;
-				timer = setTimeout(() => activate((current + 1) % tabs.length, false), 4800);
-			};
-			const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; reschedule(); }, {threshold: .2});
-			observer.observe(root);
-			root.addEventListener('mouseenter', () => { hovered = true; reschedule(); });
-			root.addEventListener('mouseleave', () => { hovered = false; reschedule(); });
-			root.addEventListener('focusin', () => { focused = true; reschedule(); });
-			root.addEventListener('focusout', event => { focused = root.contains(event.relatedTarget); reschedule(); });
-			document.addEventListener('visibilitychange', reschedule);
-			reducedMotion.addEventListener('change', reschedule);
-			compactHome.addEventListener('change', reschedule);
-			addEventListener('pagehide', () => { disposed = true; clearTimeout(timer); });
-			addEventListener('pageshow', () => { disposed = false; reschedule(); });
-		}
-	}
-	function questionDemo() { demoTabs(selectAll('.demo-tabs [role="tab"]')); }
-	function heroDemo() {
-		const insights = [
-			['从“知道”，到说得有依据。','连接数据结构与查询成本，让思路再往前一步。','范围查询','解释原因与边界'],
-			['沿着遗漏，再问深一点。','从回答里尚未展开的部分，找到下一层追问。','磁盘 IO 与树高度','补上结论背后的原因'],
-			['把复盘，变成下一步。','回看回答和评分要点，把薄弱主题留给下一次练习。','已覆盖 3 / 4 要点','安排一次主题复习']
-		];
-		demoTabs(selectAll('[data-hero-step]'), {
-			vertical: true,
-			autoPlay: true,
-			onChange(index) {
-				['title','copy','now','next'].forEach((key,n) => { select('#hero-insight-' + key).textContent = insights[index][n]; });
-			}
-		});
-	}
-	function homepageCounts() {
-		const nodes = selectAll('[data-count]'), running = new Map();
-		const finish = node => { cancelAnimationFrame(running.get(node)); running.delete(node); node.textContent = node.dataset.count; };
-		function animate(node) {
-			const start = performance.now(), target = Number(node.dataset.count);
-			const frame = now => {
-				const progress = Math.min(1, Math.max(0,(now - start) / 1200));
-				node.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
-				if (progress < 1) running.set(node,requestAnimationFrame(frame)); else running.delete(node);
-			}; running.set(node,requestAnimationFrame(frame));
-		}
-		nodes.forEach(node => { node.textContent = '0'; });
-		if (reducedMotion.matches) { nodes.forEach(finish); return; }
-		let observer;
-		if ('IntersectionObserver' in window) {
-			observer = new IntersectionObserver(entries => entries.forEach(entry => {
-				if (entry.isIntersecting) { observer.unobserve(entry.target); animate(entry.target); }
-			}),{threshold:.3});
-			nodes.forEach(node => observer.observe(node));
-		} else nodes.forEach(animate);
-		function finishAll() { observer?.disconnect(); nodes.forEach(finish); }
-		reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) finishAll(); });
-		addEventListener('pagehide', finishAll);
-	}
-	function revealSections() {
-		if (reducedMotion.matches || !('IntersectionObserver' in window)) return;
-		const observer = new IntersectionObserver((entries) => {
-			entries.forEach((entry) => {
-				if (!entry.isIntersecting) return;
-				entry.target.classList.add('is-in');
-				observer.unobserve(entry.target);
-			});
-		}, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
-		selectAll('[data-reveal]').forEach((element) => observer.observe(element));
-		document.documentElement.classList.add('motion-ready');
-		reducedMotion.addEventListener('change', () => {
-			observer.disconnect();
-			document.documentElement.classList.remove('motion-ready');
-		}, { once: true });
-	}
-	function scoringEvidence() {
-		const reasons = {
-			depth: ['技术深度 · 覆盖了什么', '覆盖三个索引锚点；还没有解释磁盘 IO 与树高度的关系。下一问可以从这里展开。'],
-			expression: ['表达逻辑 · 示例说明', '示例回答51字符，示例按回答长度估算为2.5分，不代表表达质量。'],
-			match: ['岗位匹配 · 示例说明', '锚点覆盖率与回答长度加权为6.3分，不代表岗位胜任力。']
-		};
-		select('.dimension-list').addEventListener('click', (event) => {
-			const button = event.target.closest('button[data-dimension]');
-			if (!button) return;
-			const key = button.dataset.dimension;
-			selectAll('.dimension-list button').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-			selectAll('[data-evidence]').forEach((sentence) => sentence.classList.toggle('is-evidence', key === 'expression' || sentence.dataset.evidence === key));
-			selectAll('.radar-vertices circle').forEach((vertex) => vertex.classList.toggle('is-active', vertex.dataset.dimension === key));
-			select('#evidence-heading').textContent = reasons[key][0];
-			select('#evidence-reason').textContent = reasons[key][1];
 		});
 	}
 	function practiceForm() {
@@ -386,7 +247,6 @@ function practiceIntentQuery(intent) {
 			select('#theme-field').hidden = !topicMode;
 			select('#resume-field').hidden = topicMode;
 			selectAll('#theme-options input').forEach((input) => { input.disabled = busy || (!input.checked && chosen.length >= themeLimit); });
-			select('#form-summary').textContent = summary() + (topicMode && chosen.length ? ' · ' + chosen.join('、') : '');
 			error.textContent = '';
 		}
 		function renderThemes() {
@@ -412,15 +272,17 @@ function practiceIntentQuery(intent) {
 				: '经历背景：参与团队项目，负责沟通需求、制定计划并跟进执行。\n希望展开：我采取的行动、遇到的困难与最终结果。';
 			resumeText.dispatchEvent(new Event('input'));
 		});
-		selectAll('[data-position-entry], [data-topic-entry], [data-practice-mode]').forEach((link) => link.addEventListener('click', () => {
+		select('#stage [data-example-practice]').addEventListener('click', event => {
+			if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			event.preventDefault();
 			if (busy) return;
-			if (link.dataset.positionEntry) { position.value = link.dataset.positionEntry; renderThemes(); }
-			if (link.hasAttribute('data-topic-entry')) form.elements.mode.value = 'topic';
-			if (link.dataset.practiceMode) form.elements.mode.value = link.dataset.practiceMode;
-			if (mode() === 'topic') select('#practice-options').open = true;
-			updateSummary();
+			const url = event.currentTarget.href;
+			if (url !== location.href) history.pushState(null, '', url);
+			restoreIntent();
 			form.dispatchEvent(new Event('change', { bubbles: true }));
-		}));
+			select('#cta-title').focus({ preventScroll: true });
+			select('#start').scrollIntoView({ block: 'start' });
+		});
 		select('#practice-copy').addEventListener('click', async () => {
 			const status = select('#practice-copy-status');
 			const url = location.origin + location.pathname + '?' + practiceIntentQuery(intent()) + '#start';
@@ -542,13 +404,13 @@ function practiceIntentQuery(intent) {
 		});
 		if (document.body.dataset.api) {
 			submit.textContent = '开始模拟面试';
-			select('.cta-note').textContent = '点击开始后，才会提交所选配置及填写的简历。';
 		}
 		function restoreIntent() {
 			if (busy) return;
 			const stored = readPracticeIntent(location.search, catalog, themeLimit);
 			position.value = stored.position; difficulty.value = stored.difficulty;
 			duration.value = location.search ? stored.duration : '5'; form.elements.mode.value = stored.mode;
+			if (stored.mode === 'topic' || stored.difficulty !== 'mid') select('#practice-options').open = true;
 			renderThemes();
 			selectAll('#theme-options input').forEach(input => { input.checked = stored.themes.includes(input.value); });
 			updateSummary();
@@ -558,104 +420,7 @@ function practiceIntentQuery(intent) {
 		resumeControls();
 		submit.disabled = false;
 	}
-	function accountCarousel() {
-		const find = id => select('#carousel-' + id);
-		const defaults = [
-			{ scene: 'discover', title: '找到值得练习的下一题', copy: '探索岗位与主题，选择适合自己的练习方向。', label: '01 / 发现方向', action: '探索题库', href: '/catalog' },
-			{ scene: 'practice', title: '把思路说出来，再往深处问', copy: '文字作答、实时交流或语音输入，按自己的节奏组织答案。', label: '02 / 开始练习', action: '配置一场练习', href: '/#start' },
-			{ scene: 'review', title: '把这一次的收获，留给下一次', copy: '登录后保存练习记录、查看报告，并安排自己的复习计划。', label: '03 / 回看与复习', action: '登录并查看记录', href: '/account?next=%2Fhistory' }
-		];
-		let identity, rows = [], index = 0, generation = 0;
-		function clear() {
-			rows = defaults; index = 0; generation++;
-			find('metrics')?.removeAttribute('data-account-ready');
-			for (const key of ['finished','todo','notes']) find(key).textContent = '0';
-			controls(); show();
-		}
-		function controls() {
-			for (const key of ['prev','next']) find(key).disabled = rows.length < 2;
-		}
-		function show(direction = 0, manual = false) {
-			if (!rows.length) return;
-			if ((readSession()?.access_token || '') !== identity) { refresh(); return; }
-			const row = rows[index], title = document.createElement('h3'), copy = document.createElement('p'), link = document.createElement('a');
-			const art = document.createElement('div'), content = document.createElement('div'), label = document.createElement('p');
-			art.className = 'carousel-art scene-' + (row.scene || 'review'); art.setAttribute('aria-hidden','true');
-			for (let n = 0; n < 3; n++) art.append(document.createElement('span'));
-			content.className = 'carousel-copy'; label.className = 'eyebrow';
-			if (direction) {
-				const movement = direction > 0 ? 'next' : 'previous';
-				art.setAttribute('data-direction', movement);
-				content.setAttribute('data-direction', movement);
-			}
-			title.textContent = row.title || row.position_display_name || row.position;
-			label.textContent = row.label || '你的练习记录';
-			copy.textContent = row.copy || '已保存 ' + row.answer_count + ' 轮 · ' + (row.status === 'finished' ? '已完成' : '继续练习');
-			link.textContent = row.action || (row.status === 'finished' ? '回看报告' : '继续这场练习'); link.className = 'notes-button';
-			link.href = row.href || (row.status === 'finished' ? '/report/' : '/interview/') + row.interview_id;
-			content.append(label, title, copy, link);
-			find('slide').setAttribute('aria-live', manual ? 'polite' : 'off');
-			find('slide').replaceChildren(art, content); find('page').textContent = (index + 1) + ' / ' + rows.length;
-		}
-		function count(key, target, version) {
-			const node = find(key), start = performance.now(); target = Math.max(0, Number(target) || 0);
-			if (reducedMotion.matches) { node.textContent = String(target); return; }
-			const frame = time => {
-				if (version !== generation) return;
-				const progress = reducedMotion.matches ? 1 : Math.min(1, (time - start) / 850);
-				node.textContent = String(Math.round(target * (1 - (1 - progress) ** 3)));
-				if (progress < 1) requestAnimationFrame(frame);
-			}; requestAnimationFrame(frame);
-		}
-		async function refresh() {
-			const account = readSession(), next = account?.access_token || '';
-			if (next === identity) return;
-			identity = next; clear();
-			find('status').textContent = account ? '正在读取练习记录…' : '登录后可以在这里继续练习，也可直接开始。';
-			if (!account) return;
-			const version = generation;
-			try {
-				const response = await guardedFetch('/api/account/dashboard', {cache:'no-store',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer ' + next}});
-				const data = await response.json();
-				if (version !== generation) return;
-				if (!response.ok) throw new Error('记录暂不可用，请到练习概览重试。');
-				const records = [...data.active, ...data.recent].filter(row => row.answer_count > 0 && /^[a-f0-9]{32}$/.test(row.interview_id));
-				rows = records.length ? records : defaults;
-				find('metrics')?.setAttribute('data-account-ready', '');
-				find('status').textContent = records.length ? '当前账户的最近记录，支持手动切换。' : '还没有已作答记录，先跟着指南开始一场练习吧。';
-				count('finished',data.interviews.finished,version);count('todo',data.tasks.todo,version);count('notes',data.notes_with_content,version);
-				controls();
-				show();
-			} catch { if (version === generation) {clear(); find('status').textContent = '暂时无法读取记录，当前展示练习指南。';} }
-		}
-		function move(step, manual = false) {
-			if (rows.length < 2) return;
-			index = (index + step + rows.length) % rows.length;
-			show(step, manual);
-			if (manual) startTimer();
-		}
-		for (const [key, step] of [['prev', -1], ['next', 1]]) find(key).addEventListener('click', () => move(step, true));
-		const carousel = select('.account-carousel');
-		let hovered = false, inView = typeof IntersectionObserver === 'undefined';
-		if (!inView) new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(find('slide'));
-		carousel.addEventListener('mouseenter', () => { hovered = true; });
-		carousel.addEventListener('mouseleave', () => { hovered = false; });
-		carousel.addEventListener('keydown', event => {
-			if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
-			event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1, true);
-		});
-		let timer;
-		function startTimer() { clearInterval(timer); if (compactHome.matches) return; timer=setInterval(()=>{
-			if ((readSession()?.access_token||'')!==identity) {refresh();return;}
-			if (inView && !reducedMotion.matches && !hovered && !document.hidden && !carousel.contains(document.activeElement)) move(1);
-		},4200); }
-		addEventListener('pagehide',()=>clearInterval(timer));
-		compactHome.addEventListener('change', startTimer);
-		addEventListener('account:changed', refresh);
-		addEventListener('account:expired', refresh);
-		addEventListener('focus',refresh);addEventListener('pageshow',()=>{identity=undefined;startTimer();refresh();});startTimer();refresh();
-	}
-	[deviceHome, mobileHome, navigation, heroDemo, homepageCounts, questionDemo, revealSections, scoringEvidence, practiceForm, resumeInput, practicePreview, workspaceLinks, accountCarousel].forEach((initialize) => {
+	[navigation, heroDemo, homeGuide, practiceForm, resumeInput, practicePreview, workspaceLinks].forEach((initialize) => {
 		try { initialize(); }
 		catch { document.documentElement.classList.add('partial-interaction'); }
 	});

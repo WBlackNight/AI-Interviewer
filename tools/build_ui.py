@@ -109,12 +109,12 @@ def outputs():
         if page['key'] == 'home':
             roles = practice['positions']
             options = ''.join('<option value="' + html.escape(key, quote=True) + '">' +
-                              html.escape(item['name']) + ' · ' + str(item['count']) + ' 道练习题</option>'
+                              html.escape(item['name']) + '</option>'
                               for key, item in roles.items())
             text = text.replace('<!-- @position-options -->', options)
             text = text.replace('<!-- @duration-options -->', ''.join(
                 '<option value="' + str(row['minutes']) + '">' + str(row['minutes']) +
-                ' 分钟 · 最多 ' + str(row['question_count']) + ' 题</option>' for row in practice['durations']))
+                ' 分钟</option>' for row in practice['durations']))
             text = text.replace('{{position_count}}', str(len(roles))).replace('{{question_count}}', str(practice['question_count']))
             text = text.replace('{{position_names}}', html.escape('、'.join(item['name'] for item in roles.values())))
         if page['workspace_navigation'] or page['key'] == 'home':
@@ -192,7 +192,10 @@ def outputs():
     for page in manifest['pages']:
         if page.get('stylesheet'):
             assert re.fullmatch(r'[a-z-]+\.css', page['stylesheet'])
-            result[ROOT / 'assets' / page['stylesheet']] = (css + '\n' + stylesheet(page['style_source'])).encode('utf-8')
+            page_css = stylesheet(page['style_source'])
+            if not page.get('standalone_stylesheet'):
+                page_css = css + '\n' + page_css
+            result[ROOT / 'assets' / page['stylesheet']] = page_css.encode('utf-8')
     for name in manifest.get('shared_scripts',[]):
         script=(SOURCE/'shared'/name).read_text(encoding='utf-8')
         script=re.sub(r'/\* @include ([a-z]+) \*/', lambda match: (SOURCE/'shared'/(match[1]+'.js')).read_text(encoding='utf-8'), script)

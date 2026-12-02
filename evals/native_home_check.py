@@ -65,10 +65,10 @@ def check():
     sys.path.insert(0, str(ROOT))
     from tools.build_ui import build
     build(check=True)
-    for name in ("index.html", "assets/home.css", "assets/home.js", "assets/README.md"):
+    for name in ("index.html", "assets/landing.css", "assets/home.js", "assets/README.md"):
         assert (ROOT / name).is_file(), name
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    css = (ROOT / "assets/home.css").read_text(encoding="utf-8")
+    css = (ROOT / "assets/home.css").read_text(encoding="utf-8") + "\n" + (ROOT / "assets/landing.css").read_text(encoding="utf-8")
     script = (ROOT / "assets/home.js").read_text(encoding="utf-8")
     page = Page()
     page.feed(html)
@@ -79,7 +79,7 @@ def check():
     assert not any(tag in ("iframe", "style") or (tag == "img" and "data-account-image" not in attrs and attrs.get("id") not in ("account-captcha-image", "recovery-captcha-image", "profile-avatar")) for tag, attrs in page.elements)
     resources = [attrs.get("src") for tag, attrs in page.elements if tag == "script"]
     resources += [attrs.get("href") for tag, attrs in page.elements if tag == "link" and attrs.get("rel") == "stylesheet"]
-    assert sorted(resource_paths(resources)) == sorted(["assets/home.css", "assets/home.js", "assets/account-menu.js", "assets/qing-pet.js", "assets/onboarding.js"]), resources
+    assert sorted(resource_paths(resources)) == sorted(["assets/home.css", "assets/landing.css", "assets/home.js", "assets/account-menu.js", "assets/qing-pet.js"]), resources
     assert not re.search(r"@import|url\s*\(", css, re.I)
     fixed = re.findall(r'([^{}]+)\{[^{}]*position\s*:\s*fixed', re.sub(r'/\*[\s\S]*?\*/', '', css), re.I)
     assert sorted(selector.strip() for selector in fixed) == sorted(['.app-notice', '.avatar-dialog', '.qing-pet', '.qing-widget-panel']), 'Unexpected viewport-fixed content'
@@ -149,7 +149,8 @@ def check():
         assert all(theme in script for theme in themes)
         assert f'"count": {len(rows)}' in script or f"count: {len(rows)}" in script
         data[position] = {"count": len(rows), "themes": themes}
-    assert sum(item["count"] for item in data.values()) == 120
+    assert f'{len(data)} 个练习方向' in html
+    assert f'{sum(item["count"] for item in data.values())} 道练习题' in html
     sys.path.insert(0, str(ROOT / "backend"))
     from app.domain import Question
     from app.agent.scorer import HeuristicScorer
