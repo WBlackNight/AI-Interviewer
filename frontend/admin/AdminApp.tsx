@@ -155,7 +155,6 @@ export function AdminApp() {
       <div className="admin-main" id="admin-main-content">
         <header className="admin-page-header">
           <div>
-            <p className="admin-eyebrow">平台管理 / {views[route.view]}</p>
             <h1 id="admin-section-title">{views[route.view]}</h1>
             <p>{descriptions[route.view]}</p>
           </div>
@@ -182,21 +181,26 @@ export function AdminApp() {
                   {exporting ? '正在导出…' : '导出 CSV'}
                 </button>
               )}
-            {route.view === 'overview' && (
-              <label>
-                <span className="sr-only">趋势统计时段</span>
-                <select
-                  aria-label="趋势统计时段"
-                  value={route.days}
-                  onChange={(e) => navigate({ days: Number(e.target.value) })}
-                >
-                  {[7, 14, 30, 90].map((days) => (
-                    <option key={days} value={days}>
-                      最近 {days} 天
-                    </option>
-                  ))}
-                </select>
-              </label>
+            {route.view === 'overview' && data.data && (
+              <div className="admin-overview-actions">
+                <a className="notes-button" href="/admin?view=questions&review=pending">
+                  待审校题目
+                </a>
+                <label>
+                  <span className="sr-only">概览统计时段</span>
+                  <select
+                    aria-label="概览统计时段"
+                    value={route.days}
+                    onChange={(e) => navigate({ days: Number(e.target.value) })}
+                  >
+                    {[7, 14, 30, 90].map((days) => (
+                      <option key={days} value={days}>
+                        最近 {days} 天
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             )}
             <button
               className="notes-button"

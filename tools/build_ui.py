@@ -55,7 +55,7 @@ def workspace_navigation(manifest, route, parent=None):
                 (' aria-current="page"' if row['path'] == route else ' aria-current="location"' if row['path'] == parent else '') +
                 '>' + html.escape(row['label']) + '</a>')
 
-    primary_rows = [row for row in manifest['navigation'] if not row.get('group')]
+    primary_rows = [row for row in manifest['navigation'] if not row.get('group') and row['path'] != '/']
     primary = ''.join(link(row) for row in primary_rows)
     groups = {}
     for row in manifest['navigation']:
@@ -65,14 +65,14 @@ def workspace_navigation(manifest, route, parent=None):
                     if row['path'] in (route, parent) and row.get('group')), None)
     panel = ''.join('<div class="workspace-nav-section"><p>' + html.escape(name) + '</p>' +
                     ''.join(link(row) for row in rows) + '</div>' for name, rows in groups.items())
-    short = [{'path': '/#start', 'label': '开始练习'}] + [row for row in primary_rows if row['path'] != '/']
-    panel = ('<div class="workspace-nav-section mobile-nav-primary"><p>开始练习</p>' +
-             ''.join(link(row) for row in short) + '</div>') + panel
+    panel = ('<div class="workspace-nav-section mobile-nav-primary"><p>练习与题库</p>' +
+             ''.join(link(row) for row in primary_rows) + '</div>') + panel
     more = ('<details class="workspace-nav-more" data-navigation-menu><summary' +
             (' data-current-section' if current else '') + '>' +
-            '<span class="desktop-nav-label">更多功能</span><span class="mobile-nav-label">菜单</span>'
+            '<span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span>'
             '</summary><div class="workspace-nav-panel">' + panel + '</div></details>')
-    return '<nav class="notes-nav-links workspace-navigation" aria-label="工作区导航">' + primary + more + '</nav>'
+    start = '<a class="workspace-start-link" href="/#start">开始练习</a>'
+    return '<nav class="notes-nav-links workspace-navigation" aria-label="工作区导航">' + primary + more + start + '</nav>'
 
 
 def add_onboarding(text, page, guide, template):

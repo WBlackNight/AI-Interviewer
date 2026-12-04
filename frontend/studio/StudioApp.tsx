@@ -86,10 +86,7 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
   return (
     <>
       <section className="practice-intro">
-        <div>
-          <h1>文字练习</h1>
-        </div>
-        <p>回答当前问题，完成后查看评分与建议。</p>
+        <h1>文字练习室</h1>
       </section>
       <section className="practice-status" aria-label="练习连接状态">
         <p role="status">
@@ -274,7 +271,6 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
           </div>
           <aside className="practice-sidebar">
             <section className="practice-card">
-              <p className="eyebrow">LAST SAVED ROUND</p>
               <h2>上一轮反馈</h2>
               <p className="practice-last-score">
                 {s.lastScore ? s.lastScore.score.toFixed(1) : '—'}

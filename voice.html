@@ -6,9 +6,9 @@
   <meta name="color-scheme" content="light">
   <title>语音练习室 · 青栈 QINGZHAN</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/assets/home.css?v=d9509825f80d">
+  <link rel="stylesheet" href="/assets/home.css?v=1e1313b9c93a">
   <script src="/assets/voice.js?v=3fb00e22ca99" defer></script>
-<script src="/assets/account-menu.js?v=4bbed3ab08f3" defer></script>
+<script src="/assets/account-menu.js?v=bf3b3429cf2f" defer></script>
 <script src="/assets/qing-pet.js?v=9e57bff8a51c" defer></script>
 <script src="/assets/onboarding.js?v=d5466a75c389" defer></script>
 </head>
@@ -62,7 +62,7 @@
   <details class="user-menu-group"><summary class="user-menu" aria-label="账户与登录"><span class="user-avatar" aria-hidden="true"><img data-account-image hidden alt=""><span data-user-initial>青</span></span><span data-user-name>登录 / 注册</span><span class="mobile-account-label">账户</span></summary><nav class="user-menu-links" aria-label="个人空间"><a href="/account" data-account-entry>登录 / 注册</a><a href="/dashboard" data-account-only hidden>练习概览</a><a href="/account?view=profile" data-account-only hidden>编辑资料</a><a href="/account#security-settings" data-account-only hidden>账户与安全</a><a href="/admin" data-admin-only hidden>管理工作台</a><a href="/guide">使用指南</a></nav></details></div></header>
   <div class="container tour-entry"><p id="tour-hint" hidden>录音结束后自动转写并保存，可以回看识别结果。</p><button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" aria-controls="onboarding" hidden>本页指引</button></div>
   <main id="voice-main" class="container notes-main board-main">
-    <section class="notes-intro board-intro voice-intro"><div><p class="eyebrow">SAY IT IN YOUR OWN WORDS</p><h1>语音作答</h1></div><div><p class="sec-lead">点击开始后，浏览器会询问麦克风权限。</p><p class="notes-boundary">转写后自动保存并评分。代码题使用文字作答。</p></div></section>
+    <section class="notes-intro board-intro voice-intro page-heading"><div><h1>语音作答</h1></div><div><p class="sec-lead">授权麦克风后录制回答，转写会自动保存并评分。</p><p class="notes-boundary">代码题请切换到文字作答。</p></div></section>
     <!-- 服务与连接：配置不等于质量验证，不可用时保留文字入口。 -->
     <section class="studio-connection voice-connection"><p id="voice-status" role="status">正在检查语音服务…</p><button id="voice-sync" type="button" class="notes-button">重新同步</button></section>
     <div class="voice-service"><span class="voice-service-dot" aria-hidden="true"></span><p id="voice-provider" class="notes-boundary"></p><span class="voice-format">语音作答</span></div><p id="voice-error" class="notes-alert" role="alert"></p>

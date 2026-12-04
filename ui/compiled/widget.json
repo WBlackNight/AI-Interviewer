@@ -1,7 +1,7 @@
 {
   "builder": "vite",
   "files": {
-    "frontend/admin/AdminApp.tsx": "ff3a8e3f6dbe5ea2a5d10fca6e5ed5434cd7579017520f3b48f0a9b8cb9ba12e",
+    "frontend/admin/AdminApp.tsx": "f20e51660630fdd8216865b2b13f6515618b00c536d1185ded62a37d474370db",
     "frontend/admin/Charts.tsx": "4ba2e24f4628be7f8ee476ec6b217918e7f54125b9c21f38a13ba1ef39f1576b",
     "frontend/admin/Detail.tsx": "b94701bf6c780005137d96799b6c35b59213e21d9e023a8c140426cf0a3ff6d2",
     "frontend/admin/Filters.tsx": "e59222da28d316e0f49a568b4698a257a6f3e7feddc44d4d070153c9fad2698c",
@@ -14,7 +14,7 @@
     "frontend/admin/state.ts": "595d4ef66adcd0ce455ad9823e69ec25b6ef28742a3f2d0e2282658095b6b6f9",
     "frontend/admin/useAdmin.ts": "502df6476fb54fb8e4f0d8a5f9a8791f50f40a6989e33c8928657ca6c31964c8",
     "frontend/assistant/AnswerText.tsx": "dd0a17c7e596601106fcad8161433cc2bc66d1be63dc6c083b9efef4d339fa5f",
-    "frontend/assistant/AssistantApp.tsx": "78102d2dc7b652870307d57bfc06e9212aaa35ede6b44f0b62a6fd15fd2e1ea9",
+    "frontend/assistant/AssistantApp.tsx": "92ce2f1c62e1874d4196387dbd22be03dfd2c35c8064d17e2c379b0e16713cd0",
     "frontend/assistant/ChatPanel.tsx": "b44ddbaff8b3c926e15ec239fd4abbbd4582936f5b55f78e8ada4f901cc2d2ff",
     "frontend/assistant/LoginPrompt.tsx": "945dd25ef4b26b91828c14dbc96bca9a8c8c5f539297434657bf2d027b5010a3",
     "frontend/assistant/entry.tsx": "8e178082d4d943bcf4198df94ac8d83bd3c5526caf05db5248b6a17b09bde7bd",
@@ -34,7 +34,7 @@
     "frontend/package-lock.json": "db224b69a6b1b39abc2ddabd63cf0e1d37d7c740cf2ff1a78577272c241de8c9",
     "frontend/package.json": "bd30c4764c3ae27544ba3ff70e45aceabcbf19de9a409cfa28b6588ad8f03585",
     "frontend/shared/ErrorBoundary.tsx": "cf3604d110f6527851d49258dba315f77d7917e3bb8f4a389c1a2c46bae97f7b",
-    "frontend/studio/StudioApp.tsx": "2c350f9e2cdf619d0a2a1b1b3b25583fd30fb631476d50d8aaa5d672e5828043",
+    "frontend/studio/StudioApp.tsx": "ed00618ff7b12160bbb0b1c6361765b4e8ff97327ca86a68f7211b07514dd8ba",
     "frontend/studio/entry.tsx": "ec7d7d7536ff2d16e3b30944102289962dbaf856ad19a8971a89bda14920bcd9",
     "frontend/studio/state.ts": "8efee46a1f725f0890988a35b31d2212cd1d7ffde1f7a1b1e189a1da7219775d",
     "frontend/studio/useStudio.ts": "07d55d188a8499f4ca6bba75b0ce7448e2db8c87b036c03f717214fab5ef754a",

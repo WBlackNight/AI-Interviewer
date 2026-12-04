@@ -16,7 +16,7 @@
     <!-- @workspace-navigation -->
   </div></header>
   <main id="plans-main" class="container notes-main board-main">
-    <section class="notes-intro board-intro" aria-labelledby="plans-title"><div><p class="eyebrow">GIVE YOUR PREPARATION A DIRECTION</p><h1 id="plans-title">给下一次面试，<br>留一份自己的准备。</h1></div><div><p class="sec-lead">选好岗位与主题，留一个目标日期。每次从这里开始，接着练，再回头看。</p><p class="notes-boundary">为自己安排练习节奏。目标日期仅作记录，不发送提醒。</p><a href="#plans-create-panel" class="link-arrow">建立一份准备计划 ↗</a></div></section>
+    <section class="notes-intro board-intro page-heading" aria-labelledby="plans-title"><div><h1 id="plans-title">准备计划</h1></div><div><p class="sec-lead">选岗位、主题和目标日期，跟进自己的练习进度。</p><p class="notes-boundary">为自己安排练习节奏。目标日期仅作记录，不发送提醒。</p><a href="#plans-create-panel" class="link-arrow">建立一份准备计划 ↗</a></div></section>
     <!-- 身份状态：计划仅当前账户可见，失效后清除旧内容和编辑框。 -->
     <p id="plans-loading" class="report-loading" role="status">正在读取账户与计划…</p><p id="plans-error" class="notes-alert" role="alert"></p><p id="plans-notice" class="board-notice" role="status"></p>
     <section id="plans-login" class="notes-message" hidden><h2>登录后，安排自己的准备。</h2><p>计划保存在账户中，重新登录同一服务可找回。</p><a href="/account" class="link-arrow">前往账户登录 ↗</a></section><button id="plans-retry" class="notes-button" type="button" hidden>重新读取计划</button>
@@ -29,9 +29,9 @@
       <p id="plans-calendar" class="notes-boundary"></p>
       <div class="plans-layout">
         <!-- 计划卡片：完成场次来自关联练习，归档与恢复均不修改练习。 -->
-        <section aria-labelledby="plans-list-title"><div class="notes-toolbar-heading"><h2 id="plans-list-title">按自己的节奏，接着准备</h2></div><div id="plans-list" class="plans-list"></div><section id="plans-empty" class="notes-message" hidden><h2>这个范围还没有计划。</h2><p>可以切换状态，或在右侧为自己选好下一组主题。</p></section><nav id="plans-pages" class="notes-pagination" aria-label="计划分页" hidden><button id="plans-previous" class="notes-button" type="button">上一页</button><span id="plans-page"></span><button id="plans-next" class="notes-button" type="button">下一页</button></nav></section>
+        <section aria-labelledby="plans-list-title"><div class="notes-toolbar-heading"><h2 id="plans-list-title">我的计划</h2></div><div id="plans-list" class="plans-list"></div><section id="plans-empty" class="notes-message" hidden><h2>这个范围还没有计划。</h2><p>可以切换状态，或在右侧为自己选好下一组主题。</p></section><nav id="plans-pages" class="notes-pagination" aria-label="计划分页" hidden><button id="plans-previous" class="notes-button" type="button">上一页</button><span id="plans-page"></span><button id="plans-next" class="notes-button" type="button">下一页</button></nav></section>
         <!-- 新建计划：范围创建后固定；保存不创建练习，只有点击开始才出题。 -->
-        <aside id="plans-create-panel" class="plans-builder" aria-labelledby="plans-create-title"><p class="eyebrow">START WITH ONE CLEAR FOCUS</p><h2 id="plans-create-title">这段时间，想准备什么？</h2><form id="plans-create-form">
+        <aside id="plans-create-panel" class="plans-builder" aria-labelledby="plans-create-title"><h2 id="plans-create-title">新建准备计划</h2><form id="plans-create-form">
           <label for="plans-name">计划名称<input id="plans-name" required maxlength="160" placeholder="例如：后端面试前的数据库准备" autocomplete="off"></label>
           <label for="plans-position">目标岗位<select id="plans-position"><option value="">正在读取岗位…</option></select></label>
           <fieldset><legend>知识主题</legend><div id="plans-themes"></div></fieldset><p id="plans-selected" class="plans-selection" role="status"></p>

@@ -142,7 +142,6 @@ export function AssistantApp() {
       <section className="qing-main" aria-labelledby="qing-page-title">
         <header className="qing-topbar">
           <div>
-            <span className="qing-kicker">QINGZHAN ASSISTANT</span>
             <h1 id="qing-page-title">小青助手</h1>
           </div>
           <label className="qing-role-label">
@@ -166,16 +165,9 @@ export function AssistantApp() {
             <div className="qing-welcome-mark">
               <QingMark />
             </div>
-            <p className="qing-kicker">每个好回答，都从一个好问题开始</p>
-            <h2>
-              你好，我是小青。
-              <br />
-              <span>一起把面试准备得更从容。</span>
-            </h2>
+            <h2>想准备哪一类面试题？</h2>
             <p className="qing-welcome-lead">
-              讲清一个知识点，理顺一段经历，或找到下一道值得练的题。
-              <br className="qing-desktop-break" />
-              从你现在最想解决的问题开始。
+              选一个话题开始，也可以请小青查找题库、梳理知识点或帮你组织项目经历。
             </p>
             <div className="qing-starters">
               {STARTERS.map((item) => (
@@ -185,21 +177,11 @@ export function AssistantApp() {
                   onClick={() => starter(item.prompt, item.icon === '04')}
                   disabled={chat.busy}
                 >
-                  <span>
-                    {item.icon}
-                    <span aria-hidden="true">↗</span>
-                  </span>
                   <strong>{item.title}</strong>
                   <small>{item.description}</small>
                 </button>
               ))}
             </div>
-            <p className="qing-try">
-              也可以直接问：
-              <button type="button" onClick={() => starter('怎样把项目经历讲得更具体？')}>
-                怎样把项目经历讲得更具体？
-              </button>
-            </p>
           </div>
         ) : (
           <ChatPanel messages={chat.messages} busy={chat.busy} />

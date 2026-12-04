@@ -19,7 +19,8 @@
     "101-mobile-ux.css",
     "102-home-device.css",
     "104-account-entry.css",
-    "105-onboarding.css"
+    "105-onboarding.css",
+    "108-workspace-refresh.css"
   ],
   "images": ["login-bamboo.webp"],
   "shared_scripts": [
@@ -51,7 +52,8 @@
     },
     {
       "path": "/forum",
-      "label": "面试社区"
+      "label": "面试社区",
+      "group": "账户与帮助"
     },
     {
       "path": "/plans",

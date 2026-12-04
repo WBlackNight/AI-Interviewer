@@ -16,9 +16,9 @@
     <!-- @workspace-navigation -->
   </div></header>
   <main id="library-main" class="container notes-main board-main">
-    <section class="notes-intro board-intro" aria-labelledby="library-title">
-      <div><p class="eyebrow">A QUESTION TO RETURN TO</p><h1 id="library-title">把想再看一遍的，<br>留在自己的题单里。</h1></div>
-      <div><p class="sec-lead">收藏值得回看的问题，批量整理复习进度。准备好之后，从感兴趣的主题开始练习。</p><p class="notes-boundary">选择当前页题目，一次收藏或整理多道。</p><a href="#library-discover" class="link-arrow">从题库挑选几道 ↗</a></div>
+    <section class="notes-intro board-intro page-heading" aria-labelledby="library-title">
+      <div><h1 id="library-title">我的题单</h1></div>
+      <div><p class="sec-lead">收藏题目、整理复习进度，按主题再练一次。</p><p class="notes-boundary">选择当前页题目，一次收藏或整理多道。</p><a href="#library-discover" class="link-arrow">从题库挑选几道 ↗</a></div>
     </section>
     <!-- 身份检查：未登录或账户失效时隐藏题单，不把个人内容留在页面。 -->
     <p id="library-loading" class="report-loading" role="status">正在读取账户与题单…</p>
@@ -29,7 +29,7 @@
     <div id="library-workspace" hidden>
       <!-- 收藏列表：岗位与手动状态筛选，八项分页；修改带版本，不覆盖其他页面。 -->
       <section class="library-saved" aria-labelledby="library-saved-title">
-        <div class="notes-toolbar-heading"><div><p class="eyebrow">YOUR SAVED QUESTIONS</p><h2 id="library-saved-title">留给下一次的自己</h2></div><p id="library-identity" class="notes-boundary"></p></div>
+        <div class="notes-toolbar-heading"><div><h2 id="library-saved-title">已收藏题目</h2></div><p id="library-identity" class="notes-boundary"></p></div>
         <form id="library-filters" class="library-filters">
           <label for="library-position">已藏岗位<select id="library-position"><option value="">全部岗位</option></select></label>
           <label for="library-status">整理状态<select id="library-status"><option value="">全部状态</option><option value="todo">待回看</option><option value="done">已看过</option></select></label>
@@ -50,7 +50,7 @@
       </section>
       <!-- 题库挑选：只提交岗位与题号，题干和来源由服务端核对，不保存答案。 -->
       <section id="library-discover" class="library-discover" aria-labelledby="library-discover-title">
-        <div class="notes-toolbar-heading"><div><p class="eyebrow">PICK SOMETHING TO REVISIT</p><h2 id="library-discover-title">从当前题库，挑几道留下</h2></div><a href="/catalog" class="link-arrow">完整题库与主题专项 ↗</a></div>
+        <div class="notes-toolbar-heading"><div><h2 id="library-discover-title">从题库添加题目</h2></div><a href="/catalog" class="link-arrow">完整题库与主题专项 ↗</a></div>
         <form id="library-picker" class="library-filters">
           <label for="library-bank-position">题库岗位<select id="library-bank-position"><option value="">选择岗位</option></select></label>
           <label for="library-query" class="board-search">关键词<input id="library-query" type="search" maxlength="200" placeholder="题干、主题、编号或来源" autocomplete="off"></label>
@@ -67,7 +67,7 @@
         <nav id="library-bank-pages" class="notes-pagination" aria-label="挑选题目分页" hidden><button id="library-bank-previous" class="notes-button" type="button">前一组</button><span id="library-bank-page"></span><button id="library-bank-next" class="notes-button" type="button">后一组</button></nav>
       </section>
       <!-- 主题练习：强度独立设置，练主题而非锁定收藏题，创建只提交一次。 -->
-      <section class="library-practice" aria-labelledby="library-practice-title"><div><p class="eyebrow">TAKE THE NEXT STEP</p><h2 id="library-practice-title">看过之后，试着讲清楚。</h2><p>从收藏题所属主题开始专项练习，包含主问题和追问。实际出题不限定为收藏的这一道。</p></div><label for="library-intensity">主题练习强度<select id="library-intensity"><option value="easy">轻松</option><option value="mid" selected>标准</option><option value="hard">挑战</option></select></label><button id="library-enter-created" class="notes-button" type="button" hidden>进入已创建练习</button></section>
+      <section class="library-practice" aria-labelledby="library-practice-title"><div><h2 id="library-practice-title">看过之后，试着讲清楚。</h2><p>从收藏题所属主题开始专项练习，包含主问题和追问。实际出题不限定为收藏的这一道。</p></div><label for="library-intensity">主题练习强度<select id="library-intensity"><option value="easy">轻松</option><option value="mid" selected>标准</option><option value="hard">挑战</option></select></label><button id="library-enter-created" class="notes-button" type="button" hidden>进入已创建练习</button></section>
     </div>
   </main>
   <!-- 移除确认：展示题号与影响；只有明确确认后才删除收藏，不删除题库或练习。 -->

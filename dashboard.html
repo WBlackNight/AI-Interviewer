@@ -6,9 +6,9 @@
     <meta name="color-scheme" content="light">
     <title>练习概览 · 青栈 QINGZHAN</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="/assets/home.css?v=d9509825f80d">
+    <link rel="stylesheet" href="/assets/home.css?v=1e1313b9c93a">
     <script src="/assets/dashboard.js?v=0113b5b0dbf5" defer></script>
-  <script src="/assets/account-menu.js?v=4bbed3ab08f3" defer></script>
+  <script src="/assets/account-menu.js?v=bf3b3429cf2f" defer></script>
 <script src="/assets/qing-pet.js?v=9e57bff8a51c" defer></script>
 <script src="/assets/onboarding.js?v=d5466a75c389" defer></script>
 </head>
@@ -21,18 +21,17 @@
           <span class="brand-mark">青栈</span>
           <span class="brand-en">QINGZHAN</span>
         </a>
-        <nav class="notes-nav-links workspace-navigation" aria-label="工作区导航"><a href="/">首页</a><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/forum">面试社区</a><details class="workspace-nav-more" data-navigation-menu><summary data-current-section><span class="desktop-nav-label">更多功能</span><span class="mobile-nav-label">菜单</span></summary><div class="workspace-nav-panel"><div class="workspace-nav-section mobile-nav-primary"><p>开始练习</p><a href="/#start">开始练习</a><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/forum">面试社区</a></div><div class="workspace-nav-section"><p>记录与复盘</p><a href="/dashboard" aria-current="page">练习概览</a><a href="/history">练习记录</a><a href="/review">跨场复盘</a></div><div class="workspace-nav-section"><p>我的准备</p><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library">我的题单</a></div><div class="workspace-nav-section"><p>账户与帮助</p><a href="/account">账户中心</a><a href="/guide">使用指南</a></div></div></details></nav>
+        <nav class="notes-nav-links workspace-navigation" aria-label="工作区导航"><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><details class="workspace-nav-more" data-navigation-menu><summary data-current-section><span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span></summary><div class="workspace-nav-panel"><div class="workspace-nav-section mobile-nav-primary"><p>练习与题库</p><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a></div><div class="workspace-nav-section"><p>记录与复盘</p><a href="/dashboard" aria-current="page">练习概览</a><a href="/history">练习记录</a><a href="/review">跨场复盘</a></div><div class="workspace-nav-section"><p>账户与帮助</p><a href="/forum">面试社区</a><a href="/account">账户中心</a><a href="/guide">使用指南</a></div><div class="workspace-nav-section"><p>我的准备</p><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library">我的题单</a></div></div></details><a class="workspace-start-link" href="/#start">开始练习</a></nav>
       <details class="user-menu-group"><summary class="user-menu" aria-label="账户与登录"><span class="user-avatar" aria-hidden="true"><img data-account-image hidden alt=""><span data-user-initial>青</span></span><span data-user-name>登录 / 注册</span><span class="mobile-account-label">账户</span></summary><nav class="user-menu-links" aria-label="个人空间"><a href="/account" data-account-entry>登录 / 注册</a><a href="/dashboard" data-account-only hidden>练习概览</a><a href="/account?view=profile" data-account-only hidden>编辑资料</a><a href="/account#security-settings" data-account-only hidden>账户与安全</a><a href="/admin" data-admin-only hidden>管理工作台</a><a href="/guide">使用指南</a></nav></details></div>
     </header>
     <div class="container tour-entry"><p id="tour-hint" hidden>从最近报告和待继续的练习开始安排下一步。</p><button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" aria-controls="onboarding" hidden>本页指引</button></div>
   <main id="dashboard-main" class="container notes-main board-main">
-      <section class="notes-intro board-intro">
+      <section class="notes-intro board-intro page-heading">
         <div>
-          <p class="eyebrow">A LITTLE PRACTICE, EVERY TIME</p>
-          <h1>从今天，<br>接着上一次的准备。</h1>
+          <h1>练习概览</h1>
         </div>
         <div>
-          <p class="sec-lead">未结束的练习、安排好的复习，以及最近留下的报告。在这里找到下一步。</p>
+          <p class="sec-lead">继续未完成的练习，处理待复习任务，回看最近的报告。</p>
           <p id="dashboard-today" class="notes-boundary">按北京时间整理你的练习日历。</p>
           <a href="/#start" class="link-arrow">开始新练习 ↗</a>
         </div>
@@ -44,7 +43,7 @@
       </div>
       <p id="dashboard-loading" class="report-loading" role="status">正在读取概览…</p>
       <section id="dashboard-login" class="notes-message" hidden>
-        <h2>给每一次准备，留一个自己的位置。</h2>
+        <h2>登录后查看练习概览</h2>
         <p>登录后，集中查看已保存的练习与复习安排。匿名记录可先在记录页认领。</p>
         <a href="/account" class="notes-button notes-primary">登录账户</a>
       </section>
@@ -56,8 +55,7 @@
       <div id="dashboard-content" hidden>
         <section class="dashboard-next-step" aria-labelledby="dashboard-next-title">
           <div>
-            <p class="eyebrow">YOUR NEXT STEP</p>
-            <h2 id="dashboard-next-title">今天，从这里继续</h2>
+            <h2 id="dashboard-next-title">接下来做什么</h2>
             <p id="dashboard-next-description"></p>
             <a id="dashboard-next-link" class="notes-button notes-primary" href="/#start">开始练习</a>
           </div>
@@ -71,6 +69,7 @@
             </div>
           </div>
         </section>
+        <nav class="page-jump" aria-label="跳到概览栏目" data-section-links><a href="#dashboard-priority-title">待复习</a><a href="#dashboard-active-title">进行中的练习</a><a href="#dashboard-recent-title">最近报告</a><a href="#dashboard-plans-title">准备计划</a></nav>
         <section class="dashboard-metrics" aria-label="账户练习与复习统计">
           <a href="/history">
             <span>已经完成的练习</span>
@@ -94,16 +93,15 @@
           </a>
         </section>
         <section class="dashboard-section" aria-labelledby="dashboard-focus-title">
-          <div class="dashboard-section-heading"><div><p class="eyebrow">FROM FEEDBACK TO PRACTICE</p><h2 id="dashboard-focus-title">下一场，练得更有方向</h2></div><a href="/review" class="link-arrow">对照更多报告</a></div>
+          <div class="dashboard-section-heading"><div><h2 id="dashboard-focus-title">薄弱主题</h2></div><a href="/review" class="link-arrow">对照更多报告</a></div>
           <p id="dashboard-focus-note" class="notes-boundary"></p>
           <div id="dashboard-focus-list" class="focus-grid"></div>
           <p id="dashboard-focus-empty" class="notes-message">完成第一场练习后，这里会依据已保存的评分推荐复习主题。</p>
         </section>
         <div class="dashboard-layout">
           <section class="report-panel dashboard-week" aria-labelledby="dashboard-week-title">
-            <p class="eyebrow">THE LAST SEVEN DAYS</p>
             <div class="dashboard-section-heading">
-              <h2 id="dashboard-week-title">这七天，留下的记录</h2>
+              <h2 id="dashboard-week-title">近七天练习</h2>
               <strong id="dashboard-week-total"></strong>
             </div>
             <ol id="dashboard-week" class="dashboard-week-grid" aria-label="近七日已完成场数"></ol>
@@ -111,8 +109,7 @@
             <a href="/review" class="link-arrow">按主题跨场复盘 ↗</a>
           </section>
           <section class="report-panel dashboard-next" aria-labelledby="dashboard-active-title">
-            <p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p>
-            <h2 id="dashboard-active-title">接着往下讲</h2>
+            <h2 id="dashboard-active-title">进行中的练习</h2>
             <p id="dashboard-active-total" class="notes-boundary"></p>
             <div id="dashboard-active" class="dashboard-compact-list"></div>
             <p id="dashboard-active-empty" class="notes-boundary" hidden>没有尚未结束的练习。可以从首页开始新的一场。</p>
@@ -120,7 +117,7 @@
         </div>
         <!-- 主动准备：展示本账户三个最近目标，不自动完成或创建练习。 -->
         <section class="dashboard-section" aria-labelledby="dashboard-plans-title">
-          <div class="dashboard-section-heading"><div><p class="eyebrow">MAKE ROOM FOR YOUR NEXT STEP</p><h2 id="dashboard-plans-title">接下来的准备，放在这里</h2></div><a href="/plans" class="link-arrow">全部准备计划 ↗</a></div>
+          <div class="dashboard-section-heading"><div><h2 id="dashboard-plans-title">准备计划</h2></div><a href="/plans" class="link-arrow">全部准备计划 ↗</a></div>
           <p id="dashboard-plan-caption" class="notes-boundary"></p>
           <div id="dashboard-plans" class="dashboard-recent"></div>
           <section id="dashboard-plans-empty" class="notes-message" hidden><h3>先为自己选一个方向。</h3><p>还没有准备中的计划。可以恢复已归档计划，或为下一次练习选好主题和目标日期。</p><a href="/plans" class="link-arrow">安排准备计划 ↗</a></section>
@@ -130,8 +127,7 @@
         <section class="dashboard-section" aria-labelledby="dashboard-priority-title">
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">TODAY & CATCHING UP</p>
-              <h2 id="dashboard-priority-title">给今天，留一个复习重点</h2>
+              <h2 id="dashboard-priority-title">待复习任务</h2>
             </div>
             <a href="/revision" class="link-arrow">全部复习任务 ↗</a>
           </div>
@@ -143,7 +139,6 @@
         <section class="dashboard-section" aria-labelledby="dashboard-recent-title">
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">KEEP THE EVIDENCE</p>
               <h2 id="dashboard-recent-title">最近完成的练习</h2>
             </div>
             <a href="/history" class="link-arrow">全部练习记录 ↗</a>

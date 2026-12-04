@@ -22,13 +22,12 @@
       </div>
     </header>
     <main id="dashboard-main" class="container notes-main board-main">
-      <section class="notes-intro board-intro">
+      <section class="notes-intro board-intro page-heading">
         <div>
-          <p class="eyebrow">A LITTLE PRACTICE, EVERY TIME</p>
-          <h1>从今天，<br>接着上一次的准备。</h1>
+          <h1>练习概览</h1>
         </div>
         <div>
-          <p class="sec-lead">未结束的练习、安排好的复习，以及最近留下的报告。在这里找到下一步。</p>
+          <p class="sec-lead">继续未完成的练习，处理待复习任务，回看最近的报告。</p>
           <p id="dashboard-today" class="notes-boundary">按北京时间整理你的练习日历。</p>
           <a href="/#start" class="link-arrow">开始新练习 ↗</a>
         </div>
@@ -40,7 +39,7 @@
       </div>
       <p id="dashboard-loading" class="report-loading" role="status">正在读取概览…</p>
       <section id="dashboard-login" class="notes-message" hidden>
-        <h2>给每一次准备，留一个自己的位置。</h2>
+        <h2>登录后查看练习概览</h2>
         <p>登录后，集中查看已保存的练习与复习安排。匿名记录可先在记录页认领。</p>
         <a href="/account" class="notes-button notes-primary">登录账户</a>
       </section>
@@ -52,8 +51,7 @@
       <div id="dashboard-content" hidden>
         <section class="dashboard-next-step" aria-labelledby="dashboard-next-title">
           <div>
-            <p class="eyebrow">YOUR NEXT STEP</p>
-            <h2 id="dashboard-next-title">今天，从这里继续</h2>
+            <h2 id="dashboard-next-title">接下来做什么</h2>
             <p id="dashboard-next-description"></p>
             <a id="dashboard-next-link" class="notes-button notes-primary" href="/#start">开始练习</a>
           </div>
@@ -67,6 +65,7 @@
             </div>
           </div>
         </section>
+        <nav class="page-jump" aria-label="跳到概览栏目" data-section-links><a href="#dashboard-priority-title">待复习</a><a href="#dashboard-active-title">进行中的练习</a><a href="#dashboard-recent-title">最近报告</a><a href="#dashboard-plans-title">准备计划</a></nav>
         <section class="dashboard-metrics" aria-label="账户练习与复习统计">
           <a href="/history">
             <span>已经完成的练习</span>
@@ -90,16 +89,15 @@
           </a>
         </section>
         <section class="dashboard-section" aria-labelledby="dashboard-focus-title">
-          <div class="dashboard-section-heading"><div><p class="eyebrow">FROM FEEDBACK TO PRACTICE</p><h2 id="dashboard-focus-title">下一场，练得更有方向</h2></div><a href="/review" class="link-arrow">对照更多报告</a></div>
+          <div class="dashboard-section-heading"><div><h2 id="dashboard-focus-title">薄弱主题</h2></div><a href="/review" class="link-arrow">对照更多报告</a></div>
           <p id="dashboard-focus-note" class="notes-boundary"></p>
           <div id="dashboard-focus-list" class="focus-grid"></div>
           <p id="dashboard-focus-empty" class="notes-message">完成第一场练习后，这里会依据已保存的评分推荐复习主题。</p>
         </section>
         <div class="dashboard-layout">
           <section class="report-panel dashboard-week" aria-labelledby="dashboard-week-title">
-            <p class="eyebrow">THE LAST SEVEN DAYS</p>
             <div class="dashboard-section-heading">
-              <h2 id="dashboard-week-title">这七天，留下的记录</h2>
+              <h2 id="dashboard-week-title">近七天练习</h2>
               <strong id="dashboard-week-total"></strong>
             </div>
             <ol id="dashboard-week" class="dashboard-week-grid" aria-label="近七日已完成场数"></ol>
@@ -107,8 +105,7 @@
             <a href="/review" class="link-arrow">按主题跨场复盘 ↗</a>
           </section>
           <section class="report-panel dashboard-next" aria-labelledby="dashboard-active-title">
-            <p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p>
-            <h2 id="dashboard-active-title">接着往下讲</h2>
+            <h2 id="dashboard-active-title">进行中的练习</h2>
             <p id="dashboard-active-total" class="notes-boundary"></p>
             <div id="dashboard-active" class="dashboard-compact-list"></div>
             <p id="dashboard-active-empty" class="notes-boundary" hidden>没有尚未结束的练习。可以从首页开始新的一场。</p>
@@ -116,7 +113,7 @@
         </div>
         <!-- 主动准备：展示本账户三个最近目标，不自动完成或创建练习。 -->
         <section class="dashboard-section" aria-labelledby="dashboard-plans-title">
-          <div class="dashboard-section-heading"><div><p class="eyebrow">MAKE ROOM FOR YOUR NEXT STEP</p><h2 id="dashboard-plans-title">接下来的准备，放在这里</h2></div><a href="/plans" class="link-arrow">全部准备计划 ↗</a></div>
+          <div class="dashboard-section-heading"><div><h2 id="dashboard-plans-title">准备计划</h2></div><a href="/plans" class="link-arrow">全部准备计划 ↗</a></div>
           <p id="dashboard-plan-caption" class="notes-boundary"></p>
           <div id="dashboard-plans" class="dashboard-recent"></div>
           <section id="dashboard-plans-empty" class="notes-message" hidden><h3>先为自己选一个方向。</h3><p>还没有准备中的计划。可以恢复已归档计划，或为下一次练习选好主题和目标日期。</p><a href="/plans" class="link-arrow">安排准备计划 ↗</a></section>
@@ -126,8 +123,7 @@
         <section class="dashboard-section" aria-labelledby="dashboard-priority-title">
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">TODAY & CATCHING UP</p>
-              <h2 id="dashboard-priority-title">给今天，留一个复习重点</h2>
+              <h2 id="dashboard-priority-title">待复习任务</h2>
             </div>
             <a href="/revision" class="link-arrow">全部复习任务 ↗</a>
           </div>
@@ -139,7 +135,6 @@
         <section class="dashboard-section" aria-labelledby="dashboard-recent-title">
           <div class="dashboard-section-heading">
             <div>
-              <p class="eyebrow">KEEP THE EVIDENCE</p>
               <h2 id="dashboard-recent-title">最近完成的练习</h2>
             </div>
             <a href="/history" class="link-arrow">全部练习记录 ↗</a>
