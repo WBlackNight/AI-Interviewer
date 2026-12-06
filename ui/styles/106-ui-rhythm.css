@@ -1,0 +1,153 @@
+:root {
+  --ui-gutter: clamp(18px, 3vw, 36px);
+  --ui-gap: clamp(12px, 2vw, 24px);
+  --ui-radius: 16px;
+  --ui-heading-leading: 1.28;
+  --ui-hover: #eff6f0;
+}
+
+.container {
+  max-width: min(var(--container), calc(100% - 2 * var(--ui-gutter)));
+}
+
+.notes-page .notes-main,
+.notes-page :is(.qing-root, .react-practice-root, .admin-root) {
+  min-width: 0;
+}
+
+.notes-page .notes-intro h1,
+.notes-page :is(.account-panel, .guide-main, .roles-hero, .practice-intro, .qing-root, .admin-root) h1 {
+  line-height: var(--ui-heading-leading);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.notes-page .board-intro {
+  gap: var(--ui-gap);
+}
+
+.notes-page .notes-intro p,
+.landing :is(.hero-sub, .sec-lead) {
+  max-inline-size: 42em;
+  text-wrap: pretty;
+}
+
+.notes-page :is(.notes-toolbar, .report-panel, .note-card, .plans-card, .practice-card) {
+  min-inline-size: 0;
+  border-radius: var(--ui-radius);
+}
+
+.notes-page :is(.notes-toolbar, .notes-message, .practice-card, .report-panel) {
+  border-color: var(--line);
+}
+
+.notes-page :is(.board-grid, .roles-grid, .guide-cards, .plans-layout, .dashboard-section, .report-columns) {
+  gap: var(--ui-gap);
+}
+
+.notes-page :is(.notes-button, .link-arrow, .practice-actions a),
+.landing :is(.btn, .tour-open) {
+  transition: background-color var(--t-fast) var(--ease-state), border-color var(--t-fast) var(--ease-state),
+    color var(--t-fast) var(--ease-state), transform var(--t-fast) var(--ease-state);
+}
+
+.notes-page :is(.notes-button, .practice-actions a):active,
+.landing .btn:active {
+  transform: translateY(1px);
+}
+
+.notes-page :is(a, button, summary):focus-visible,
+.landing :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 3px;
+}
+
+.site-foot a {
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .notes-page .notes-button:not(.notes-primary, .danger-button, :disabled, [aria-pressed="true"]):hover {
+    border-color: var(--control-border);
+    background-color: var(--ui-hover);
+  }
+}
+
+@media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {
+  :root {
+    --ui-gutter: clamp(12px, 4vw, 18px);
+    --ui-gap: 12px;
+    --ui-radius: 14px;
+  }
+
+  html {
+    scrollbar-gutter: auto;
+    scroll-padding-top: 64px;
+  }
+
+  .notes-page .notes-main {
+    padding-block-end: 36px;
+  }
+
+  .notes-page .notes-intro h1 {
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: var(--ui-heading-leading);
+  }
+
+  .notes-page .notes-intro h1 br {
+    display: none;
+  }
+
+  .notes-page .tour-entry {
+    gap: 8px;
+    padding-block: 2px;
+  }
+
+  .notes-page .tour-entry p {
+    font-size: 13px;
+  }
+
+  .landing .hero {
+    padding-block: 18px 12px;
+  }
+
+  .landing .hero-actions {
+    gap: 4px 10px;
+  }
+
+  .landing .sec {
+    padding-block: 25px;
+  }
+
+  .landing :is(#stage, #capability, #process, #score, #about) .eyebrow {
+    display: none;
+  }
+
+  .landing #capability :is(.sec-lead, .cap-card ul),
+  .landing #process:not(:target) {
+    display: none;
+  }
+
+  body:has(.landing) .site-foot {
+    padding-block: 18px;
+  }
+
+  .site-foot .foot-grid {
+    gap: 12px 8px;
+  }
+
+  .site-foot .foot-col h3 {
+    margin-block-end: 4px;
+  }
+
+  .site-foot .foot-col a {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-page :is(.notes-button, .practice-actions a):active,
+  .landing .btn:active {
+    transform: none;
+  }
+}

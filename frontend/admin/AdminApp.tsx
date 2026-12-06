@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { Row, downloadCsv, AdminError } from './api';
 import { CoverageChart, StatusChart, TrendChart } from './Charts';
 import {
@@ -10,23 +10,51 @@ import {
   views,
   Navigate,
   exportPath,
+  listPath,
 } from './state';
 import { useAdmin } from './useAdmin';
 import { Icon } from './Icon';
-import { Metrics } from './Metrics';
+import { Metrics, WorkQueue } from './Metrics';
 import { Filters } from './Filters';
-import { DataTable, Pagination } from './Records';
+import { DataTable, Pagination, RecordFilters } from './Records';
 import { Detail } from './Detail';
+import { ModerationDetail, ModerationFilters, ModerationTable } from './Moderation';
 
 const descriptions: Record<View, string> = {
   overview: '把握练习活动与题库覆盖，查看平台的整体运行情况。',
   interviews: '按方向与状态查找场次，了解练习的启动和完成情况。',
-  questions: '浏览当前运行题库，核对方向、难度和参考来源。',
+  questions: '核对运行题库，记录审校结果和修改建议。',
+  moderation: '查看社区举报、核对原文，记录处理依据。',
   accounts: '查看注册账户、资料完善情况与练习数量。',
-  audit: '追踪导出、审校与权限拒绝记录，按请求编号定位操作。',
+  audit: '追踪数据导出、题目审校、举报处理与权限拒绝记录。',
 };
+type ListPlace = { y: number; row?: string };
+function storedPlace(): ListPlace | null {
+  const y = history.state?.adminY;
+  return typeof y === 'number' && Number.isFinite(y) ? { y } : null;
+}
+function hasFilters(route: Route) {
+  const query = new URL(listPath(route), location.origin).searchParams;
+  query.delete('offset');
+  query.delete('limit');
+  if (query.get('sort') === 'default') query.delete('sort');
+  if (route.view === 'moderation' && route.reportState === 'pending') query.delete('status');
+  return query.size > 0;
+}
 export function AdminApp() {
   const [route, setRoute] = useState(() => readRoute(location.search));
+  const heading = useRef<HTMLHeadingElement>(null);
+  const lastView = useRef(route.view);
+  const restore = useRef<ListPlace | null>(storedPlace());
+  const inspected = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (lastView.current === route.view) return;
+    lastView.current = route.view;
+    if (!restore.current) {
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [route.view]);
   const [expanded, setExpanded] = useState(false),
     [detail, setDetail] = useState<Row | null>(null);
   const data = useAdmin(route);
@@ -34,6 +62,35 @@ export function AdminApp() {
     [operationError, setOperationError] = useState<AdminError | null>(null),
     [notice, setNotice] = useState('');
   const exportController = useRef<AbortController | null>(null);
+  function inspect(row: Row, trigger: HTMLButtonElement) {
+    inspected.current = trigger;
+    setDetail(row);
+  }
+  function closeDetail() {
+    const trigger = inspected.current;
+    inspected.current = null;
+    setDetail(null);
+    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+  }
+  function refreshAfterDetail(message = '') {
+    restore.current = { y: scrollY, row: inspected.current?.dataset.adminRow };
+    inspected.current = null;
+    setDetail(null);
+    if (message) setNotice(message);
+    data.refresh();
+  }
+  useLayoutEffect(() => {
+    const place = restore.current;
+    if (!place || !data.data || data.loading) return;
+    restore.current = null;
+    window.scrollTo({ top: place.y, behavior: 'instant' });
+    if (place.row) {
+      const button = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-admin-row]')
+      ).find((item) => item.dataset.adminRow === place.row);
+      (button || document.getElementById('records-title'))?.focus({ preventScroll: true });
+    }
+  }, [data.data, data.loading]);
   useEffect(() => {
     setOperationError(null);
   }, [route]);
@@ -67,17 +124,28 @@ export function AdminApp() {
     }
   }
   useEffect(() => {
+    history.scrollRestoration = 'manual';
+    const remember = () => history.replaceState({ ...history.state, adminY: scrollY }, '');
     const pop = () => {
+      restore.current = storedPlace();
       setRoute(readRoute(location.search));
       setDetail(null);
       setExpanded(false);
     };
     addEventListener('popstate', pop);
-    return () => removeEventListener('popstate', pop);
+    addEventListener('pagehide', remember);
+    return () => {
+      removeEventListener('popstate', pop);
+      removeEventListener('pagehide', remember);
+    };
   }, []);
   const navigate: Navigate = (patch, reset = false) => {
     const next = readRoute('?' + routeSearch({ ...(reset ? readRoute('') : route), ...patch }));
-    history.pushState(null, '', '/admin?' + routeSearch(next));
+    const url = '/admin?' + routeSearch(next);
+    if (url === location.pathname + location.search) return;
+    history.replaceState({ ...history.state, adminY: scrollY }, '');
+    restore.current = null;
+    history.pushState(null, '', url);
     setRoute(next);
     setExpanded(false);
     setDetail(null);
@@ -88,8 +156,9 @@ export function AdminApp() {
   const login = '/account?next=' + encodeURIComponent('/admin?' + routeSearch(route));
   const count = (view: View) => {
     const m = data.data?.overview.metrics;
+    if (view === 'moderation') return data.data?.overview.work_queue?.reports ?? null;
     return !m
-      ? '—'
+      ? null
       : view === 'interviews'
         ? m.interviews
         : view === 'questions'
@@ -120,7 +189,11 @@ export function AdminApp() {
         </div>
         <nav id="admin-side-links" className="admin-side-links" data-expanded={expanded}>
           {(Object.keys(views) as View[])
-            .filter((view) => view !== 'audit' || data.data?.overview.permissions.audit)
+            .filter((view) => {
+              if (view === 'audit' || view === 'moderation')
+                return data.data?.overview.permissions[view] || route.view === view;
+              return true;
+            })
             .map((view) => (
               <a
                 key={view}
@@ -139,12 +212,6 @@ export function AdminApp() {
               </a>
             ))}
           <div className="admin-sidebar-foot">
-            <p>运营与内容</p>
-            <span>
-              查看趋势、核对题库，
-              <br />
-              让每一次准备更有方向。
-            </span>
             <a href="/guide">
               使用指南
               <Icon name="arrow" />
@@ -155,15 +222,12 @@ export function AdminApp() {
       <div className="admin-main" id="admin-main-content">
         <header className="admin-page-header">
           <div>
-            <h1 id="admin-section-title">{views[route.view]}</h1>
+            <h1 id="admin-section-title" ref={heading} tabIndex={-1}>
+              {views[route.view]}
+            </h1>
             <p>{descriptions[route.view]}</p>
           </div>
           <div className="admin-header-actions">
-            {data.data?.overview.role === 'administrator' && (
-              <a className="notes-button" href="/forum?view=moderation">
-                举报审核
-              </a>
-            )}
             {data.data && (
               <span className="admin-badge">
                 {data.data.overview.role === 'administrator' ? '管理员' : '只读观察员'}
@@ -171,7 +235,8 @@ export function AdminApp() {
             )}
             {data.data?.overview.permissions.export &&
               route.view !== 'overview' &&
-              route.view !== 'audit' && (
+              route.view !== 'audit' &&
+              route.view !== 'moderation' && (
                 <button
                   type="button"
                   className="notes-button"
@@ -206,7 +271,7 @@ export function AdminApp() {
               className="notes-button"
               type="button"
               disabled={data.loading || !data.identity}
-              onClick={data.refresh}
+              onClick={() => refreshAfterDetail()}
             >
               <Icon name="refresh" />
               刷新数据
@@ -292,6 +357,9 @@ export function AdminApp() {
             {route.view === 'overview' && (
               <>
                 <Metrics data={data.data.overview} navigate={navigate} />
+                {data.data.overview.work_queue && (
+                  <WorkQueue queue={data.data.overview.work_queue} navigate={navigate} />
+                )}
                 <div className="admin-chart-grid">
                   <section
                     className="admin-panel admin-trend-panel"
@@ -299,7 +367,7 @@ export function AdminApp() {
                   >
                     <header>
                       <div>
-                        <p className="admin-eyebrow">ACTIVITY</p>
+                        <p className="admin-eyebrow">所选时段 · 北京时间</p>
                         <h2 id="activity-title">练习活动趋势</h2>
                       </div>
                       <span className="admin-badge">最近 {route.days} 天</span>
@@ -309,24 +377,23 @@ export function AdminApp() {
                   <section className="admin-panel" aria-labelledby="status-title">
                     <header>
                       <div>
-                        <p className="admin-eyebrow">PROGRESS</p>
+                        <p className="admin-eyebrow">累计数据</p>
                         <h2 id="status-title">练习状态分布</h2>
                       </div>
                     </header>
                     <StatusChart
                       rows={data.data.overview.statuses}
                       total={data.data.overview.metrics.interviews}
+                      navigate={navigate}
                     />
-                    <p className="admin-help">
-                      全部练习中，已完成 {data.data.overview.metrics.finished} 场。
-                    </p>
+                    <p className="admin-help">点击有记录的状态，即可查看对应练习。</p>
                   </section>
                 </div>
                 <div className="admin-secondary-grid">
                   <section className="admin-panel" aria-labelledby="coverage-title">
                     <header>
                       <div>
-                        <p className="admin-eyebrow">QUESTION BANK</p>
+                        <p className="admin-eyebrow">当前题库</p>
                         <h2 id="coverage-title">各方向题库覆盖</h2>
                       </div>
                       <a
@@ -339,24 +406,24 @@ export function AdminApp() {
                         查看题库
                       </a>
                     </header>
-                    <CoverageChart rows={data.data.overview.coverage} />
+                    <CoverageChart rows={data.data.overview.coverage} navigate={navigate} />
                   </section>
                   <section className="admin-panel admin-quality" aria-labelledby="quality-title">
-                    <p className="admin-eyebrow">LEARNING SIGNALS</p>
-                    <h2 id="quality-title">从反馈，回到下一步</h2>
+                    <p className="admin-eyebrow">累计数据</p>
+                    <h2 id="quality-title">回答评分概览</h2>
                     <strong>
-                      {data.data.overview.metrics.answer_average ?? '—'}
-                      <small>/ 10</small>
+                      {data.data.overview.metrics.answer_average?.toFixed(1) ?? '—'}
+                      {data.data.overview.metrics.answer_average !== null && <small>/ 10</small>}
                     </strong>
-                    <p>已评分回答均分</p>
+                    <p>
+                      {data.data.overview.metrics.scored_answers
+                        ? '已评分回答均分'
+                        : '暂无已评分回答'}
+                    </p>
                     <dl>
                       <div>
                         <dt>评分样本</dt>
                         <dd>{data.data.overview.metrics.scored_answers} 轮</dd>
-                      </div>
-                      <div>
-                        <dt>运行方向</dt>
-                        <dd>{data.data.overview.metrics.positions} 个</dd>
                       </div>
                     </dl>
                     <p className="admin-help">
@@ -366,13 +433,21 @@ export function AdminApp() {
                 </div>
               </>
             )}
-            <section className="admin-panel admin-records" aria-labelledby="records-title">
+            <section
+              className="admin-panel admin-records"
+              data-recent={route.view === 'overview'}
+              aria-labelledby="records-title"
+            >
               <header>
                 <div>
                   <p className="admin-eyebrow">
-                    {route.view === 'overview' ? 'LATEST RECORDS' : 'DATA EXPLORER'}
+                    {route.view === 'overview'
+                      ? '最近 5 条'
+                      : route.view === 'moderation'
+                        ? '社区治理'
+                        : '记录与筛选'}
                   </p>
-                  <h2 id="records-title">
+                  <h2 id="records-title" tabIndex={-1}>
                     {route.view === 'overview' ? '最近练习' : views[route.view]}
                   </h2>
                 </div>
@@ -392,20 +467,44 @@ export function AdminApp() {
                 )}
               </header>
               {route.view !== 'overview' && (
-                <Filters route={route} roles={data.data.overview.roles} navigate={navigate} />
+                <RecordFilters active={hasFilters(route)}>
+                  {route.view === 'moderation' ? (
+                    <ModerationFilters route={route} navigate={navigate} />
+                  ) : (
+                    <Filters route={route} roles={data.data.overview.roles} navigate={navigate} />
+                  )}
+                </RecordFilters>
               )}
               {data.data.page.items.length ? (
-                <DataTable
-                  view={route.view}
-                  page={data.data.page}
-                  roles={data.data.overview.roles}
-                  onInspect={setDetail}
-                />
+                route.view === 'moderation' ? (
+                  <ModerationTable page={data.data.page} inspect={inspect} />
+                ) : (
+                  <DataTable
+                    view={route.view}
+                    page={data.data.page}
+                    roles={data.data.overview.roles}
+                    onInspect={inspect}
+                  />
+                )
               ) : (
                 <div className="admin-empty" role="status">
                   <Icon name={route.view} />
-                  <h3>没有找到相关记录</h3>
-                  <p>可以调整关键词或筛选条件后再试。</p>
+                  <h3>
+                    {route.view === 'overview'
+                      ? '还没有练习记录'
+                      : route.view === 'moderation' &&
+                          route.reportState === 'pending' &&
+                          !route.q &&
+                          !route.reportReason &&
+                          !route.reportTarget
+                        ? '没有待处理举报'
+                        : '没有匹配的记录'}
+                  </h3>
+                  <p>
+                    {route.view === 'overview'
+                      ? '用户创建练习后，记录会显示在这里。'
+                      : '可以切换筛选条件后再试。'}
+                  </p>
                   {route.view !== 'overview' && (
                     <button
                       className="notes-button"
@@ -425,24 +524,30 @@ export function AdminApp() {
               <details>
                 <summary>统计口径与数据范围</summary>
                 <p>
-                  累计指标来自当前数据库；运行题库来自当前生效的题目集合。趋势按北京时间自然日统计已启动和已完成的练习，未启动场次只计入累计练习。完成率为已完成场次占全部场次的比例。业务列表提供摘要，不包含简历、回答正文、邮箱地址或登录凭据。审校结果独立保存，题目内容变化后会重新标记为待审校。导出遵循当前筛选条件，最多1000条、5MB。
+                  累计指标来自当前数据库；运行题库来自当前生效的题目集合。趋势按北京时间自然日统计已启动和已完成的练习，未启动场次只计入累计练习。累计完成率为已完成场次占全部场次的比例，包含未启动场次。某日完成的练习可能在更早日期启动。业务列表提供摘要，不包含简历、回答正文、邮箱地址或登录凭据。审校结果独立保存，题目内容变化后会重新标记为待审校。举报处理只向管理员开放，并写入操作记录。导出遵循当前筛选条件，最多1000条、5MB。
                 </p>
               </details>
               <span>青栈 · 管理工作台</span>
             </footer>
           </>
         )}
+        {route.view === 'moderation' && detail && data.data?.overview.permissions.moderation && (
+          <ModerationDetail
+            key={detail.id}
+            row={detail}
+            identity={data.identity}
+            close={closeDetail}
+            saved={refreshAfterDetail}
+            refresh={() => refreshAfterDetail()}
+          />
+        )}
         <Detail
-          row={detail}
-          close={() => setDetail(null)}
+          row={route.view === 'moderation' ? null : detail}
+          close={closeDetail}
           roles={data.data?.overview.roles || []}
           identity={data.identity}
           editable={!!data.data?.overview.permissions.review}
-          saved={() => {
-            setDetail(null);
-            setNotice('审校结果已保存');
-            data.refresh();
-          }}
+          saved={() => refreshAfterDetail('审校结果已保存')}
         />
         {notice && (
           <div className="admin-toast" role="status">

@@ -16,7 +16,11 @@ def test_live_catalog_has_twenty_questions_in_each_direction(api):
     response=client.get('/api/catalog')
     assert response.status_code==200
     roles=response.json()['positions']
-    assert len(roles)==6 and all(role['total']==20 for role in roles)
+    assert {role['id'] for role in roles} == {
+        'java_backend', 'python_backend', 'product_management', 'data_analysis',
+        'marketing', 'operations', 'education', 'english_interview',
+    }
+    assert all(role['total'] == 20 for role in roles)
     for role in roles:
         response=client.get('/api/catalog',params={'position':role['id'],'limit':20})
         assert response.status_code==200

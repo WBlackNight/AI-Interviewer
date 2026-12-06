@@ -12,6 +12,7 @@ class ForumProfile(Base):
     __tablename__ = 'forum_profile'
     account_id: Mapped[str] = mapped_column(ForeignKey('account.id'), primary_key=True)
     identity: Mapped[str] = mapped_column(String(24), index=True)
+    bio: Mapped[str] = mapped_column(String(160), default='', server_default='')
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc)
 
 
@@ -67,6 +68,31 @@ class ForumBookmark(Base):
     account_id: Mapped[str] = mapped_column(ForeignKey('account.id'), primary_key=True)
     post_id: Mapped[str] = mapped_column(ForeignKey('forum_post.id'), primary_key=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc)
+
+
+class ForumFollow(Base):
+    __tablename__ = 'forum_follow'
+    __table_args__ = (CheckConstraint('follower_id != followed_id', name='ck_forum_follow_distinct'),)
+    follower_id: Mapped[str] = mapped_column(ForeignKey('account.id'), primary_key=True)
+    followed_id: Mapped[str] = mapped_column(ForeignKey('account.id'), primary_key=True, index=True)
+
+
+class ForumMessage(Base):
+    __tablename__ = 'forum_message'
+    __table_args__ = (
+        CheckConstraint('sender_id != recipient_id', name='ck_forum_message_distinct'),
+        UniqueConstraint('sender_id', 'nonce', name='uq_forum_message_nonce'),
+        Index('ix_forum_message_sent', 'sender_id', 'created_at', 'id'),
+        Index('ix_forum_message_received', 'recipient_id', 'read_at', 'created_at'),
+        Index('ix_forum_message_pair', 'sender_id', 'recipient_id', 'created_at', 'id'),
+    )
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    sender_id: Mapped[str] = mapped_column(ForeignKey('account.id'))
+    recipient_id: Mapped[str] = mapped_column(ForeignKey('account.id'))
+    nonce: Mapped[str] = mapped_column(String(32))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_utc)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class ForumReport(Base):

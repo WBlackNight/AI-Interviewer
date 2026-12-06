@@ -70,11 +70,28 @@ def test_current_upgrade_adds_forum_to_existing_database(tmp_path):
         for table in reversed(versions.Base.metadata.sorted_tables):
             if table.name.startswith('forum_'):
                 table.drop(connection)
-        connection.execute(text("DELETE FROM schema_migration WHERE version='007_forum'"))
-    assert versions.schema_status(engine)['pending'] == ['007_forum']
+        connection.execute(text("DELETE FROM schema_migration WHERE version IN ('007_forum', '008_forum_social', '009_forum_bio')"))
+    assert versions.schema_status(engine)['pending'] == ['007_forum', '008_forum_social', '009_forum_bio']
     versions.upgrade_schema(engine)
     with engine.connect() as connection:
         assert connection.execute(text("SELECT username FROM account WHERE id='kept'")).scalar_one() == 'kept'
         assert connection.execute(text("SELECT count(*) FROM forum_post")).scalar_one() == 0
+        assert connection.execute(text("SELECT count(*) FROM forum_message")).scalar_one() == 0
         assert versions.schema_status(engine)['pending'] == []
+    engine.dispose()
+
+
+def test_public_bio_upgrade_keeps_legacy_forum_identity(tmp_path):
+    engine = create_engine('sqlite:///' + (tmp_path / 'before-bio.sqlite3').as_posix())
+    versions.upgrade_schema(engine)
+    with engine.begin() as connection:
+        connection.execute(text("INSERT INTO account(id,username,password_hash) VALUES ('kept','kept','hash')"))
+        connection.execute(text("DROP TABLE forum_profile"))
+        connection.execute(text("CREATE TABLE forum_profile (account_id VARCHAR(32) PRIMARY KEY, "
+                                "identity VARCHAR(24), updated_at DATETIME)"))
+        connection.execute(text("INSERT INTO forum_profile VALUES ('kept','student',CURRENT_TIMESTAMP)"))
+        connection.execute(text("DELETE FROM schema_migration WHERE version='009_forum_bio'"))
+    versions.upgrade_schema(engine)
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT identity, bio FROM forum_profile WHERE account_id='kept'")).one() == ('student', '')
     engine.dispose()

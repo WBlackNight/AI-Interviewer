@@ -21,7 +21,9 @@
     </section>
     <!-- 会话控制：先明确开始，再申请麦克风和建立供应商连接。 -->
     <p id="rt-error" class="notes-alert" role="alert"></p>
-    <nav class="practice-modes" aria-label="练习方式"><a href="?mode=text">文字作答</a><a href="?mode=realtime" aria-current="page">实时对话<span>自由交流，不计分</span></a><a href="?mode=voice">语音输入<span>转写后保存答案</span></a></nav>
+    <nav class="practice-modes" aria-label="练习方式">
+      <a href="?mode=text">文字作答</a><a href="?mode=voice">语音作答<span>转写后保存并评分</span></a><a href="?mode=realtime" aria-current="page">实时对话<span>自由交流，不计分</span></a>
+    </nav>
     <section id="rt-stage" class="realtime-stage" tabindex="-1" aria-label="实时面试对话">
     <section class="studio-connection voice-connection"><p id="rt-status" role="status">正在准备…</p><span id="rt-clock" class="voice-timer" aria-label="本次对话剩余时间">--:--</span><button id="rt-sync" type="button" class="notes-button">重新检查</button></section>
       <button id="rt-view" class="notes-button realtime-view-toggle" type="button" hidden>收起沉浸视图</button>
@@ -54,7 +56,7 @@
       <ul id="rt-review-list"></ul>
     </section>
   </main>
-  <footer class="site-foot"><div class="container foot-row"><span>青栈 · 实时陪练</span><a href="?mode=voice">返回语音作答</a></div></footer>
+  <footer class="site-foot"><div class="container foot-row"><span>青栈 · 实时陪练</span><a href="/guide#practice" target="_blank" rel="noopener">练习方式说明（新标签页）</a><a href="?mode=voice">返回语音作答</a></div></footer>
 <noscript><p class="no-script">请启用JavaScript以读取练习数据和提交操作。<a href="/">返回首页</a></p></noscript>
 </body>
 </html>

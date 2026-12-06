@@ -10,15 +10,34 @@ class Node {
   getAttribute(key){return this.attributes[key];}
   focus(){this.focused=true;}
 }
-const tabs=[0,1,2].map(i=>{const n=new Node();n.setAttribute('aria-controls','hero-panel-'+i);return n;});
+const tabs=[0,1,2].map(i=>{const n=new Node();n.id='hero-step-'+i;n.setAttribute('aria-controls','hero-panel-'+i);return n;});
+const exampleLink = new Node();
+exampleLink.dataset.showStep = '2';
 const all=new Map();const select=q=>{if(!all.has(q))all.set(q,new Node());return all.get(q);};
-vm.runInNewContext(homeModule('demonstration') + '\nheroDemo();',{selectAll:()=>tabs,select});
+const address = { hash: '' };
+const navigation = {};
+vm.runInNewContext(homeModule('demonstration') + '\nheroDemo();',{
+  selectAll: selector => selector === '[data-hero-step]' ? tabs : [exampleLink],
+  select, requestAnimationFrame: callback => callback(), location: address,
+  history: { replaceState(_state, _title, hash) { address.hash = hash; } },
+  addEventListener(type, callback) { navigation[type] = callback; }
+});
 tabs[1].events.click();assert.equal(tabs[1].getAttribute('aria-selected'),'true');assert.equal(select('#hero-panel-0').hidden,true);assert.equal(select('#hero-panel-1').hidden,false);
 assert.equal(select('#hero-panel-1').getAttribute('data-direction'),'next');
 tabs[1].events.keydown({key:'ArrowRight',preventDefault(){}});assert.equal(tabs[2].focused,true);assert.equal(select('#hero-panel-2').hidden,false);
 tabs[2].events.keydown({key:'Home',preventDefault(){}});assert.equal(tabs[0].focused,true);assert.equal(select('#hero-panel-0').hidden,false);
 assert.equal(select('#hero-panel-0').getAttribute('data-direction'),'previous');
-console.log('Passed: manual demo tabs, directional animation, and keyboard navigation.');
+exampleLink.events.click({ button: 0, ctrlKey: true });
+assert.equal(select('#hero-panel-0').hidden, false, 'Opening an example in another tab does not change the current tab');
+exampleLink.events.click({ button: 0 });
+assert.equal(select('#hero-panel-2').hidden, false);
+assert.equal(tabs[2].focused, true);
+assert.equal(tabs[2].getAttribute('aria-selected'), 'true');
+assert.equal(address.hash, '#hero-step-0', 'Modified links leave the address to the browser');
+address.hash = '#hero-step-1';
+navigation.hashchange();
+assert.equal(tabs[1].getAttribute('aria-selected'), 'true', 'Fragment navigation restores its example');
+console.log('Passed: manual tabs, directional animation, keyboard navigation, and example fragments.');
 
 const fields = new Map();
 const field = key => {

@@ -36,11 +36,6 @@ html { scrollbar-gutter: stable both-edges; }
 .hero-review-score span { font-size: 18px; color: var(--ink-2); }
 .datum-num { display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
 .datum-num[data-count="120"] { min-width: 3ch; }
-body select:not([multiple]) { --select-surface: #f3f8f5; --select-color: #294c3b; --select-border: #bfd2c6; min-height: 50px; border-radius: 14px; font-size: 16px; box-shadow: 0 2px 4px #234f3505; }
-body select:not([multiple]):not(:disabled):hover { border-color: #6b977e; background-color: #edf5ef; }
-body :is(.catalog-builder,.library-practice,.plans-builder) select:not([multiple]) { --select-surface: #28473a; --select-color: #eef7f0; --select-border: #719980; background-color: var(--select-surface); color: var(--select-color); }
-body :is(.catalog-builder,.library-practice,.plans-builder) select:not([multiple]):not(:disabled):hover { background-color: #315340; border-color: #a2c4ae; }
-.landing .practice-form select:not([multiple]) { --select-surface: #f3f8f5; --select-color: #294c3b; background-color: var(--select-surface); color: var(--select-color); }
 :is(.notes-page,.landing) input:is([type="checkbox"],[type="radio"]) { appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; flex: 0 0 20px; width: 20px; height: 20px; min-width: 20px; min-height: 20px; padding: 0; margin: 0; vertical-align: middle; border: 1.5px solid #99b4a3; border-radius: 6px; color: white; background: #f9fcfa; cursor: pointer; transition: background-color var(--t-fast), border-color var(--t-fast); }
 :is(.notes-page,.landing) input[type="radio"] { border-radius: 50%; }
 :is(.notes-page,.landing) input:is([type="checkbox"],[type="radio"]):checked { background: var(--sage-deep); border-color: var(--sage-deep); }

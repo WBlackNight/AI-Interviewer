@@ -10,6 +10,7 @@ import {
   reduceStudio,
   StudioState,
   terminal,
+  validDraft,
   validPending,
 } from './state';
 
@@ -24,8 +25,11 @@ export function useStudio(interviewId: string) {
   const cancelRequest = useRef<AbortController | null>(null);
   const owner = useRef(getAccountSession()?.account.id || 'anonymous');
   const pendingKey = `interview:${interviewId}:pending:${owner.current}`;
+  const draftKey = `interview:${interviewId}:draft:${owner.current}`;
+  const [draftSaved, setDraftSaved] = useState(false);
   function update(action: Action) {
-    const next = reduceStudio(current.current, action);
+    const previous = current.current;
+    const next = reduceStudio(previous, action);
     current.current = next;
     render(next);
     try {
@@ -33,6 +37,28 @@ export function useStudio(interviewId: string) {
       else sessionStorage.removeItem(pendingKey);
     } catch {
       /* In-memory pending survives reconnect; never claim durable browser storage. */
+    }
+    if (
+      action.type === 'draft' ||
+      previous.question?.turn_id !== next.question?.turn_id ||
+      previous.text !== next.text ||
+      previous.code !== next.code ||
+      next.denied ||
+      terminal(next) ||
+      (action.type === 'event' && action.event.type === 'snapshot')
+    ) {
+      const draft = { turn_id: next.question?.turn_id, text: next.text, code: next.code };
+      try {
+        if (!terminal(next) && validDraft(draft) && (draft.text || draft.code)) {
+          sessionStorage.setItem(draftKey, JSON.stringify(draft));
+          setDraftSaved(true);
+        } else {
+          sessionStorage.removeItem(draftKey);
+          setDraftSaved(false);
+        }
+      } catch {
+        setDraftSaved(false);
+      }
     }
   }
   function identity() {
@@ -84,7 +110,16 @@ export function useStudio(interviewId: string) {
             if (typeof event.data !== 'string' || event.data.length > 4000000)
               throw new Error('消息过长，请重新同步。');
             const data = parsePracticeEvent(JSON.parse(event.data));
-            update({ type: 'event', event: data });
+            let cachedDraft;
+            if (data.type === 'snapshot') {
+              try {
+                const cached: unknown = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+                if (validDraft(cached)) cachedDraft = cached;
+              } catch {
+                /* A missing or unreadable draft does not interrupt the practice session. */
+              }
+            }
+            update({ type: 'event', event: data, cachedDraft });
             if (data.type === 'snapshot') {
               retry = 0;
               clearTimeout(watchdog);
@@ -155,10 +190,25 @@ export function useStudio(interviewId: string) {
     function before(event: BeforeUnloadEvent) {
       if (
         !terminal(current.current) &&
-        (current.current.pending || current.current.text || current.current.code)
+        (current.current.pending ||
+          current.current.recovery ||
+          ((current.current.text || current.current.code) && !hasSavedDraft()))
       ) {
         event.preventDefault();
         event.returnValue = '';
+      }
+    }
+    function hasSavedDraft() {
+      try {
+        const cached: unknown = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+        return (
+          validDraft(cached) &&
+          cached.turn_id === current.current.question?.turn_id &&
+          cached.text === current.current.text &&
+          cached.code === current.current.code
+        );
+      } catch {
+        return false;
       }
     }
     const expires = setInterval(identity, 15000);
@@ -256,6 +306,7 @@ export function useStudio(interviewId: string) {
   }
   return {
     state,
+    draftSaved,
     cancelling,
     cancelError,
     cancel,

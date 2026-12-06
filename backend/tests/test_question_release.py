@@ -33,7 +33,7 @@ def test_preparation_preserves_sources_and_contains_two_consistent_variants(tmp_
     manifest = prepare_release(ROOT / 'data/question_bank', ROOT / 'data/skill_tree', ROOT / 'data/question_candidates',
                                output, skill_overrides=ROOT / 'data/skill_tree_candidates')
     assert manifest == verify_release(output)
-    assert [manifest['variants'][key]['question_count'] for key in ('baseline', 'candidate')] == [120, 126]
+    assert [manifest['variants'][key]['question_count'] for key in ('baseline', 'candidate')] == [160, 166]
     assert not manifest['activated'] and not manifest['semantic_model'] and not manifest['expert_review_verified']
     assert manifest['variants']['baseline']['corpus_sha256'] != manifest['variants']['candidate']['corpus_sha256']
     assert all(p.read_bytes() == content for p, content in before.items())
@@ -144,7 +144,7 @@ def test_cli_report_cannot_invalidate_verified_bundle(bundle, capsys):
     assert main(['--verify', str(bundle), '--json-out', str(bundle / 'report.json')]) == 1
     assert 'report_overlaps_release' in capsys.readouterr().out
     assert not (bundle / 'report.json').exists()
-    assert verify_release(bundle)['variants']['candidate']['question_count'] == 126
+    assert verify_release(bundle)['variants']['candidate']['question_count'] == 166
 
 
 def test_author_case_review_is_explicitly_not_independent_quality(bundle):

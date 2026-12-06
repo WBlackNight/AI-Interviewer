@@ -44,6 +44,7 @@
     function updateSummary() {
       const topicMode = mode() === 'topic';
       const chosen = selectedThemes();
+      select('#practice-difficulty-label').textContent = difficulty.selectedOptions[0].textContent;
       select('#theme-field').hidden = !topicMode;
       select('#resume-field').hidden = topicMode;
       selectAll('#theme-options input').forEach((input) => { input.disabled = busy || (!input.checked && chosen.length >= themeLimit); });
@@ -143,7 +144,6 @@
       const chosen = selectedThemes();
       const topicMode = mode() === 'topic';
       if (topicMode && (!chosen.length || chosen.length > themeLimit)) {
-        select('#practice-options').open = true;
         return showError('请选择1至' + themeLimit + '个知识主题。');
       }
       const file = topicMode ? null : resumeFile.files[0];
@@ -218,7 +218,7 @@
       const stored = readPracticeIntent(location.search, catalog, themeLimit);
       position.value = stored.position; difficulty.value = stored.difficulty;
       duration.value = location.search ? stored.duration : '5'; form.elements.mode.value = stored.mode;
-      if (stored.mode === 'topic' || stored.difficulty !== 'mid') select('#practice-options').open = true;
+      if (stored.difficulty !== 'mid') select('#practice-options').open = true;
       renderThemes();
       selectAll('#theme-options input').forEach(input => { input.checked = stored.themes.includes(input.value); });
       updateSummary();

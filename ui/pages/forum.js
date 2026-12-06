@@ -7,7 +7,7 @@
   const params = new URLSearchParams(location.search);
   const emojis = ['🙂', '👍', '👏', '💡', '🎯', '💪', '🙏', '🎉', '🤔', '✨', '✅', '📌'];
   const states = { pending: '待审核', dismissed: '已驳回', actioned: '已下架' };
-  const filters = { all: '全部', featured: '精华', mine: '我的帖子', saved: '我的收藏' };
+  const filters = { all: '全部', following: '关注', featured: '精华', mine: '我的帖子', saved: '我的收藏' };
   const limit = 12;
   const offset = key => Math.max(0, Math.min(10000, Number.parseInt(params.get(key), 10) || 0));
   const query = (params.get('q') || '').slice(0, 64).trim();
@@ -37,8 +37,8 @@
     for (const [key, value] of Object.entries(values)) if (value !== '' && value != null) search.set(key, value);
     return '/forum' + (search.size ? '?' + search : '');
   }
-  function login() {
-    return link('登录后参与', '/account?next=' + encodeURIComponent(location.pathname + location.search), 'forum-button forum-primary');
+  function login(label = '登录后参与', next = location.pathname + location.search, cls = 'forum-button forum-primary') {
+    return link(label, '/account?next=' + encodeURIComponent(next), cls);
   }
   function setStatus(value) { document.querySelector('#forum-status').textContent = value; }
   function api(path, method = 'GET', data) {
@@ -69,6 +69,8 @@
     return { field, select };
   }
   function avatar(author) {
+    const fallback = el('span', Array.from(author.nickname)[0], 'forum-avatar');
+    fallback.setAttribute('aria-hidden', 'true');
     const image = author.avatar_url && el('img', '', 'forum-avatar');
     if (image) {
       image.src = author.avatar_url;
@@ -76,19 +78,21 @@
       image.loading = 'lazy';
       image.width = 36;
       image.height = 36;
-      image.addEventListener('error', () => image.replaceWith(el('span', Array.from(author.nickname)[0], 'forum-avatar')));
+      image.addEventListener('error', () => image.replaceWith(fallback));
       return image;
     }
-    return el('span', Array.from(author.nickname)[0], 'forum-avatar');
+    return fallback;
   }
   function badge(code, highlight = '') {
     return textMark(el('span', '', 'forum-badge'), context.identities[code] || '社区成员', highlight);
   }
+  function profileLink(author, highlight = '') {
+    const who = link('', url({ user: author.id }), 'forum-person');
+    return append(who, avatar(author), textMark(el('strong'), author.nickname, highlight));
+  }
   function authorLine(author, identity, time, highlight = '', showHandle = false) {
     const row = el('div', '', 'forum-author');
-    const who = link('', url({ user: author.id }), 'forum-person');
-    who.append(avatar(author), textMark(el('strong'), author.nickname, highlight));
-    row.append(who);
+    row.append(profileLink(author, highlight));
     if (showHandle && author.username !== author.nickname) {
       row.append(textMark(el('span', '', 'forum-handle'), '@' + author.username, highlight));
     }
@@ -136,6 +140,10 @@
       const result = await api('/identity', 'PUT', { identity: select.value });
       context.viewer.identity = result.identity;
       setStatus('社区身份已保存');
+      if (params.get('view') === 'identity' && params.get('user')) {
+        location.assign(url({ user: params.get('user') }));
+        return;
+      }
       await render();
     });
     return form;
@@ -240,25 +248,34 @@
     return append(el('div', '', 'forum-toolbar'), nav, field);
   }
   function sidebar() {
-    const aside = el('aside', '', 'forum-card forum-side');
-    if (!context.viewer) return append(aside, el('h2', '加入讨论'), el('p', '登录后选择社区身份，再分享你的经历。'), login());
-    aside.append(el('h2', '我的社区'));
+    const aside = el('details', '', 'forum-card forum-side');
+    aside.open = matchMedia('(min-width: 701px)').matches;
+    const heading = el('summary', context.viewer ? '我的社区' : '加入讨论');
+    const links = el('div', '', 'forum-side-links');
+    aside.append(heading, links);
+    if (!context.viewer) { links.append(login()); return aside; }
     if (context.viewer.identity) {
-      aside.append(badge(context.viewer.identity), link('我的社区主页', url({ user: context.viewer.id })),
-        link('查看收藏', url({ filter: 'saved' })), link('修改身份', url({ view: 'identity' })));
-    } else aside.append(link('选择社区身份', url({ view: 'identity' }), 'forum-button'));
-    if (context.viewer.can_moderate) aside.append(link('举报审核', url({ view: 'moderation' })));
+      links.append(badge(context.viewer.identity), link('我的主页', url({ user: context.viewer.id })),
+        link('我的关注', url({ view: 'following' })), link('修改身份', url({ view: 'identity' })));
+    } else links.append(link('选择社区身份', url({ view: 'identity' }), 'forum-button'));
+    if (context.viewer.can_moderate) links.append(link('举报审核', url({ view: 'moderation' })));
     return aside;
   }
   async function feed() {
     const filter = Object.hasOwn(filters, params.get('filter')) ? params.get('filter') : 'all';
     const list = el('div', '', 'forum-stack');
     list.append(searchForm(), feedNav(filter));
-    if ((filter === 'mine' || filter === 'saved') && !context.viewer) list.append(gate());
+    if (filter === 'following' && context.viewer) {
+      list.append(link('管理关注', url({ view: 'following' }), 'forum-back'));
+    }
+    if (['mine', 'saved', 'following'].includes(filter) && !context.viewer) list.append(gate());
     else {
       const result = await api('/posts?' + new URLSearchParams({ filter, sort: order, offset: offset('offset'), limit }));
       result.items.forEach(post => list.append(postCard(post)));
-      if (!result.items.length) list.append(empty(
+      if (!result.items.length && filter === 'following') list.append(empty(
+        '还没有关注动态', '打开想关注的作者主页，关注后就能在这里看见他们的帖子。',
+        link('浏览全部帖子', '/forum', 'forum-button')));
+      else if (!result.items.length) list.append(empty(
         filter === 'saved' ? '还没有收藏' : filter === 'featured' ? '暂无精华帖' : '这里还没有帖子',
         filter === 'featured' ? '获得 ' + context.featured_likes + ' 个点赞后会进入精华。' : '可以浏览其他讨论，或分享一段面试经历。',
         filter === 'saved' || filter === 'featured' ? link('浏览全部帖子', '/forum', 'forum-button') : link('发布帖子', url({ view: 'new' }), 'forum-button')
@@ -356,13 +373,31 @@
   async function profile(userId) {
     const [info, posts] = await Promise.all([api('/users/' + userId),
       api('/users/' + userId + '/posts?' + new URLSearchParams({ offset: offset('offset'), limit }))]);
-    const profile = append(el('section', '', 'forum-card forum-stack'),
-      el('h2', info.nickname + '的社区主页'), authorLine(info, info.identity, null, '', true),
-      append(el('div', '', 'forum-meta'), el('span', '发帖 ' + info.post_count), el('span', '收藏 ' + info.saved_count)));
-    if (info.is_self) profile.append(append(el('div', '', 'forum-actions'),
-      link('编辑资料', '/account?view=profile', 'forum-button'), link('修改身份', url({ view: 'identity' }), 'forum-button'),
-      link('查看收藏', url({ filter: 'saved' }), 'forum-button')));
-    const list = append(el('section', '', 'forum-stack'), el('h2', '最近发布'));
+    const portrait = avatar(info);
+    portrait.classList.add('forum-profile-avatar');
+    const name = el('h2', info.nickname);
+    name.id = 'forum-profile-name';
+    const intro = el('p', info.bio || '暂未填写社区简介。', 'forum-profile-bio');
+    const person = append(el('div', '', 'forum-profile-person'), name,
+      append(el('div', '', 'forum-profile-labels'), el('span', '@' + info.username, 'forum-handle'), badge(info.identity)), intro);
+    const followers = el('dd', String(info.followers));
+    const stat = (label, value) => append(el('div'), el('dt', label), value);
+    const stats = append(el('dl', '', 'forum-profile-stats'),
+      stat('发帖', el('dd', String(info.post_count))), stat('关注', el('dd', String(info.following_count))),
+      stat('粉丝', followers), stat('收藏', el('dd', String(info.saved_count))));
+    const profile = append(el('section', '', 'forum-card forum-profile'),
+      append(el('div', '', 'forum-profile-header'), portrait, person), stats);
+    profile.setAttribute('aria-labelledby', name.id);
+    if (info.is_self) profile.append(
+      append(el('nav', '', 'forum-actions'), link('账户资料', '/account?view=profile', 'forum-button'),
+        link('修改身份', url({ view: 'identity' }), 'forum-button'), link('我的关注', url({ view: 'following' }), 'forum-button'),
+        link('查看收藏', url({ filter: 'saved' }), 'forum-button')),
+      profileBioEditor(info, intro));
+    else profile.append(profileActions(info, followers));
+    const title = el('h2', '发布的帖子');
+    title.id = 'forum-profile-posts';
+    const list = append(el('section', '', 'forum-stack'), title);
+    list.setAttribute('aria-labelledby', title.id);
     posts.items.forEach(post => list.append(postCard(post)));
     if (!posts.items.length) list.append(empty('还没有发布帖子', '该用户发布的讨论会显示在这里。'));
     return append(el('div', '', 'forum-stack'), profile, list, pager(posts.next_offset, 'offset', { user: userId }));
@@ -410,17 +445,21 @@
     content.append(pager(result.next_offset, 'offset', { view: 'moderation', status: state }));
     return content;
   }
+/* @module forum/social */
   async function render() {
     let view;
     try {
       if (params.get('view') === 'new') view = !context.viewer ? gate() : context.viewer.identity ? composer() : identityForm();
       else if (params.get('view') === 'identity') view = context.viewer ? identityForm() : gate();
       else if (params.get('view') === 'moderation') view = await moderation();
+      else if (params.get('view') === 'following') view = await followingView();
+      else if (params.get('view') === 'messages') view = await messagesView();
       else if (params.has('post')) view = await detail(encodeURIComponent(params.get('post')));
       else if (params.has('user')) view = await profile(encodeURIComponent(params.get('user')));
       else if (query) view = await searchResults();
       else view = await feed();
-      if (params.has('view') || params.has('user') || params.has('post') || query) {
+      const isThread = params.get('view') === 'messages' && params.get('peer') && context.viewer?.identity;
+      if (!isThread && (params.has('view') || params.has('user') || params.has('post') || query)) {
         view = append(el('div', '', 'forum-stack'), link('返回社区', '/forum', 'forum-back'), view);
       }
       root.replaceChildren(view);
@@ -432,6 +471,7 @@
   async function init() {
     try {
       context = await api('/context');
+      updateInboxBadge(context.viewer?.unread);
       await render();
     } catch (error) {
       root.replaceChildren(empty('暂时无法连接社区', error.message,

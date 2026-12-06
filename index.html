@@ -7,11 +7,11 @@
   <meta name="description" content="青栈 AI 模拟面试：找到适合自己的练习方向，沿着回答继续追问，回看评分要点，再安排下一次复习。">
   <title>青栈 · AI 模拟面试</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/home.css?v=1e1313b9c93a">
-  <link rel="stylesheet" href="assets/landing.css?v=82f133922194">
-  <script src="assets/home.js?v=e3a22b78cd5f" defer></script>
-<script src="assets/account-menu.js?v=bf3b3429cf2f" defer></script>
-<script src="assets/qing-pet.js?v=9e57bff8a51c" defer></script>
+  <link rel="stylesheet" href="assets/home.css?v=f167232fed4d">
+  <link rel="stylesheet" href="assets/landing.css?v=8889ed058b4f">
+  <script src="assets/home.js?v=8a7106e0cb4d" defer></script>
+<script src="assets/account-menu.js?v=23e6bf65122f" defer></script>
+<script src="assets/qing-pet.js?v=6647d9257df6" defer></script>
 </head>
 <!-- EDIT: 接口留空为离线首页预览；正式接入改 data-api 与 data-workspace-base，详见 assets/README.md。 -->
 <body data-api="" data-workspace-base="http://localhost:3000">
@@ -22,7 +22,7 @@
         <svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg>
         <span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span>
       </a>
-      <nav class="notes-nav-links workspace-navigation" aria-label="工作区导航"><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><details class="workspace-nav-more" data-navigation-menu><summary><span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span></summary><div class="workspace-nav-panel"><div class="workspace-nav-section mobile-nav-primary"><p>练习与题库</p><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a></div><div class="workspace-nav-section"><p>记录与复盘</p><a href="/dashboard">练习概览</a><a href="/history">练习记录</a><a href="/review">跨场复盘</a></div><div class="workspace-nav-section"><p>账户与帮助</p><a href="/forum">面试社区</a><a href="/account">账户中心</a><a href="/guide">使用指南</a></div><div class="workspace-nav-section"><p>我的准备</p><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library">我的题单</a></div></div></details><a class="workspace-start-link" href="/#start">开始练习</a></nav>
+      <nav class="notes-nav-links workspace-navigation" aria-label="工作区导航"><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/guide">使用指南</a><details class="workspace-nav-more" data-navigation-menu><summary><span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span></summary><div class="workspace-nav-panel"><div class="workspace-nav-section mobile-nav-primary" role="group" aria-label="常用入口"><p aria-hidden="true">常用入口</p><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/guide">使用指南</a></div><div class="workspace-nav-section" role="group" aria-label="记录与复盘"><p aria-hidden="true">记录与复盘</p><a href="/dashboard">练习概览</a><a href="/history">练习记录</a><a href="/review">跨场复盘</a></div><div class="workspace-nav-section" role="group" aria-label="账户与帮助"><p aria-hidden="true">账户与帮助</p><a href="/forum">面试社区</a><a href="/account">账户中心</a></div><div class="workspace-nav-section" role="group" aria-label="我的准备"><p aria-hidden="true">我的准备</p><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library">我的题单</a></div></div></details><a class="workspace-start-link" href="/#cta-title">开始练习</a></nav>
     <details class="user-menu-group"><summary class="user-menu" aria-label="账户与登录"><span class="user-avatar" aria-hidden="true"><img data-account-image hidden alt=""><span data-user-initial>青</span></span><span data-user-name>登录 / 注册</span><span class="mobile-account-label">账户</span></summary><nav class="user-menu-links" aria-label="个人空间"><a href="/account" data-account-entry>登录 / 注册</a><a href="/dashboard" data-account-only hidden>练习概览</a><a href="/account?view=profile" data-account-only hidden>编辑资料</a><a href="/account#security-settings" data-account-only hidden>账户与安全</a><a href="/admin" data-admin-only hidden>管理工作台</a><a href="/guide">使用指南</a></nav></details></div>
   </header>
   <main id="main" class="landing">
@@ -30,38 +30,40 @@
       <div class="landing-intro">
         <p class="landing-kicker">AI 模拟面试</p>
         <h1 id="hero-title">下一场面试，<br><em>先练一遍。</em></h1>
-        <p class="landing-lead">按目标岗位练习，接住针对回答的追问，再用评分报告找到下一次该练什么。</p>
-        <p class="landing-counts">6 个练习方向 <span aria-hidden="true">·</span> 120 道练习题</p>
+        <p class="landing-lead">按目标岗位模拟面试。沿着回答继续追问，练完用评分依据决定下一场要补什么。</p>
+        <p class="landing-counts">8 个练习方向 <span aria-hidden="true">·</span> 160 道练习题</p>
         <div class="landing-links">
-          <a href="#stage">查看练习示例 <span aria-hidden="true">↓</span></a>
-          <a href="/roles" data-workspace-path="/roles">浏览练习方向 <span aria-hidden="true">↗</span></a>
+          <a href="#stage">看一轮练习 <span aria-hidden="true">↓</span></a>
+          <a href="#advantages">为什么选青栈 <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <div class="landing-setup">
         <div class="landing-setup-head">
           <h2 id="cta-title" tabindex="-1">开始一场练习</h2>
-          <a class="landing-guide" href="/guide" data-workspace-path="/guide" aria-haspopup="dialog">新手指引</a>
+          <a class="landing-guide" href="/guide#start-guide" data-workspace-path="/guide#start-guide" aria-haspopup="dialog">第一次怎么练</a>
         </div>
         <form id="practice-form" class="practice-form" aria-labelledby="cta-title">
-          <div class="form-pair practice-essentials"><label class="practice-choice" for="position"><span>练习方向</span><select id="position" name="position"><option value="java_backend">Java 后端</option><option value="python_backend">Python 后端</option><option value="marketing">市场营销</option><option value="operations">运营管理</option><option value="education">教育教学</option><option value="english_interview">英语面试</option></select></label><label class="practice-choice" for="practice-duration"><span>预计用时</span>
+          <div class="form-pair practice-essentials"><label class="practice-choice" for="position"><span>练习方向</span><select id="position" name="position"><option value="java_backend">Java 后端</option><option value="python_backend">Python 后端</option><option value="marketing">市场营销</option><option value="operations">运营管理</option><option value="education">教育教学</option><option value="english_interview">英语面试</option><option value="product_management">产品经理</option><option value="data_analysis">数据分析</option></select></label><label class="practice-choice" for="practice-duration"><span>预计用时</span>
             <select id="practice-duration" name="duration" aria-describedby="practice-duration-help"><option value="5">5 分钟</option><option value="10">10 分钟</option><option value="15">15 分钟</option><option value="">自动安排</option></select>
           </label></div>
-          <details id="practice-options" class="practice-options"><summary>练习设置 <span>强度与主题</span></summary><div><label class="practice-choice" for="difficulty"><span>练习强度</span><select id="difficulty" name="difficulty"><option value="easy">轻松</option><option value="mid" selected>标准</option><option value="hard">挑战</option></select></label><fieldset class="mode-options"><legend>练习方式</legend><label><input type="radio" name="mode" value="general" checked> 综合面试</label><label><input type="radio" name="mode" value="topic"> 主题专项</label></fieldset><fieldset id="theme-field" hidden><legend>知识主题 · 最多选择3项</legend><div id="theme-options" class="theme-options"></div><p class="form-help">题量随预计用时和可用题目调整，保留追问。</p></fieldset></div></details>
-          <p id="practice-duration-help" class="form-help">时间用于安排题数，追问另计。</p>
+          <fieldset class="mode-options"><legend>练习方式</legend><label><input type="radio" name="mode" value="general" checked> 综合面试</label><label><input type="radio" name="mode" value="topic"> 主题专项</label></fieldset>
+          <fieldset id="theme-field" hidden><legend>知识主题 · 最多选择3项</legend><div id="theme-options" class="theme-options"></div><p class="form-help">题量随预计用时和可用题目调整，保留追问。</p></fieldset>
+          <details id="practice-options" class="practice-options"><summary>练习强度 <span id="practice-difficulty-label">标准</span></summary><div><label class="practice-choice" for="difficulty"><span>练习强度</span><select id="difficulty" name="difficulty"><option value="easy">轻松</option><option value="mid" selected>标准</option><option value="hard">挑战</option></select></label></div></details>
           <details id="resume-field" class="resume-field"><summary>补充简历背景 <span>可选 · 文本或 PDF</span></summary><div class="resume-fields"><label for="resume-pdf">上传 PDF 简历<input id="resume-pdf" type="file" accept=".pdf,application/pdf" aria-describedby="resume-pdf-status"></label><div class="resume-actions"><span id="resume-pdf-status" role="status">选择带文本层的 PDF，默认上限 5MB / 10页；确认后才上传。</span><button id="resume-remove" type="button" hidden>移除 PDF</button></div><label for="resume-text">或输入简历要点<textarea id="resume-text" name="resume_text" rows="4" maxlength="20000" enterkeyhint="enter" aria-describedby="resume-text-help" placeholder="技能、项目经历，或一段你想在面试中展开的经历。"></textarea></label><div class="resume-actions"><span id="resume-count">0 / 20,000 字</span><button type="button" id="sample-resume">填入示例</button><button type="button" id="resume-done">完成输入</button></div><p id="resume-text-help" class="form-help">回车换行，填写后点「完成输入」收起键盘。</p><p id="resume-completion" class="resume-completion" role="status"></p><p class="form-help">选择 PDF 后将优先使用文件；移除后可继续编辑文本。主题专项无需简历。</p></div></details>
           <p id="form-error" class="form-error" role="alert"></p>
           <button class="btn btn-inverse form-submit" type="submit" disabled>预览配置</button>
+          <p id="practice-duration-help" class="form-help">用时用于安排题数，追问另计。进入后可选文字或语音。</p>
           <p id="practice-preview" class="practice-preview" role="status"></p>
-          <p class="practice-first-help">进入练习后可选文字或语音。</p>
           <div class="practice-share"><button id="practice-copy" type="button">复制练习配置</button><span>不含简历与个人信息</span></div><p id="practice-copy-status" class="form-help" role="status"></p>
         </form>
       </div>
     </section>
 
-    <section class="container landing-example" id="stage" aria-labelledby="stage-title">
+    <section class="container landing-example" id="stage" aria-labelledby="stage-title" data-land-reveal>
       <div class="landing-example-intro">
-        <h2 id="stage-title">一道题，怎么练到位？</h2>
-        <p>以 Java 后端的 MySQL 索引题为例，看一次作答如何变成下一次练习。</p>
+        <h2 id="stage-title">一次回答怎样变成下一场练习？</h2>
+        <p>用 Java 后端的 MySQL 索引题走一遍。示例回答与反馈用于说明流程。</p>
+        <a class="landing-text-link" href="/guide#feedback" data-workspace-path="/guide#feedback">怎样读评分依据 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="landing-demonstration">
         <div class="landing-tabs" role="tablist" aria-label="面试示例">
@@ -71,28 +73,71 @@
         </div>
         <div class="landing-panels">
           <article id="hero-panel-0" role="tabpanel" aria-labelledby="hero-step-0" tabindex="0">
-            <p class="landing-caption">面试官 · 主问题</p>
-            <h3>MySQL 的 InnoDB 为什么常用 B+ 树索引？</h3>
-            <div class="landing-response"><p>回答示例</p><blockquote>B+树是一种多路平衡树，叶子节点通过链表连接，适合范围查询。哈希索引适合等值查找，但不能支持范围查询。</blockquote></div>
+            <p class="landing-caption">面试官 · MySQL 索引</p>
+            <h3>为什么 B+ 树比哈希索引更适合作为通用索引？</h3>
+            <div class="landing-response"><p>示例回答</p><blockquote>B+树是一种多路平衡树，叶子节点通过链表连接，适合范围查询。哈希索引适合等值查找，但不能支持范围查询。</blockquote></div>
           </article>
           <article id="hero-panel-1" role="tabpanel" aria-labelledby="hero-step-1" tabindex="0" hidden>
             <p class="landing-caption">面试官 · 追问示例</p>
-            <h3>B+ 树的高度为什么会影响磁盘访问？</h3>
-            <div class="landing-response"><p>追问依据</p><div>回答解释了范围查询，可以进一步说明树高如何影响查找时访问的页面数量。</div></div>
+            <h3>如果两种结构都能做等值查找，B+ 树的高度怎样影响磁盘访问？</h3>
+            <div class="landing-response"><p>追问从哪里来</p><div>回答解释了范围扫描，接下来请补上树高与查找时访问页数的关系。</div></div>
           </article>
           <article id="hero-panel-2" role="tabpanel" aria-labelledby="hero-step-2" tabindex="0" hidden>
-            <p class="landing-caption">报告示例 · 仅供练习参考</p>
-            <h3><span class="landing-score">6.3<small> / 10</small></span><span>已覆盖 3 / 4 个要点</span></h3>
-            <div class="landing-response"><p>下一步</p><div>补上树高与磁盘访问的关系，再练一次索引专项。</div></div>
-            <a href="/?position=java_backend&amp;mode=topic&amp;duration=5&amp;theme=MySQL#start" data-example-practice>练习 MySQL 主题 <span aria-hidden="true">↑</span></a>
+            <p class="landing-caption">报告示例 · 本地规则评分 6.3 / 10</p>
+            <h3>补上树高和磁盘访问的关系</h3>
+            <div class="landing-response"><p>回看原答</p><q>B+树是一种多路平衡树，叶子节点通过链表连接，适合范围查询。</q></div>
+            <p class="landing-evidence-note">原答覆盖了范围扫描，还可以用一个例子解释多路分支为何让查找路径更短。</p>
+            <a href="/?position=java_backend&amp;mode=topic&amp;duration=5&amp;theme=MySQL#start" data-example-practice>带上 MySQL 主题开始练习 <span aria-hidden="true">↑</span></a>
           </article>
         </div>
+        <details class="landing-source" id="example-source">
+          <summary>查看这道题的题库原题</summary>
+          <p id="example-source-status" class="landing-caption" role="status"></p>
+          <p id="example-source-question" hidden></p>
+          <button id="example-source-load" class="notes-button" type="button" hidden>读取题库原题</button>
+          <a class="landing-text-link" href="/catalog?position=java_backend&amp;q=jv-mysql-index-001" data-workspace-path="/catalog?position=java_backend&amp;q=jv-mysql-index-001">打开题库记录 <span aria-hidden="true">↗</span></a>
+        </details>
       </div>
     </section>
 
-    <section class="container landing-more" aria-label="继续准备">
-      <a href="/assistant" data-workspace-path="/assistant"><strong>小青助手</strong><span>查题库、梳理备考思路</span><span aria-hidden="true">↗</span></a>
-      <a href="/dashboard" data-workspace-path="/dashboard"><strong>练习概览</strong><span>继续练习、查看报告与复习任务</span><span aria-hidden="true">↗</span></a>
+    <section class="container landing-benefits" id="advantages" aria-labelledby="advantages-title">
+      <div class="landing-section-heading" data-land-reveal>
+        <h2 id="advantages-title">为什么选青栈？</h2>
+        <p>把练习用在目标岗位上，答完还能知道哪里该补、下一场该怎么练。</p>
+      </div>
+      <ul class="landing-benefits-grid">
+        <li class="landing-benefit" data-land-reveal>
+          <h3>练你要面试的岗位</h3>
+          <p>综合面试用来熟悉岗位题型，主题专项用来补一个知识点。第一次可选 5 分钟，简历可选填。</p>
+          <a class="landing-text-link" href="/roles" data-workspace-path="/roles">浏览练习方向 <span aria-hidden="true">↗</span></a>
+        </li>
+        <li class="landing-benefit" data-land-reveal>
+          <h3>沿着你的回答问下去</h3>
+          <p>同一场练习可用文字或语音作答，结合追问练习解释依据。语音获授权后录制，转写保存后进入评分。</p>
+          <a class="landing-text-link" href="#hero-step-1" data-show-step="1">看追问示例 <span aria-hidden="true">↑</span></a>
+        </li>
+        <li class="landing-benefit" data-land-reveal>
+          <h3>把反馈变成下一场练习</h3>
+          <p>在报告中对照原答和得分依据，再针对薄弱主题开始一场专项练习。</p>
+          <a class="landing-text-link" href="#hero-step-2" data-show-step="2">看复盘示例 <span aria-hidden="true">↑</span></a>
+        </li>
+        <li class="landing-benefit" data-land-reveal>
+          <h3>请小青带着题库资料回答</h3>
+          <p>登录后可让小青按岗位查题，并从「参考资料」核对来源。只有你主动勾选时，小青才会使用最近一场练习的摘要。</p>
+          <a class="landing-text-link" href="/assistant?example=mysql-index" data-workspace-path="/assistant?example=mysql-index">试问一道 MySQL 索引题 <span aria-hidden="true">↗</span></a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="container landing-finish" aria-labelledby="landing-finish-title" data-land-reveal>
+      <div>
+        <h2 id="landing-finish-title">有 5 分钟，就先练一场</h2>
+        <p>新练习可以从文字作答开始。想接着之前的练习，可到练习概览。</p>
+      </div>
+      <div class="landing-finish-actions">
+        <a class="notes-button notes-primary" href="#cta-title">配置练习 <span aria-hidden="true">↑</span></a>
+        <a class="landing-text-link" href="/dashboard" data-workspace-path="/dashboard">查看练习概览 <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
   </main>
   <footer class="container landing-footer">
@@ -106,7 +151,10 @@
       <li>进入练习室后，用文字或语音作答，再接着回答追问。</li>
       <li>在报告里看评分依据，挑一个薄弱主题复练。</li>
     </ol>
-    <form method="dialog"><button class="notes-button notes-primary" autofocus>开始配置</button></form>
+    <form method="dialog" class="note-actions">
+      <button class="notes-button notes-primary" id="home-guide-configure" type="button" autofocus>开始配置</button>
+      <a class="landing-text-link" href="/guide#start-guide" data-workspace-path="/guide#start-guide">阅读完整指南</a>
+    </form>
   </dialog>
   <dialog id="preview-dialog" aria-labelledby="preview-title" aria-describedby="preview-note">
     <div class="dialog-heading"><button type="button" id="close-preview" aria-label="关闭配置预览">×</button></div>

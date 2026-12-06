@@ -28,12 +28,61 @@ async function guardedFetch(url, options) {
 	};
 	return response;
 }
+function listNavigation(root) {
+	let pending = history.state?.listViewport;
+	let returnKey = pending?.key;
+	history.scrollRestoration = 'manual';
+	function remember() {
+		history.replaceState({ ...history.state, listViewport: { y: scrollY, key: returnKey } }, '');
+	}
+	function read() {
+		pending = history.state?.listViewport;
+		returnKey = pending?.key;
+	}
+	function restore() {
+		const point = pending;
+		pending = null;
+		if (!point || !Number.isFinite(point.y)) return;
+		requestAnimationFrame(() => {
+			window.scrollTo({ top: point.y, behavior: 'instant' });
+			if (point.key) {
+				const target = Array.from(root.querySelectorAll('[data-list-return]'))
+					.find(link => link.dataset.listReturn === point.key);
+				target?.focus({ preventScroll: true });
+			}
+		});
+	}
+	root.addEventListener('click', event => {
+		const link = event.target.closest('a[data-list-return]');
+		if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		returnKey = link.dataset.listReturn;
+		remember();
+	});
+	addEventListener('pagehide', remember);
+	addEventListener('pageshow', event => {
+		if (event.persisted) { read(); restore(); }
+	});
+	return {
+		push(url) {
+			if (url === location.pathname + location.search + location.hash) return;
+			remember();
+			pending = null; returnKey = undefined;
+			history.pushState(null, '', url);
+		},
+		replace(url) { history.replaceState(history.state, '', url); },
+		read,
+		restore,
+	};
+}
 	const find = (id) => document.querySelector('#catalog-' + id);
+	const navigation = listNavigation(find('main'));
+	const detail = find('detail');
 	const chosen = new Set();
 	const names = { easy: '基础', mid: '进阶', hard: '挑战' };
 	let filters = address();
 	let data = null, reading = false, creating = false, reader = null;
 	let requestVersion = 0, creationResult = null, creationIdentity = '';
+	let detailTrigger = null;
 	function address() {
 		const query = new URLSearchParams(location.search);
 		const short = (name, limit) => { const value = query.get(name) || ''; return Array.from(value).length <= limit ? value : ''; };
@@ -43,13 +92,14 @@ async function guardedFetch(url, options) {
 			kind: ['knowledge', 'coding'].includes(query.get('kind')) ? query.get('kind') : 'all',
 			offset: Number.isInteger(page) && page > 0 && page <= 166667 ? (page - 1) * 6 : 0 };
 	}
-	function saveAddress() {
+	function resultAddress() {
 		const query = new URLSearchParams();
 		for (const [key, value] of Object.entries({ position: filters.position, theme: filters.theme, difficulty: filters.difficulty, q: filters.query })) if (value) query.set(key, value);
 		if (filters.kind !== 'all') query.set('kind', filters.kind);
 		if (filters.offset) query.set('page', String(filters.offset / 6 + 1));
-		history.replaceState(null, '', '/catalog' + (query.size ? '?' + query : ''));
+		return '/catalog' + (query.size ? '?' + query : '') + location.hash;
 	}
+	function navigate() { navigation.push(resultAddress()); return load(); }
 	const account = readSession;
 	const element = createNode;
 	function role() { return data?.positions.find((item) => item.id === data.position); }
@@ -74,6 +124,7 @@ async function guardedFetch(url, options) {
 			button.disabled = locked || (!selected && chosen.size >= limit);
 		});
 		find('selected').textContent = chosen.size ? '已选 ' + chosen.size + ' / ' + limit + '：' + Array.from(chosen).join('、') : '还没有选择主题。';
+		find('build-link').textContent = '查看已选主题（' + chosen.size + '）';
 		const current = account();
 		find('identity').textContent = current ? '将保存到 ' + (current.account.username || '当前账户') + '的练习记录。' : '将创建匿名练习，访问凭据只保留在当前标签页。';
 		find('create').disabled = reading || creating || (!creationResult && (!chosen.size || chosen.size > limit));
@@ -93,7 +144,7 @@ async function guardedFetch(url, options) {
 	}
 	function render() {
 		filters.position = data.position || ''; filters.offset = data.offset;
-		saveAddress();
+		navigation.replace(resultAddress());
 		options(find('position'), data.positions.map((item) => [item.id, item.display_name]), data.position || '', data.positions.length ? null : '暂无可用岗位');
 		options(find('theme'), (role()?.themes || []).map((item) => [item.name, item.name + ' · ' + item.question_count + '题']), filters.theme, '全部主题');
 		find('level').value = filters.difficulty; find('query').value = filters.query;
@@ -120,15 +171,18 @@ async function guardedFetch(url, options) {
 		data.items.forEach((item) => {
 			const card = element('article', undefined, 'note-card catalog-card');
 			card.append(element('p', item.theme + ' · ' + (item.is_coding ? '编程题' : '知识题') + ' · ' + (names[item.difficulty] || item.difficulty), 'eyebrow'), element('h3', item.content));
-			const detail = element('details', undefined, 'report-answer');
-			detail.append(element('summary', '题目编号与来源'), element('p', item.id + '\n来源：' + (item.source || '未标注'), 'report-version'));
-			card.append(detail);
+			const actions = element('div', undefined, 'note-actions list-row-actions');
+			const inspect = element('button', '题目详情', 'notes-button'); inspect.type = 'button';
+			inspect.setAttribute('aria-haspopup', 'dialog');
+			inspect.addEventListener('click', () => inspectQuestion(item, inspect)); actions.append(inspect);
 			if (item.can_practice) {
 				const button = element('button', '加入这个主题', 'notes-button'); button.type = 'button'; button.dataset.addTheme = item.theme;
-				button.addEventListener('click', () => selectTheme(item.theme)); card.append(button);
+				button.addEventListener('click', () => selectTheme(item.theme)); actions.prepend(button);
 			} else card.append(element('p', item.is_coding ? '编程环节由综合面试大纲与服务配置决定，不加入本页知识专项。' : '本主题当前不可创建知识专项。', 'notes-boundary'));
 			const link = element('a', '查看或收藏这题 ↗', 'link-arrow');
-			link.href = '/library?' + new URLSearchParams({ position: item.position, question: item.id }) + '#library-discover'; card.append(link);
+			link.href = libraryLink(item);
+			link.dataset.listReturn = item.id;
+			actions.append(link); card.append(actions);
 			find('list').append(card);
 		});
 		find('empty').hidden = data.items.length > 0;
@@ -136,6 +190,22 @@ async function guardedFetch(url, options) {
 		find('page').textContent = '第 ' + (Math.floor(data.offset / data.limit) + 1) + ' / ' + Math.max(1, Math.ceil(data.total / data.limit)) + ' 页';
 		updateSelection();
 	}
+	function libraryLink(item) {
+		return '/library?' + new URLSearchParams({ position: item.position, question: item.id }) + '#library-discover';
+	}
+	function inspectQuestion(item, button) {
+		find('detail-title').textContent = item.theme + ' · ' + (item.is_coding ? '编程题' : '知识题');
+		find('detail-question').textContent = item.content;
+		find('detail-source').textContent = '题目编号：' + item.id + ' · 来源：' + (item.source || '未标注');
+		find('detail-library').href = libraryLink(item);
+		find('detail-library').dataset.listReturn = item.id;
+		detailTrigger = button;
+		detail.showModal();
+	}
+	detail.addEventListener('close', () => {
+		detailTrigger?.focus({ preventScroll: true });
+		detailTrigger = null;
+	});
 	async function load() {
 		if (reading || creating || creationResult) return;
 		reading = true; const version = ++requestVersion; lock();
@@ -153,25 +223,32 @@ async function guardedFetch(url, options) {
 				filters.offset = Math.floor((result.total - 1) / 6) * 6; reading = false; return load();
 			}
 			if (!result.total) result.offset = 0;
-			data = result; render(); find('content').hidden = false;
+			data = result; render(); find('content').hidden = false; navigation.restore();
 		} catch (error) {
 			if (version !== requestVersion) return;
 			find('error').textContent = error.name === 'AbortError' ? '读取超时，请刷新题库重试。' : error instanceof TypeError ? '连接失败，请检查本机服务。' : error.message;
 		} finally { clearTimeout(timer); if (version === requestVersion) { reading = false; find('loading').hidden = true; lock(); } }
 	}
 	function apply(kind = filters.kind) {
-		filters = { position: find('position').value, theme: find('theme').value, difficulty: find('level').value, query: find('query').value.trim(), kind, offset: 0 }; load();
+		filters = { position: find('position').value, theme: find('theme').value, difficulty: find('level').value, query: find('query').value.trim(), kind, offset: 0 }; navigate();
 	}
 	find('filters').addEventListener('submit', (event) => { event.preventDefault(); apply(); });
 	find('position').addEventListener('change', () => {
 		chosen.clear(); filters = { ...filters, position: find('position').value, theme: '', offset: 0 };
-		find('notice').textContent = '已切换岗位，主题选择已清空。'; load();
+		find('notice').textContent = '已切换岗位，主题选择已清空。'; navigate();
 	});
 	document.querySelectorAll('[data-kind]').forEach((button) => button.addEventListener('click', () => apply(button.dataset.kind)));
-	find('reset').addEventListener('click', () => { filters = { position: data?.position || '', theme: '', difficulty: '', query: '', kind: 'all', offset: 0 }; load(); });
+	function reset() { filters = { position: data?.position || '', theme: '', difficulty: '', query: '', kind: 'all', offset: 0 }; navigate(); }
+	find('reset').addEventListener('click', reset);
+	find('reset-empty').addEventListener('click', reset);
 	find('refresh').addEventListener('click', load);
-	find('previous').addEventListener('click', () => { filters.offset = Math.max(0, filters.offset - 6); load(); });
-	find('next').addEventListener('click', () => { if (data?.has_more) { filters.offset += 6; load(); } });
+	async function paginate(offset) {
+		filters.offset = offset;
+		await navigate();
+		if (!find('content').hidden) find('results-title').focus();
+	}
+	find('previous').addEventListener('click', () => void paginate(Math.max(0, filters.offset - 6)));
+	find('next').addEventListener('click', () => { if (data?.has_more) void paginate(filters.offset + 6); });
 	function enterCreated() {
 		if ((account()?.account.id || '') !== creationIdentity) throw new Error('账户已变化，请先到原账户的练习记录确认创建结果。');
 		if (creationResult.account_owned) {
@@ -206,8 +283,12 @@ async function guardedFetch(url, options) {
 		} finally { clearTimeout(timer); creating = false; lock(); }
 	});
 	addEventListener('beforeunload', (event) => { if (creating) { event.preventDefault(); event.returnValue = ''; } });
+	addEventListener('pagehide', () => { detailTrigger = null; if (detail.open) detail.close(); });
 	addEventListener('popstate', () => {
 		if (creating || creationResult) return;
+		navigation.read();
+		if (!reading && resultAddress() === location.pathname + location.search + location.hash) { navigation.restore(); return; }
+		detailTrigger = null; if (detail.open) detail.close();
 		reader?.abort(); requestVersion++; reading = false;
 		const next = address(); if (next.position !== filters.position) chosen.clear(); filters = next; load();
 	});

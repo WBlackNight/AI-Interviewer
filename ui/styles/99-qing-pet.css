@@ -169,7 +169,7 @@
   cursor: default;
   opacity: 0.45;
 }
-.qing-widget :is(button, a, summary, select):focus-visible {
+.qing-widget :is(button, a, summary):focus-visible {
   outline: 3px solid #619a73;
   outline-offset: 3px;
 }

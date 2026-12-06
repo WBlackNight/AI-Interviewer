@@ -29,6 +29,7 @@ def test_readonly_role_cannot_export_review_or_inspect_audit(managed):
     config.admin_viewer_account_ids = viewer['account']['id']
     result = client.get('/api/admin/overview', headers=auth(viewer)).json()
     assert result['role'] == 'viewer' and not any(result['permissions'].values())
+    assert 'work_queue' not in result
     assert client.get('/api/auth/me', headers=auth(viewer)).json()['is_admin']
     row = question(client, viewer)
     assert client.patch('/api/admin/questions/' + row['id'] + '/review', json=payload(row), headers=auth(viewer)).status_code == 403
@@ -58,6 +59,9 @@ def test_review_is_versioned_atomic_and_audited(managed):
         assert audit.action == 'question_review' and audit.request_id == result.headers['x-request-id']
         assert audit.details == {'from': 'pending', 'to': 'approved', 'version': 1}
     assert client.get('/api/admin/questions?review=approved', headers=auth(owner)).json()['total'] == 1
+    overview = client.get('/api/admin/overview', headers=auth(owner)).json()
+    assert overview['work_queue'] == {'pending': overview['metrics']['questions'] - 1, 'approved': 1,
+                                      'needs_revision': 0, 'reports': 0}
     audit_page = client.get('/api/admin/audit?action=question_review', headers=auth(owner)).json()
     assert audit_page['total'] == 1 and audit_page['items'][0]['actor'] == owner['account']['username']
 

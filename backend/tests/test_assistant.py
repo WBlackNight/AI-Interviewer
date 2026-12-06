@@ -211,3 +211,12 @@ def test_index_knowledge_is_grounded_and_action_respects_duration(users):
     events = frames(client.post('/api/assistant/demo', json={'position': 'java_backend', 'text': '我有15分钟准备索引题'}, headers=auth(actor)))
     evidence = next(item for item in events if item['type'] == 'evidence')
     assert 'duration=15' in evidence['actions'][0]['href']
+
+
+def test_all_live_roles_have_a_local_learning_guide():
+    from app.factories import load_assets
+    from app.services.assistant import retrieve
+    trees, bank = load_assets(Settings(_env_file=None, llm_api_key=None))
+    for position, tree in trees.items():
+        sources = retrieve(bank, position, tree.display_name)
+        assert any(item['id'] == 'G1' and item['content'] for item in sources), position

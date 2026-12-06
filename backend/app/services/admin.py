@@ -24,7 +24,7 @@ def can_access_admin(account_id):
 
 def capabilities(account_id):
     full = is_admin(account_id)
-    return {'role': 'administrator' if full else 'viewer', 'permissions': {'export': full, 'review': full, 'audit': full}}
+    return {'role': 'administrator' if full else 'viewer', 'permissions': {'export': full, 'review': full, 'audit': full, 'moderation': full}}
 
 
 def require_admin(account: Account = Depends(require_account)):

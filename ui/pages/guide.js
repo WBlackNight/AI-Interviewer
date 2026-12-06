@@ -1,12 +1,25 @@
 (function () {
   'use strict';
-  const links = document.querySelectorAll('.guide-toc a');
-  function highlightSection() {
-    for (const link of links) {
-      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
+/* @include readingnav */
+  const outline = document.querySelector('.guide-outline');
+  const summary = outline.querySelector('summary');
+  const label = document.querySelector('#guide-current-section');
+  const compact = matchMedia('(max-width: 800px)');
+  const scheduleSync = bindReadingNavigation(outline, {
+    beforeJump() { if (compact.matches) outline.open = false; },
+    onChange(link) { label.textContent = link.textContent; },
+    readingBar: () => compact.matches ? summary : null,
+  });
+
+  outline.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !compact.matches || !outline.open) return;
+    outline.open = false;
+    summary.focus();
+  });
+  function updateLayout() {
+    outline.open = !compact.matches;
+    scheduleSync();
   }
-  addEventListener('hashchange', highlightSection);
-  highlightSection();
+  compact.addEventListener('change', updateLayout);
+  updateLayout();
 }());

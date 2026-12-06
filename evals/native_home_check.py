@@ -82,7 +82,7 @@ def check():
     assert sorted(resource_paths(resources)) == sorted(["assets/home.css", "assets/landing.css", "assets/home.js", "assets/account-menu.js", "assets/qing-pet.js"]), resources
     assert not re.search(r"@import|url\s*\(", css, re.I)
     fixed = re.findall(r'([^{}]+)\{[^{}]*position\s*:\s*fixed', re.sub(r'/\*[\s\S]*?\*/', '', css), re.I)
-    assert sorted(selector.strip() for selector in fixed) == sorted(['.app-notice', '.avatar-dialog', '.qing-pet', '.qing-widget-panel']), 'Unexpected viewport-fixed content'
+    assert sorted(selector.strip() for selector in fixed) == sorted(['.account-art', '.app-notice', '.avatar-dialog', '.qing-pet', '.qing-widget-panel']), 'Unexpected viewport-fixed content'
     assert not re.search(r"\b(?:import|require)\s*\(", script)
     assert not re.search(r"[\U0001f300-\U0001faff]", html), "未使用emoji图标"
     script_bytes = javascript_size("home.js")
@@ -160,6 +160,7 @@ def check():
     result = HeuristicScorer().score(question, answer)
     assert len(answer) == 51
     assert result.score == 6.3 and result.dimensions == {"技术深度": 7.5, "表达逻辑": 2.5, "岗位匹配": 6.3}
+    assert f'本地规则评分 {result.score:.1f} / 10' in html
     assert len(result.key_points_hit) == 3 and len(result.key_points_missed) == 1
     return {"result": "passed", "javascript_size_basis": "raw_file_bytes", "javascript_bytes": script_bytes, "html_element_count": len(page.elements),
             "initial_document_requests": 4, "external_resources": 0, "inline_style_attributes": 0,

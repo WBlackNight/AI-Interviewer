@@ -20,6 +20,7 @@
     "102-home-device.css",
     "104-account-entry.css",
     "105-onboarding.css",
+    "106-ui-rhythm.css",
     "108-workspace-refresh.css"
   ],
   "images": ["login-bamboo.webp"],
@@ -49,6 +50,10 @@
     {
       "path": "/catalog",
       "label": "题库探索"
+    },
+    {
+      "path": "/guide",
+      "label": "使用指南"
     },
     {
       "path": "/forum",
@@ -86,14 +91,47 @@
       "group": "账户与帮助"
     },
     {
-      "path": "/guide",
-      "label": "使用指南",
-      "group": "账户与帮助"
-    },
-    {
       "path": "/review",
       "label": "跨场复盘",
       "group": "记录与复盘"
+    }
+  ],
+  "task_navigation": [
+    {
+      "label": "练习与题库",
+      "pages": ["roles", "catalog", "coverage"],
+      "links": [
+        ["/roles", "练习方向"],
+        ["/catalog", "题库探索"],
+        ["/coverage", "题库覆盖"]
+      ]
+    },
+    {
+      "label": "准备与复习",
+      "pages": ["plans", "plan-history", "revision", "notes", "library"],
+      "links": [
+        ["/plans", "准备计划"],
+        ["/revision", "复习任务"],
+        ["/notes", "复习笔记"],
+        ["/library", "我的题单"]
+      ]
+    },
+    {
+      "label": "记录与复盘",
+      "pages": ["dashboard", "history", "review"],
+      "links": [
+        ["/dashboard", "练习概览"],
+        ["/history", "练习记录"],
+        ["/review", "跨场复盘"]
+      ]
+    },
+    {
+      "label": "使用与交流",
+      "pages": ["guide", "forum"],
+      "links": [
+        ["/guide", "使用指南"],
+        ["/forum", "面试社区"]
+      ]
     }
   ],
   "pages": [
@@ -105,7 +143,7 @@
       "stylesheet": "forum.css",
       "style_source": "103-forum.css",
       "workspace_navigation": true,
-      "javascript_budget": 29000,
+      "javascript_budget": 38000,
       "shared_scripts": ["account-menu.js"]
     },
     {
@@ -178,7 +216,7 @@
       "template": "history.html",
       "script": "history.js",
       "workspace_navigation": true,
-      "javascript_budget": 16000
+      "javascript_budget": 20000
     },
     {
       "key": "review",
@@ -199,7 +237,8 @@
       "route": "/catalog",
       "template": "catalog.html",
       "script": "catalog.js",
-      "workspace_navigation": true
+      "workspace_navigation": true,
+      "javascript_budget": 18000
     },
     {
       "key": "library",
@@ -273,7 +312,7 @@
       "route": "/admin",
       "template": "admin.html",
       "script": "admin.js",
-      "javascript_budget": 190000,
+      "javascript_budget": 195000,
       "workspace_navigation": false,
       "stylesheet": "admin.css",
       "style_source": "100-admin.css",

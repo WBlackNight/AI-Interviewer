@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {initialState, parsePracticeEvent, PendingAnswer, PracticeEvent, reduceStudio, validPending} from '../studio/state';
+import {initialState, parsePracticeEvent, PendingAnswer, PracticeEvent, reduceStudio, validDraft, validPending} from '../studio/state';
 
 const turn = '1'.repeat(32), another = '2'.repeat(32);
 const question = (turn_id = turn, seq = 1) => ({type: 'question' as const, id: 'index', turn_id, theme: 'MySQL', content: '请解释联合索引', seq, version: 1});
@@ -66,4 +66,25 @@ test('browser pending data has bounded UTF-8 code, valid version and message id'
   assert.equal(validPending({...pending,message_id:'../unsafe'}),false);
   assert.equal(validPending({...pending,code:'中'.repeat(6000)}),false);
   assert.equal(validPending({...pending,text:'a'.repeat(20001)}),false);
+});
+test('refresh restores the draft only for the current unanswered turn', () => {
+  const cachedDraft = { turn_id: turn, text: '待发送的文字', code: 'print(1)' };
+  assert.ok(validDraft(cachedDraft));
+  assert.equal(validDraft({ ...cachedDraft, text: 'a'.repeat(40001) }), false);
+  const refresh = (payload = {}) => reduceStudio(initialState(), { type: 'event', event: snapshot(payload), cachedDraft });
+  assert.equal(refresh().text, cachedDraft.text);
+  assert.equal(refresh().code, cachedDraft.code);
+  assert.equal(refresh({ current_question: question(another) }).text, '');
+  assert.match(refresh({ current_question: question(another) }).recovery, /待发送/);
+  const saved = { type: 'answer_ack', turn_id: turn, message_id: pending.message_id, answer_text: '已提交', seq: 2 };
+  assert.equal(refresh({ events: [question(), saved] }).text, '');
+  assert.equal(refresh({ finished: true, current_question: null }).recovery, '');
+});
+test('a rejected pending submission after reload becomes editable again', () => {
+  const persisted = reduceStudio(initialState(), { type: 'submit', pending });
+  const resumed = event(persisted, snapshot());
+  const rejected = event(resumed, { type: 'error', detail: '保存失败，请重试', seq: 2 });
+  assert.equal(rejected.pending, null);
+  assert.equal(rejected.text, pending.text);
+  assert.equal(rejected.phase, 'active');
 });

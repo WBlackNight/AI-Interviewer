@@ -268,7 +268,7 @@ button.profile-avatar:focus-visible {
   min-height: 34px;
   padding: 6px 11px;
 }
-.avatar-dialog :is(button, input, select):focus-visible {
+.avatar-dialog :is(button, input):focus-visible {
   outline: 3px solid #70977c;
   outline-offset: 3px;
 }

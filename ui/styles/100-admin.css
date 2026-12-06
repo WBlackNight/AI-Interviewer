@@ -414,7 +414,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 24px;
 }
-.admin-coverage > div > div {
+.admin-coverage > a > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1083,4 +1083,327 @@
 }
 .admin-detail .admin-review .admin-help {
   margin: 0;
+}
+
+/* Overview drilldowns and community moderation share the existing admin surface. */
+.admin-work-queue {
+  margin-bottom: 20px;
+}
+.admin-work-queue > header {
+  margin-bottom: 12px;
+}
+.admin-work-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.admin-work-items > a {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f5f8f4;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: none;
+}
+.admin-work-items strong {
+  color: var(--ink);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-work-items svg {
+  width: 14px;
+  color: var(--sage-deep);
+}
+.admin-chart-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.admin-chart-totals > span {
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #f0f6f0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.admin-chart-totals strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.admin-trend .admin-trend-marker {
+  stroke: #658071;
+  stroke-dasharray: 4 4;
+}
+.admin-trend-dot-started {
+  fill: #347a56;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.admin-trend-dot-completed {
+  fill: #846534;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.admin-trend-completed {
+  stroke: #846534;
+}
+.admin-chart-key span + span::before {
+  border-top-color: #846534;
+}
+.admin-chart-inspect {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.admin-chart-inspect > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.admin-chart-inspect input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  accent-color: #347a56;
+}
+.admin-chart-inspect > p,
+.admin-chart-empty {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  background: #f5f8f4;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-status-chart ul {
+  gap: 3px;
+}
+.admin-status-chart li > :is(a, .admin-status-static) {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.admin-status-chart li > :is(a, .admin-status-static) > span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.admin-status-chart li i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+.admin-status-chart li small {
+  color: var(--ink-2);
+}
+.admin-coverage {
+  gap: 4px 10px;
+}
+.admin-coverage > a {
+  padding: 8px;
+  min-height: 49px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.admin-status-chart li a:hover,
+.admin-coverage > a:hover,
+.admin-work-items > a:hover {
+  background: #e8f3eb;
+}
+.admin-chart-details .admin-data-table {
+  min-width: 0;
+}
+.admin-report-table {
+  min-width: 510px;
+}
+.admin-report-table th[scope="row"] {
+  overflow-wrap: anywhere;
+  min-width: 155px;
+}
+.admin-report-table th[scope="row"] > small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.admin-report-table .admin-text-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.admin-report-status[data-status="pending"] {
+  background: #f9eddb;
+  color: #704917;
+}
+.admin-report-status[data-status="actioned"] {
+  background: #e6f1e8;
+  color: #2c6144;
+}
+.admin-report-content {
+  margin: 0 18px 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7faf7;
+}
+.admin-report-content h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.admin-report-content p {
+  max-height: 15rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.admin-report-detail .admin-review textarea {
+  font-size: 16px;
+}
+@media (max-width: 630px) {
+  .admin-work-items {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .admin-trend {
+    min-height: 0;
+  }
+  .admin-status-chart {
+    grid-template-columns: minmax(85px, 0.75fr) minmax(0, 1.25fr);
+    gap: 8px;
+    min-height: 0;
+  }
+  .admin-status-chart li > :is(a, .admin-status-static) {
+    padding-inline: 4px;
+  }
+  .admin-status-chart li small {
+    margin-left: 2px;
+  }
+}
+
+.admin-page-header h1:focus {
+  outline: none;
+}
+.admin-record-filters > summary {
+  display: none;
+}
+.admin-record-action button {
+  min-height: 44px;
+}
+@media (max-width: 900px) {
+  .admin-record-filters {
+    margin-block: 12px;
+  }
+  .admin-record-filters > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--mint);
+    color: var(--sage-deep);
+    cursor: pointer;
+  }
+  .admin-record-filters > summary::before {
+    content: "›" / "";
+    font-size: 19px;
+  }
+  .admin-record-filters[open] > summary::before {
+    transform: rotate(90deg);
+  }
+  .admin-record-filters > summary > span {
+    margin-inline-start: auto;
+    font-size: 12px;
+  }
+  .admin-record-list {
+    overflow: visible;
+  }
+  .admin-record-list table {
+    display: block;
+    min-width: 0;
+  }
+  .admin-record-list thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-record-list tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .admin-record-list tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+  }
+  .admin-record-list tbody :is(th, td) {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .admin-record-list :is(th[scope="row"], .admin-record-action) {
+    grid-column: 1 / -1;
+  }
+  .admin-record-list .admin-question-cell {
+    width: 100%;
+  }
+  .admin-record-list td.admin-source-cell {
+    display: none;
+  }
+  .admin-record-list td[data-label]::before {
+    content: attr(data-label) / "";
+    display: block;
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+  .admin-record-list .admin-record-action {
+    display: flex;
+    justify-content: end;
+    border-top: 1px solid var(--line);
+  }
+  .admin-records[data-recent="true"]
+    .admin-record-list
+    :is(td:nth-child(4), td:nth-child(5)) {
+    display: none;
+  }
+  .admin-detail > header button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

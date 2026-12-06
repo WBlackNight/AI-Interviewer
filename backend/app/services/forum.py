@@ -8,8 +8,8 @@ from sqlalchemy.orm import defer
 
 from app.config import get_settings
 from app.models.entities import Account, AccountProfile
-from app.models.forum import (ForumBookmark, ForumComment, ForumIdentityChange, ForumLike, ForumPost,
-                             ForumProfile, ForumReport)
+from app.models.forum import (ForumBookmark, ForumComment, ForumFollow, ForumIdentityChange, ForumLike,
+                             ForumMessage, ForumPost, ForumProfile, ForumReport)
 from app.services.accounts import now_utc
 from app.services.admin import stamp
 
@@ -85,6 +85,9 @@ def post_feed(db, *, viewer=None, author=None, query='', mode='all', order='rank
         statement = statement.where(likes >= threshold)
     if mode == 'saved':
         statement = statement.where(bookmarked)
+    if mode == 'following':
+        statement = statement.where(exists().where(
+            ForumFollow.follower_id == viewer, ForumFollow.followed_id == ForumPost.author_id))
     if query:
         identities = [key for key, label in IDENTITIES.items() if query.casefold() in label.casefold()
                       or query.casefold() in key]
@@ -128,6 +131,8 @@ def purge_account(db, account_id):
     """Existing account deletion also removes community content and references."""
     posts = select(ForumPost.id).where(ForumPost.author_id == account_id)
     comments = select(ForumComment.id).where(or_(ForumComment.author_id == account_id, ForumComment.post_id.in_(posts)))
+    db.execute(delete(ForumFollow).where(or_(ForumFollow.follower_id == account_id, ForumFollow.followed_id == account_id)))
+    db.execute(delete(ForumMessage).where(or_(ForumMessage.sender_id == account_id, ForumMessage.recipient_id == account_id)))
     db.execute(delete(ForumReport).where(or_(ForumReport.reporter_id == account_id,
         ForumReport.post_id.in_(posts), ForumReport.comment_id.in_(comments))))
     db.execute(update(ForumReport).where(ForumReport.reviewer_id == account_id).values(reviewer_id=None))

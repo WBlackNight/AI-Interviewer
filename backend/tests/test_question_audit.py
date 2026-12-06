@@ -27,8 +27,8 @@ def test_repository_bank_and_six_candidates_are_read_only_structurally_valid():
     before = {path: path.read_bytes() for path in paths}
     result = audit_directories(ROOT/'data/question_bank', load_skill_tree(ROOT/'data/skill_tree'),
         ROOT/'data/question_bank/source_registry.json', ROOT/'data/question_candidates')
-    assert result['result'] == 'passed' and result['active_count'] == 120 and result['candidate_count'] == 6
-    assert len(result['warnings']) == 108 and not result['expert_review_verified'] and not result['activated']
+    assert result['result'] == 'passed' and result['active_count'] == 160 and result['candidate_count'] == 6
+    assert len(result['warnings']) == 148 and not result['expert_review_verified'] and not result['activated']
     assert result['active_corpus_sha256'] != result['combined_corpus_sha256']
     assert all(path.read_bytes() == content for path, content in before.items())
 

@@ -39,3 +39,14 @@ test('admin transport discards responses when the account changes during body re
   try{await assert.rejects(adminRequest('/api/admin/overview','a'.repeat(64),new AbortController().signal),/账户已变化/);}
   finally{globalThis.fetch=originalFetch;Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:originalStorage});}
 });
+
+
+test('moderation URLs preserve queue filters and overview stays unfiltered', () => {
+  const route = readRoute('?view=moderation&q=讨论&reportState=actioned&reportReason=abuse&reportTarget=comment&page=2&limit=20');
+  assert.deepEqual(readRoute(routeSearch(route)), route);
+  const url = new URL(listPath(route), 'http://localhost');
+  assert.equal(url.pathname, '/api/forum/moderation/reports');
+  assert.deepEqual(Object.fromEntries(url.searchParams), { offset: '20', limit: '20', q: '讨论', status: 'actioned', reason: 'abuse', target: 'comment' });
+  assert.equal(readRoute('?view=moderation&reportState=invalid').reportState, 'pending');
+  assert.equal(listPath(readRoute('?view=overview&page=99&status=cancelled&q=x')), '/api/admin/interviews?limit=5');
+});

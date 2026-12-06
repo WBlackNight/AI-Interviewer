@@ -1,7 +1,7 @@
 import { getAccountSession } from '../lib/account';
 export type Overview = {
   role: 'administrator' | 'viewer';
-  permissions: { export: boolean; review: boolean; audit: boolean };
+  permissions: { export: boolean; review: boolean; audit: boolean; moderation: boolean };
   generated_at: string;
   days: number;
   timezone: string;
@@ -16,6 +16,7 @@ export type Overview = {
     scored_answers: number;
     answer_average: number | null;
   };
+  work_queue?: { pending: number; approved: number; needs_revision: number; reports: number };
   trend: { date: string; started: number; completed: number }[];
   statuses: { key: string; count: number }[];
   coverage: { position: string; name: string; count: number }[];
@@ -52,6 +53,12 @@ export type Row = {
   content?: string;
   source?: string;
   is_coding?: boolean;
+  target_kind?: string;
+  title?: string;
+  excerpt?: string;
+  reason?: string;
+  note?: string;
+  reviewer_id?: string | null;
 };
 export type Page = { items: Row[]; total: number; offset: number; limit: number };
 export class AdminError extends Error {

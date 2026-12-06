@@ -18,7 +18,9 @@
 
 .catalog-card h3 { margin-top: 18px; font: 500 19px/1.9 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.catalog-card > .notes-button { margin-top: 20px; }
+.catalog-card .list-row-actions { margin-top: 14px; }
+.catalog-card .list-row-actions > .link-arrow { margin-inline-start: auto; }
+.catalog-results h2[tabindex] { scroll-margin-block-start: calc(var(--nav-h) + 16px); }
 
 .catalog-card [aria-pressed="true"] { background: var(--mint); border-color: var(--sage); }
 
@@ -71,5 +73,6 @@
   .catalog-builder { padding: 24px 22px; }
   .catalog-builder h2 { font-size: 24px; }
   #catalog-themes { grid-template-columns: 1fr; }
+  .catalog-card .list-row-actions > .link-arrow { margin-inline-start: 0; }
 }
 

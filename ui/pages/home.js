@@ -15,10 +15,11 @@
 /* @module home/navigation */
 /* @module home/input */
 /* @module home/demonstration */
+/* @module home/motion */
 /* @module home/practice */
 
   // 初始化：模块独立启用，局部失败不影响其他功能。
-  [navigation, heroDemo, homeGuide, practiceForm, resumeInput, practicePreview, workspaceLinks].forEach((initialize) => {
+  [navigation, heroDemo, homeGuide, practiceForm, resumeInput, practicePreview, workspaceLinks, exampleSource, landingMotion].forEach((initialize) => {
     try { initialize(); }
     catch { document.documentElement.classList.add('partial-interaction'); }
   });

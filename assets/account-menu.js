@@ -1,14 +1,93 @@
-// Native disclosure menus keep their keyboard semantics, with one common dismissal policy.
 (function () {
-  const sectionLinks = Array.from(document.querySelectorAll?.('[data-section-links] a[href^="#"]') || []);
-  const filterGroups = Array.from(document.querySelectorAll?.('[data-open-filters]') || []);
+function bindReadingNavigation(navigation, { beforeJump, onChange, readingBar = () => navigation } = {}) {
+  const entries = Array.from(navigation.querySelectorAll('a[href^="#"]'))
+    .map(link => ({ link, target: document.getElementById(link.hash.slice(1)) }))
+    .filter(entry => entry.target);
+  if (!entries.length) return;
 
-  function markSection() {
-    sectionLinks.forEach(link => {
-      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+  const header = document.querySelector('body > .nav');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const entryFromHash = () => entries.find(({ link }) => link.hash === location.hash);
+  let pendingAnchor = entryFromHash();
+  let current;
+  let frame = 0;
+
+  function scrollToEntry(entry, behavior = 'auto') {
+    const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+    const bar = readingBar();
+    const offset = headerBottom + (bar?.offsetHeight ?? 0) + (bar ? 18 : 14);
+    window.scrollTo({ top: scrollY + entry.target.getBoundingClientRect().top - offset, behavior });
+  }
+
+  function highlight(entry) {
+    if (current === entry) return;
+    current?.link.removeAttribute('aria-current');
+    entry.link.setAttribute('aria-current', 'location');
+    onChange?.(entry.link);
+    current = entry;
+  }
+
+  function sync() {
+    frame = 0;
+    if (!navigation.getClientRects().length) return;
+    if (pendingAnchor && pendingAnchor === entryFromHash() && pendingAnchor.target.getClientRects().length) {
+      const entry = pendingAnchor;
+      pendingAnchor = null;
+      scrollToEntry(entry);
+    }
+    const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+    const barBounds = readingBar()?.getBoundingClientRect();
+    const barBottom = barBounds && barBounds.top <= headerBottom + 20 ? barBounds.bottom : headerBottom;
+    const readingTop = barBottom + 36;
+    const visible = entries.filter(({ target }) => target.getClientRects().length)
+      .map(entry => ({ entry, top: entry.target.getBoundingClientRect().top }))
+      .sort((left, right) => left.top - right.top);
+    if (!visible.length) return;
+    const reading = visible.filter(item => item.top <= readingTop).at(-1);
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 3) {
+      const requested = visible.find(({ entry }) => entry === entryFromHash());
+      const destination = requested && requested.top >= barBottom - 1 && requested.top < innerHeight
+        ? requested : visible.at(-1);
+      highlight(destination.entry);
+    } else {
+      highlight((reading || visible[0]).entry);
+    }
+  }
+
+  function scheduleSync() {
+    if (!frame) frame = requestAnimationFrame(sync);
+  }
+
+  for (const entry of entries) {
+    entry.link.addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!entry.target.getClientRects().length) return;
+      event.preventDefault();
+      pendingAnchor = null;
+      beforeJump?.();
+      if (location.hash !== entry.link.hash) history.pushState(history.state, '', entry.link.hash);
+      const titleID = entry.target.getAttribute('aria-labelledby');
+      const title = (titleID && document.getElementById(titleID)) || entry.target;
+      if (!title.hasAttribute('tabindex')) title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      scrollToEntry(entry, reducedMotion.matches ? 'auto' : 'smooth');
+      highlight(entry);
+      scheduleSync();
     });
   }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleSync).observe(navigation);
+  addEventListener('scroll', scheduleSync, { passive: true });
+  addEventListener('resize', scheduleSync);
+  addEventListener('hashchange', scheduleSync);
+  addEventListener('pageshow', scheduleSync);
+  scheduleSync();
+  return scheduleSync;
+}
+
+// Native disclosure menus keep their keyboard semantics, with one common dismissal policy.
+(function () {
+  const sections = Array.from(document.querySelectorAll?.('[data-section-links]') || []);
+  const filterGroups = Array.from(document.querySelectorAll?.('[data-open-filters]') || []);
 
   function revealURLFilters() {
     const query = new URLSearchParams(location.search);
@@ -17,19 +96,7 @@
     }
   }
 
-  if (sectionLinks.length) {
-    markSection();
-    addEventListener('hashchange', markSection);
-    for (const link of sectionLinks) {
-      link.addEventListener('click', event => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const heading = document.getElementById(link.hash.slice(1));
-        if (!heading) return;
-        if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      });
-    }
-  }
+  sections.forEach(section => bindReadingNavigation(section));
   if (filterGroups.length) {
     revealURLFilters();
     addEventListener('popstate', revealURLFilters);
@@ -59,6 +126,7 @@
   });
 })();
 
+})();
 // Only explicit operation results trigger notices. Background reads stay quiet.
 (function () {
   if (!document.createElement || !document.body) return;

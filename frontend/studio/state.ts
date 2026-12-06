@@ -8,6 +8,11 @@ export interface PendingAnswer {
   text: string;
   code?: string;
 }
+export interface LocalDraft {
+  turn_id: string;
+  text: string;
+  code: string;
+}
 export interface SavedTurn extends QuestionEvent {
   answer?: string;
   score?: ScoreEvent;
@@ -51,7 +56,7 @@ export type PracticeEvent =
   | { type: 'error'; detail: string; code?: string; seq?: number; version?: number }
   | { type: 'state' | 'greeting' | 'agent_message' | 'closing'; seq?: number; version?: number };
 export type Action =
-  | { type: 'event'; event: PracticeEvent }
+  | { type: 'event'; event: PracticeEvent; cachedDraft?: LocalDraft }
   | { type: 'draft'; text: string; code: string }
   | { type: 'submit'; pending: PendingAnswer }
   | { type: 'phase'; phase: Phase; error?: string }
@@ -74,7 +79,8 @@ export const initialState = (): StudioState => ({
 });
 export const terminal = (state: StudioState) =>
   state.phase === 'finished' || state.phase === 'cancelled';
-const draft = (state: StudioState) => [state.text, state.code].filter(Boolean).join('\n\n');
+const draft = (state: Pick<LocalDraft, 'text' | 'code'>) =>
+  [state.text, state.code].filter(Boolean).join('\n\n');
 function changeQuestion(state: StudioState, question: QuestionEvent | null): StudioState {
   if (state.question?.turn_id === question?.turn_id) return { ...state, question };
   return {
@@ -158,8 +164,14 @@ function wire(state: StudioState, event: PracticeEvent, replay = false): StudioS
         error: '访问授权已变化，请重新登录所属账户。',
       };
     next.error = event.detail;
-    if (next.pending)
-      next.recovery = [next.pending.text, next.pending.code].filter(Boolean).join('\n\n');
+    if (next.pending && next.pending.text !== '跳过') {
+      if (next.pending.turn_id !== next.question?.turn_id) {
+        next.recovery = [next.pending.text, next.pending.code].filter(Boolean).join('\n\n');
+      } else if (!draft(next)) {
+        next.text = next.pending.text;
+        next.code = next.pending.code || '';
+      }
+    }
     next.pending = null;
     if (['assets_changed', 'legacy_session', 'not_found'].includes(event.code || ''))
       next.phase = 'error';
@@ -167,7 +179,24 @@ function wire(state: StudioState, event: PracticeEvent, replay = false): StudioS
   return next;
 }
 export function reduceStudio(state: StudioState, action: Action): StudioState {
-  if (action.type === 'event') return wire(state, action.event);
+  if (action.type === 'event') {
+    const next = wire(state, action.event);
+    const cached = action.cachedDraft;
+    if (
+      !cached ||
+      action.event.type !== 'snapshot' ||
+      terminal(next) ||
+      next.denied ||
+      draft(next) ||
+      next.pending
+    )
+      return next;
+    if (next.turns.some((turn) => turn.turn_id === cached.turn_id && turn.answer !== undefined))
+      return next;
+    if (next.question?.turn_id === cached.turn_id)
+      return { ...next, text: cached.text, code: cached.code };
+    return { ...next, recovery: next.recovery || draft(cached) };
+  }
   if (action.type === 'draft') return { ...state, text: action.text, code: action.code };
   if (action.type === 'submit') return { ...state, pending: action.pending, error: '' };
   if (action.type === 'identity')
@@ -185,6 +214,11 @@ export function reduceStudio(state: StudioState, action: Action): StudioState {
 const id = (value: unknown) => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
 const text = (value: unknown, limit: number) => typeof value === 'string' && value.length <= limit;
 const integer = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
+export function validDraft(value: unknown): value is LocalDraft {
+  if (!value || typeof value !== 'object') return false;
+  const saved = value as LocalDraft;
+  return id(saved.turn_id) && text(saved.text, 40000) && text(saved.code, 32768);
+}
 export function validPending(value: unknown): value is PendingAnswer {
   if (!value || typeof value !== 'object') return false;
   const p = value as PendingAnswer;

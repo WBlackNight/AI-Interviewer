@@ -107,6 +107,8 @@ function microphonePicker(select, status) {
 		const state = acquiring ? 'preparing' : pending ? 'saving' : recording ? 'recording' : generating || playing.size ? 'speaking' : active && config?.enabled ? 'ready' : 'offline';
 		document.body.dataset.voiceState = state;
 		find('transcript').setAttribute('aria-busy', String(pending));
+		find('text-fallback').hidden = recording || acquiring || pending ||
+			!(find('error').textContent || config?.enabled === false || question?.is_coding || !microphone.supported());
 		say('hint', question?.is_coding ? copy.code : copy.hint);
 	}
 	function stopCapture() {

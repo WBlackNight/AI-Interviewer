@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Row, Overview } from './api';
 import { statusLabels, difficultyLabels, formatDate, reviewLabels, actionLabels } from './state';
+import { reportLabel, reportStates, reportTargets } from './state';
 import { ReviewEditor } from './ReviewEditor';
 
 export function Detail({
@@ -64,6 +65,10 @@ export function Detail({
     if (key === 'outcome') return value === 'succeeded' ? '成功' : '已拒绝';
     if (key === 'details') {
       const d = value as Record<string, unknown>;
+      if (d.decision)
+        return (
+          reportLabel(reportTargets, d.target_kind) + ' · ' + reportLabel(reportStates, d.decision)
+        );
       return d.rows !== undefined
         ? '导出 ' + d.rows + ' 条'
         : d.version !== undefined

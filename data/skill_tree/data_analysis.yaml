@@ -1,0 +1,28 @@
+position: data_analysis
+display_name: 数据分析
+roots:
+- name: 指标与拆解
+- name: 数据清洗与核验
+- name: 实验与归因
+- name: 可视化与沟通
+question_routes:
+  data_analysis-01-20261122: 指标与拆解
+  data_analysis-02-20261122: 指标与拆解
+  data_analysis-03-20261122: 指标与拆解
+  data_analysis-04-20261122: 指标与拆解
+  data_analysis-05-20261122: 指标与拆解
+  data_analysis-06-20261122: 数据清洗与核验
+  data_analysis-07-20261122: 数据清洗与核验
+  data_analysis-08-20261122: 数据清洗与核验
+  data_analysis-09-20261122: 数据清洗与核验
+  data_analysis-10-20261122: 数据清洗与核验
+  data_analysis-11-20261122: 实验与归因
+  data_analysis-12-20261122: 实验与归因
+  data_analysis-13-20261122: 实验与归因
+  data_analysis-14-20261122: 实验与归因
+  data_analysis-15-20261122: 实验与归因
+  data_analysis-16-20261122: 可视化与沟通
+  data_analysis-17-20261122: 可视化与沟通
+  data_analysis-18-20261122: 可视化与沟通
+  data_analysis-19-20261122: 可视化与沟通
+  data_analysis-20-20261122: 可视化与沟通

@@ -1,14 +1,7 @@
 // Native disclosure menus keep their keyboard semantics, with one common dismissal policy.
 (function () {
-  const sectionLinks = Array.from(document.querySelectorAll?.('[data-section-links] a[href^="#"]') || []);
+  const sections = Array.from(document.querySelectorAll?.('[data-section-links]') || []);
   const filterGroups = Array.from(document.querySelectorAll?.('[data-open-filters]') || []);
-
-  function markSection() {
-    sectionLinks.forEach(link => {
-      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  }
 
   function revealURLFilters() {
     const query = new URLSearchParams(location.search);
@@ -17,19 +10,7 @@
     }
   }
 
-  if (sectionLinks.length) {
-    markSection();
-    addEventListener('hashchange', markSection);
-    for (const link of sectionLinks) {
-      link.addEventListener('click', event => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const heading = document.getElementById(link.hash.slice(1));
-        if (!heading) return;
-        if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      });
-    }
-  }
+  sections.forEach(section => bindReadingNavigation(section));
   if (filterGroups.length) {
     revealURLFilters();
     addEventListener('popstate', revealURLFilters);

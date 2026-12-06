@@ -3,14 +3,14 @@ import { Conversation, Message, notice, Role, session, Session } from './types';
 import { jsonRequest, streamChat } from './transport';
 import { rememberConversation, rememberedConversation } from './memory';
 
-export function useAssistant() {
+export function useAssistant(initialDraft = '') {
   const [identity, setIdentity] = useState<Session | null>(session);
   const [roles, setRoles] = useState<Record<string, Role>>({});
   const [position, setPosition] = useState('java_backend');
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [current, setCurrent] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(initialDraft);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState('');
   const [error, setError] = useState('');
@@ -59,12 +59,13 @@ export function useAssistant() {
       .then((items) => {
         if (resumed.current || working.current) return;
         resumed.current = true;
+        if (initialDraft) return;
         const id = rememberedConversation(identity?.account.id);
         const previous = items.find((item) => item.id === id);
         if (previous) void open(previous);
       })
       .catch(() => setError('对话列表暂时无法读取，请重试。'));
-  }, [list]);
+  }, [list, initialDraft]);
   useEffect(() => {
     function changed() {
       const next = session();

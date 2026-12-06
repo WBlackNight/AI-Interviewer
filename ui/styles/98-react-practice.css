@@ -1,13 +1,13 @@
 /* React practice room: shared theme, fluid cards and calm feedback. */
 .react-practice-root {
-  padding-block: 32px 64px;
+  padding-block: 24px 64px;
 }
 .practice-intro {
   display: flex;
   justify-content: space-between;
   align-items: end;
   gap: 24px;
-  margin-bottom: 28px;
+  margin-bottom: 16px;
 }
 .practice-intro h1 {
   font-size: clamp(27px, 3vw, 38px);
@@ -108,7 +108,10 @@
   grid-template-columns: minmax(0, 1fr) 295px;
   gap: 24px;
   align-items: start;
-  margin-top: 22px;
+  margin-top: 16px;
+}
+.react-practice-root .practice-modes {
+  margin-block-start: 12px;
 }
 .practice-primary,
 .practice-sidebar {
@@ -218,6 +221,26 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
+}
+.practice-history > summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 550;
+  min-height: 44px;
+  margin-bottom: 0;
+}
+.practice-history > summary::before {
+  content: "›";
+  font-size: 20px;
+}
+.practice-history[open] > summary::before {
+  transform: rotate(90deg);
+}
+.practice-history > summary > span {
+  margin-inline-start: auto;
+}
+.practice-history[open] > p {
+  padding-block: 8px;
 }
 .practice-card-heading > span {
   color: #788c7d;
@@ -469,6 +492,23 @@
   }
 }
 @media (max-width: 700px) {
+  .practice-submit-row > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .practice-submit-row button {
+    min-height: 44px;
+  }
+  .practice-question textarea:not(.practice-code) {
+    height: clamp(112px, 26svh, 170px);
+    min-height: 112px;
+  }
+  .practice-question textarea {
+    scroll-margin-block: 16px;
+  }
+  .practice-question h2 {
+    margin-block: 8px 16px;
+  }
   .react-practice-root {
     padding-block: 24px 40px;
   }

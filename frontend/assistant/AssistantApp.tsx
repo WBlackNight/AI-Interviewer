@@ -1,8 +1,11 @@
-import React, { FormEvent, useRef, useState } from 'react';
+import React, { FormEvent, useEffect, useRef, useState } from 'react';
 import { ChatPanel, QingMark } from './ChatPanel';
 import { Conversation } from './types';
 import { useAssistant } from './useAssistant';
 import { LoginPrompt } from './LoginPrompt';
+
+const MYSQL_EXAMPLE =
+  '帮我找一道 Java 后端的 MySQL 索引题，说明 B+ 树和哈希索引的区别，并给我一个练习方式。';
 
 const STARTERS = [
   {
@@ -33,7 +36,18 @@ const STARTERS = [
 ];
 
 export function AssistantApp() {
-  const chat = useAssistant();
+  const [indexExample] = useState(
+    () => new URLSearchParams(location.search).get('example') === 'mysql-index'
+  );
+  const chat = useAssistant(indexExample ? MYSQL_EXAMPLE : '');
+  const conversationId = chat.current?.id;
+  useEffect(() => {
+    if (!indexExample || !conversationId) return;
+    const url = new URL(location.href);
+    if (url.searchParams.get('example') !== 'mysql-index') return;
+    url.searchParams.delete('example');
+    history.replaceState(history.state, '', url);
+  }, [indexExample, conversationId]);
   const dialog = useRef<HTMLDialogElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [operation, setOperation] = useState<{
@@ -56,7 +70,13 @@ export function AssistantApp() {
     chat.setDraft(prompt);
     textarea.current?.focus();
   }
-  if (!chat.identity) return <LoginPrompt returnTo="/assistant" fullPage />;
+  if (!chat.identity)
+    return (
+      <LoginPrompt
+        returnTo={indexExample ? '/assistant?example=mysql-index' : '/assistant'}
+        fullPage
+      />
+    );
   return (
     <div className="qing-workspace">
       <aside className="qing-sidebar" aria-label="对话管理">

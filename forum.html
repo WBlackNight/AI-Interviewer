@@ -6,22 +6,26 @@
   <meta name="color-scheme" content="light">
   <title>面试社区 · 青栈</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/assets/forum.css?v=b18be4d81d85">
-  <script src="/assets/forum.js?v=c0bec8e88d77" defer></script>
-<script src="/assets/account-menu.js?v=bf3b3429cf2f" defer></script>
+  <link rel="stylesheet" href="/assets/forum.css?v=66802f5bab96">
+  <script src="/assets/forum.js?v=adb99fdf6228" defer></script>
+<script src="/assets/account-menu.js?v=23e6bf65122f" defer></script>
 <script src="/assets/onboarding.js?v=d5466a75c389" defer></script>
 </head>
 <body class="notes-page forum-page">
   <a class="skip" href="#forum-main">跳到社区内容</a>
   <header class="nav"><div class="container notes-nav">
     <a class="brand" href="/" aria-label="青栈首页"><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
-    <nav class="notes-nav-links workspace-navigation" aria-label="工作区导航"><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><details class="workspace-nav-more" data-navigation-menu><summary data-current-section><span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span></summary><div class="workspace-nav-panel"><div class="workspace-nav-section mobile-nav-primary"><p>练习与题库</p><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a></div><div class="workspace-nav-section"><p>记录与复盘</p><a href="/dashboard">练习概览</a><a href="/history">练习记录</a><a href="/review">跨场复盘</a></div><div class="workspace-nav-section"><p>账户与帮助</p><a href="/forum" aria-current="page">面试社区</a><a href="/account">账户中心</a><a href="/guide">使用指南</a></div><div class="workspace-nav-section"><p>我的准备</p><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library">我的题单</a></div></div></details><a class="workspace-start-link" href="/#start">开始练习</a></nav>
+    <nav class="notes-nav-links workspace-navigation" aria-label="工作区导航"><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/guide">使用指南</a><details class="workspace-nav-more" data-navigation-menu><summary data-current-section><span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span></summary><div class="workspace-nav-panel"><div class="workspace-nav-section mobile-nav-primary" role="group" aria-label="常用入口"><p aria-hidden="true">常用入口</p><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/guide">使用指南</a></div><div class="workspace-nav-section" role="group" aria-label="记录与复盘"><p aria-hidden="true">记录与复盘</p><a href="/dashboard">练习概览</a><a href="/history">练习记录</a><a href="/review">跨场复盘</a></div><div class="workspace-nav-section" role="group" aria-label="账户与帮助"><p aria-hidden="true">账户与帮助</p><a href="/forum" aria-current="page">面试社区</a><a href="/account">账户中心</a></div><div class="workspace-nav-section" role="group" aria-label="我的准备"><p aria-hidden="true">我的准备</p><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library">我的题单</a></div></div></details><a class="workspace-start-link" href="/#cta-title">开始练习</a></nav>
   <details class="user-menu-group"><summary class="user-menu" aria-label="账户与登录"><span class="user-avatar" aria-hidden="true"><img data-account-image hidden alt=""><span data-user-initial>青</span></span><span data-user-name>登录 / 注册</span><span class="mobile-account-label">账户</span></summary><nav class="user-menu-links" aria-label="个人空间"><a href="/account" data-account-entry>登录 / 注册</a><a href="/dashboard" data-account-only hidden>练习概览</a><a href="/account?view=profile" data-account-only hidden>编辑资料</a><a href="/account#security-settings" data-account-only hidden>账户与安全</a><a href="/admin" data-admin-only hidden>管理工作台</a><a href="/guide">使用指南</a></nav></details></div></header>
   <div class="container tour-entry"><p id="tour-hint" hidden>可以先浏览和搜索。登录并选择身份后可发帖、回复。</p><button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" aria-controls="onboarding" hidden>本页指引</button></div>
   <main id="forum-main" class="container forum-shell">
+    <nav class="task-navigation" aria-label="使用与交流"><a href="/guide">使用指南</a><a href="/forum" aria-current="page">面试社区</a></nav>
     <header class="forum-heading">
       <div><h1>面试社区</h1><p>交流面试经历，查找备考经验。</p></div>
-      <a class="forum-button forum-primary" href="/forum?view=new">发布帖子</a>
+      <nav class="forum-heading-actions" aria-label="社区操作">
+        <a id="forum-inbox" class="forum-button" href="/forum?view=messages">私信</a>
+        <a class="forum-button forum-primary" href="/forum?view=new">发帖</a>
+      </nav>
     </header>
     <div id="forum-content" role="region" aria-label="社区内容"><p role="status">正在读取社区…</p></div>
     <p id="forum-status" class="forum-status" role="status"></p>

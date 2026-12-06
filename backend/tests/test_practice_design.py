@@ -10,7 +10,7 @@ from app.models.entities import Interview
 from app.rag.question_bank import QuestionBank
 from app.services.assessment import assessment_summary
 from app.services.practice import timed_plan
-from tests.test_ws_recovery import api
+from tests.test_ws_recovery import api, connect
 
 
 def bank():
@@ -68,8 +68,11 @@ def test_preview_does_not_create_resources_and_matches_topic_practice(api, monke
     client, factory = api
     monkeypatch.setattr(practice_config, 'get_settings', lambda: routes.settings)
     configuration = client.get('/api/practice/config').json()
-    assert configuration['question_count'] == 120
-    assert len(configuration['positions']) == 6
+    assert configuration['question_count'] == 160
+    assert len(configuration['positions']) == 8
+    for position in ('product_management', 'data_analysis'):
+        role = configuration['positions'][position]
+        assert role['count'] == 20 and len(role['themes']) == 4
     assert 'answer_points' not in str(configuration)
     payload = {'position': 'java_backend', 'themes': ['MySQL', 'Redis'], 'duration_minutes': 15}
     preview = client.post('/api/practice/preview', json=payload)
@@ -95,3 +98,24 @@ def test_assessment_uses_observed_points_without_inventing_strengths():
     assert result['strengths'] == []
     assert len(result['priorities']) == 1
     assert assessment_summary([], threshold=7, complete=False)['status'] == 'partial'
+
+
+@pytest.mark.parametrize(('position', 'theme'), [
+    ('product_management', '用户与需求'),
+    ('data_analysis', '数据清洗与核验'),
+])
+def test_new_role_questions_are_browsable_and_reach_practice(api, position, theme):
+    client, _ = api
+    catalog = client.get('/api/catalog', params={'position': position, 'theme': theme})
+    assert catalog.status_code == 200
+    questions = catalog.json()['items']
+    assert len(questions) == 5 and all(question['can_practice'] for question in questions)
+    assert {question['difficulty'] for question in questions} == {'easy', 'mid', 'hard'}
+    created = client.post('/api/interview', json={
+        'position': position, 'themes': [theme], 'duration_minutes': 5,
+    })
+    assert created.status_code == 200
+    with connect(client, created.json()) as (_, snapshot):
+        first = snapshot['current_question']
+        assert first['id'] in {question['id'] for question in questions}
+        assert first['theme'] == theme

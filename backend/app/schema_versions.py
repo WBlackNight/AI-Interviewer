@@ -29,6 +29,17 @@ def add_forum(connection):
         model.__table__.create(connection, checkfirst=True)
 
 
+def add_forum_social(connection):
+    for model in (forum.ForumFollow, forum.ForumMessage):
+        model.__table__.create(connection, checkfirst=True)
+
+
+def add_forum_bio(connection):
+    columns = inspect(connection).get_columns('forum_profile')
+    if not any(column['name'] == 'bio' for column in columns):
+        connection.execute(text("ALTER TABLE forum_profile ADD COLUMN bio VARCHAR(160) NOT NULL DEFAULT ''"))
+
+
 MIGRATIONS = (
     ('001_interview_nullable', upgrade_interview_user_nullable),
     ('002_event_sequences', upgrade_event_sequences),
@@ -37,6 +48,8 @@ MIGRATIONS = (
     ('005_assistant', add_assistant),
     ('006_admin_operations', add_admin_operations),
     ('007_forum', add_forum),
+    ('008_forum_social', add_forum_social),
+    ('009_forum_bio', add_forum_bio),
 )
 
 

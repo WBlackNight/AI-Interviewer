@@ -9,7 +9,7 @@ import uuid
 def register_http_policy(app):
     @app.middleware("http")
     async def private_responses(request, call_next):
-        is_admin_request = request.url.path.startswith('/api/admin')
+        is_admin_request = request.url.path.startswith(('/api/admin/', '/api/forum/moderation/'))
         if is_admin_request:
             request.state.admin_request_id = uuid.uuid4().hex
         try:

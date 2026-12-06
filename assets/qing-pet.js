@@ -67,7 +67,7 @@ function petPanel(position, width, height) {
     if (loading) return loading;
     mount.replaceChildren(); const status = node('p', '正在唤醒小青…', 'qing-widget-loading'); status.setAttribute('role', 'status'); mount.append(status);
     loading = new Promise((resolve, reject) => {
-      const script = document.createElement('script'); script.src = "/assets/qing-widget.js?v=3c45c0af995b";
+      const script = document.createElement('script'); script.src = "/assets/qing-widget.js?v=4646b1d48bc5";
       script.onload = resolve; script.onerror = () => {script.remove(); reject(new Error('load'));}; document.head.append(script);
     }).catch(() => {
       loading = null; const error = node('div', '', 'qing-widget-loading'); error.setAttribute('role', 'alert');

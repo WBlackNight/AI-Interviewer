@@ -39,6 +39,11 @@ def load_manifest():
     routes = [p['route'] for p in pages if p['route']]
     assert len(set(routes)) == len(routes)
     assert all(row['path'] in routes for row in manifest['navigation']), 'Unregistered navigation route'
+    groups = manifest.get('task_navigation', [])
+    members = [key for group in groups for key in group['pages']]
+    assert len(members) == len(set(members)), 'A page can have only one task navigation'
+    assert set(members) <= {page['key'] for page in pages}, 'Unregistered task navigation page'
+    assert all(path in routes for group in groups for path, _ in group['links']), 'Unregistered task route'
     for p in pages:
         assert re.fullmatch(r'[a-z-]+\.html', p['template'])
         assert re.fullmatch(r'[a-z-]+\.js', p['script'])
@@ -63,16 +68,29 @@ def workspace_navigation(manifest, route, parent=None):
             groups.setdefault(row['group'], []).append(row)
     current = next((row['label'] for row in manifest['navigation']
                     if row['path'] in (route, parent) and row.get('group')), None)
-    panel = ''.join('<div class="workspace-nav-section"><p>' + html.escape(name) + '</p>' +
-                    ''.join(link(row) for row in rows) + '</div>' for name, rows in groups.items())
-    panel = ('<div class="workspace-nav-section mobile-nav-primary"><p>练习与题库</p>' +
-             ''.join(link(row) for row in primary_rows) + '</div>') + panel
+    def menu_group(name, rows, css='workspace-nav-section'):
+        return (f'<div class="{css}" role="group" aria-label="{html.escape(name, quote=True)}">'
+                '<p aria-hidden="true">' + html.escape(name) + '</p>' +
+                ''.join(link(row) for row in rows) + '</div>')
+
+    panel = menu_group('常用入口', primary_rows, 'workspace-nav-section mobile-nav-primary')
+    panel += ''.join(menu_group(name, rows) for name, rows in groups.items())
     more = ('<details class="workspace-nav-more" data-navigation-menu><summary' +
             (' data-current-section' if current else '') + '>' +
             '<span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span>'
             '</summary><div class="workspace-nav-panel">' + panel + '</div></details>')
-    start = '<a class="workspace-start-link" href="/#start">开始练习</a>'
+    start = '<a class="workspace-start-link" href="/#cta-title">开始练习</a>'
     return '<nav class="notes-nav-links workspace-navigation" aria-label="工作区导航">' + primary + more + start + '</nav>'
+
+
+def task_navigation(group, page):
+    links = []
+    for path, label in group['links']:
+        current = (' aria-current="page"' if path == page['route'] else
+                   ' aria-current="location"' if path == page.get('navigation_parent') else '')
+        links.append(f'<a href="{html.escape(path, quote=True)}"{current}>{html.escape(label)}</a>')
+    return (f'<nav class="task-navigation" aria-label="{html.escape(group["label"], quote=True)}">'
+            + ''.join(links) + '</nav>')
 
 
 def add_onboarding(text, page, guide, template):
@@ -99,6 +117,7 @@ def outputs():
     manifest = load_manifest()
     practice = public_practice()
     guides = json.loads((SOURCE / 'onboarding.json').read_text(encoding='utf-8'))
+    task_groups = {key: group for group in manifest.get('task_navigation', []) for key in group['pages']}
     guide_template = (SOURCE / 'templates/components/onboarding.html').read_text(encoding='utf-8')
     assert set(guides) <= {page['key'] for page in manifest['pages']}
     result = {}
@@ -119,6 +138,11 @@ def outputs():
             text = text.replace('{{position_names}}', html.escape('、'.join(item['name'] for item in roles.values())))
         if page['workspace_navigation'] or page['key'] == 'home':
             text = text.replace('<!-- @workspace-navigation -->', workspace_navigation(manifest, page['route'], page.get('navigation_parent')))
+        if group := task_groups.get(page['key']):
+            text, matches = re.subn(r'<main\b[^>]*>',
+                                    lambda match: match[0] + '\n    ' + task_navigation(group, page),
+                                    text, count=1)
+            assert matches == 1, page['template']
         assert '<!-- @workspace-navigation -->' not in text
         # Scene-specific headers keep their focused links, with the same destination names.
         def header_labels(match):

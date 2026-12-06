@@ -109,11 +109,30 @@ def test_reports_quota_and_admin_moderation(users, monkeypatch):
     assert client.get(BASE + '/moderation/reports', headers=auth(b)).status_code == 403
     queue = client.get(BASE + '/moderation/reports', headers=auth(a)).json()
     assert len(queue['items']) == 1 and queue['items'][0]['reason'] == 'abuse'
+    assert queue['total'] == 1 and queue['offset'] == 0
+    filtered = client.get(BASE + '/moderation/reports', headers=auth(a), params={
+        'q': '讨论 0', 'target': 'comment', 'reason': 'abuse', 'limit': 1, 'offset': 10,
+    }).json()
+    assert filtered['offset'] == 0 and filtered['items'][0]['id'] == first['id']
+    for params in ({'q': '%'}, {'target': 'post'}, {'reason': 'spam'}, {'status': 'dismissed'}):
+        assert client.get(BASE + '/moderation/reports', headers=auth(a), params=params).json()['total'] == 0
+    overview = client.get('/api/admin/overview', headers=auth(a)).json()
+    assert overview['work_queue']['reports'] == 1
+    assert 'work_queue' not in client.get('/api/admin/overview', headers=auth(b)).json()
     action = BASE + '/moderation/reports/' + first['id']
     assert client.get(action, headers=auth(a)).json()['body'] == '待审核回复'
     decision = {'decision': 'hide', 'note': '已核对回复内容'}
     assert client.patch(action, headers=auth(b), json=decision).status_code == 403
-    assert client.patch(action, headers=auth(a), json=decision).json()['status'] == 'actioned'
+    handled = client.patch(action, headers=auth(a), json=decision)
+    assert handled.json()['status'] == 'actioned'
+    assert handled.headers['cache-control'] == 'no-store'
+    audit = client.get('/api/admin/audit', headers=auth(a), params={
+        'action': 'forum_review', 'q': handled.headers['x-request-id'],
+    }).json()
+    assert audit['total'] == 1 and audit['items'][0]['resource'] == first['id']
+    assert audit['items'][0]['details'] == {'decision': 'actioned', 'target_kind': 'comment'}
+    assert decision['note'] not in str(audit)
+    assert client.get('/api/admin/overview', headers=auth(a)).json()['work_queue']['reports'] == 0
     assert client.patch(action, headers=auth(a), json=decision).status_code == 409
     assert not client.get(route + '/comments').json()['items']
     assert client.get(route).json()['comments'] == 0

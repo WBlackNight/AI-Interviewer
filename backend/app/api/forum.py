@@ -2,20 +2,20 @@
 from datetime import timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, defer
 
 from app.config import get_settings
 from app.db import get_db
 from app.models.entities import Account, AccountProfile
-from app.models.forum import (ForumBookmark, ForumComment, ForumIdentityChange, ForumLike, ForumPost,
-                             ForumProfile, ForumReport)
+from app.models.forum import (ForumBookmark, ForumComment, ForumFollow, ForumIdentityChange, ForumLike,
+                             ForumPost, ForumProfile, ForumReport)
 from app.security import sanitize_pii
-from app.services import forum
+from app.services import admin_operations, forum, forum_social
 from app.services.accounts import lock_account, now_utc, optional_account, require_account
-from app.services.admin import is_admin, stamp
+from app.services.admin import is_admin, page_offset, stamp
 
 router = APIRouter(prefix='/api/forum', tags=['forum'])
 Id = Annotated[str, Path(pattern='^[0-9a-f]{32}$')]
@@ -66,6 +66,19 @@ class ReviewInput(Input):
     note: str = Field(min_length=1, max_length=300)
 
 
+class MessageInput(Input):
+    body: str = Field(min_length=1, max_length=1200)
+    nonce: str = Field(pattern='^[0-9a-f]{32}$')
+
+
+class ReadInput(Input):
+    through: str = Field(pattern='^[0-9a-f]{32}$')
+
+
+class PublicBioInput(Input):
+    bio: str = Field(max_length=160)
+
+
 def account_id(viewer):
     return viewer.id if viewer else None
 
@@ -87,7 +100,8 @@ def context(db: DB, viewer: Visitor):
     return {'identities': forum.IDENTITIES, 'report_reasons': forum.REASONS,
             'featured_likes': get_settings().forum_featured_likes,
             'viewer': {'id': viewer.id, 'identity': identity.identity if identity else None,
-                       'can_moderate': is_admin(viewer.id)} if viewer else None}
+                       'can_moderate': is_admin(viewer.id),
+                       'unread': forum_social.unread_count(db, viewer.id)} if viewer else None}
 
 
 @router.put('/identity')
@@ -108,11 +122,11 @@ def set_identity(payload: IdentityInput, db: DB, actor: Actor):
 
 @router.get('/posts')
 def posts(db: DB, viewer: Visitor, sort: Sort = 'rank',
-          filter: Literal['all', 'featured', 'mine', 'saved'] = 'all',
+          filter: Literal['all', 'following', 'featured', 'mine', 'saved'] = 'all',
           offset: Offset = 0, limit: Limit = 20):
     user = account_id(viewer)
-    if filter in ('mine', 'saved') and not user:
-        raise HTTPException(401, '请登录后查看个人帖子或收藏。')
+    if filter in ('mine', 'saved', 'following') and not user:
+        raise HTTPException(401, '请登录后查看关注、个人帖子或收藏。')
     return forum.post_feed(db, viewer=user, author=user if filter == 'mine' else None,
                            mode=filter, order=sort, offset=offset, limit=limit)
 
@@ -252,9 +266,83 @@ def profile(user_id: Id, db: DB, viewer: Visitor):
     saved_count = db.scalar(select(func.count()).select_from(ForumBookmark).join(ForumPost).where(
         ForumBookmark.account_id == user_id, ForumPost.status == 'published'))
     recent = forum.post_feed(db, viewer=account_id(viewer), author=user_id, order='latest', limit=3)['items']
-    return {**forum.person(account, profile_row), 'identity': membership.identity,
+    relation = bool(viewer and db.get(ForumFollow, (viewer.id, user_id)))
+    return {**forum.person(account, profile_row), 'identity': membership.identity, 'bio': membership.bio,
             'post_count': post_count, 'saved_count': saved_count, 'recent_posts': recent,
+            **forum_social.follow_counts(db, user_id), 'followed': relation,
             'is_self': account_id(viewer) == user_id}
+
+
+@router.put('/users/me/bio')
+def update_public_bio(payload: PublicBioInput, db: DB, actor: Actor):
+    bio = forum.clean(payload.bio, optional=True)
+    lock_account(db, actor.id)
+    membership = db.get(ForumProfile, actor.id)
+    if membership is None:
+        raise HTTPException(409, '请先选择社区身份。')
+    membership.bio = bio
+    db.commit()
+    return {'bio': bio}
+
+
+def set_follow(db, actor, user_id, enabled):
+    public_profile(db, user_id)
+    forum_social.lock_members(db, actor.id, user_id)
+    relation = db.get(ForumFollow, (actor.id, user_id))
+    if enabled and relation is None:
+        db.add(ForumFollow(follower_id=actor.id, followed_id=user_id))
+    elif not enabled and relation is not None:
+        db.delete(relation)
+    db.flush()
+    result = {'followed': enabled, **forum_social.follow_counts(db, user_id)}
+    db.commit()
+    return result
+
+
+@router.put('/users/{user_id}/follow')
+def follow(user_id: Id, db: DB, actor: Actor):
+    return set_follow(db, actor, user_id, True)
+
+
+@router.delete('/users/{user_id}/follow')
+def unfollow(user_id: Id, db: DB, actor: Actor):
+    return set_follow(db, actor, user_id, False)
+
+
+@router.get('/following')
+def following(db: DB, actor: Actor, offset: Offset = 0, limit: Limit = 20):
+    return forum_social.members(db, actor.id, offset, limit)
+
+
+@router.get('/messages')
+def inbox(db: DB, actor: Actor, offset: Offset = 0, limit: Limit = 20):
+    return forum_social.inbox(db, actor.id, offset, limit)
+
+
+@router.get('/messages/{user_id}')
+def message_history(user_id: Id, db: DB, actor: Actor,
+                    before: Annotated[str | None, Query(pattern='^[0-9a-f]{32}$')] = None, limit: Limit = 25):
+    if user_id == actor.id:
+        raise HTTPException(422, '请选择其他社区成员。')
+    forum.require_identity(db, actor.id)
+    account, details, _ = public_profile(db, user_id)
+    return {**forum_social.history(db, actor.id, user_id, before, limit), 'person': forum.person(account, details)}
+
+
+@router.post('/messages/{user_id}', status_code=201)
+def send_message(user_id: Id, payload: MessageInput, db: DB, actor: Actor):
+    public_profile(db, user_id)
+    result = forum_social.send(db, actor.id, user_id, payload.body, payload.nonce)
+    db.commit()
+    return result
+
+
+@router.post('/messages/{user_id}/read')
+def mark_messages_read(user_id: Id, payload: ReadInput, db: DB, actor: Actor):
+    forum_social.mark_seen(db, actor.id, user_id, payload.through)
+    unread = forum_social.unread_count(db, actor.id)
+    db.commit()
+    return {'unread': unread}
 
 
 @router.get('/users/{user_id}/posts')
@@ -280,23 +368,42 @@ def reviewer(actor: Actor):
 
 
 @router.get('/moderation/reports')
-def queue(db: DB, actor: Annotated[Account, Depends(reviewer)], offset: Offset = 0, limit: Limit = 20,
-          status: Literal['pending', 'dismissed', 'actioned'] = 'pending'):
+def queue(db: DB, actor: Annotated[Account, Depends(reviewer)],
+          offset: Annotated[int, Query(ge=0, le=100000)] = 0,
+          limit: Annotated[int, Query(ge=1, le=50)] = 20,
+          status: Literal['pending', 'dismissed', 'actioned', 'all'] = 'pending',
+          q: Annotated[str, Query(max_length=80)] = '',
+          reason: Literal['', 'spam', 'abuse', 'sexual', 'politics', 'copyright', 'other'] = '',
+          target: Literal['', 'post', 'comment'] = ''):
     statement = select(ForumReport, ForumPost.title, func.substr(ForumPost.body, 1, 500),
                        func.substr(ForumComment.body, 1, 500)).join(
         ForumPost, ForumPost.id == ForumReport.post_id
     ).outerjoin(ForumComment, ForumComment.id == ForumReport.comment_id
-    ).where(ForumReport.status == status).order_by(ForumReport.created_at.desc(), ForumReport.id.desc())
+    )
+    if status != 'all':
+        statement = statement.where(ForumReport.status == status)
+    if reason:
+        statement = statement.where(ForumReport.reason == reason)
+    if target:
+        statement = statement.where(ForumReport.target_kind == target)
+    if q := q.strip():
+        statement = statement.where(or_(ForumPost.title.contains(q, autoescape=True),
+                                        ForumReport.id == q, ForumReport.post_id == q))
+    total = db.scalar(select(func.count()).select_from(statement.with_only_columns(ForumReport.id).subquery()))
+    # Keep the existing community caller's next_offset contract.
+    offset = page_offset(total, offset, limit)
+    statement = statement.order_by(ForumReport.created_at.desc(), ForumReport.id.desc())
     rows, next_offset = forum.page(statement, db, offset, limit)
     return {'items': [{'id': row.id, 'post_id': row.post_id, 'target_kind': row.target_kind, 'title': title,
                        'excerpt': reply if row.comment_id else excerpt, 'reason': row.reason, 'note': row.note,
                        'status': row.status, 'reviewer_id': row.reviewer_id, 'review_note': row.review_note,
                        'created_at': stamp(row.created_at), 'reviewed_at': stamp(row.reviewed_at)}
-                      for row, title, excerpt, reply in rows], 'next_offset': next_offset}
+                      for row, title, excerpt, reply in rows], 'next_offset': next_offset,
+            'total': total, 'offset': offset, 'limit': limit}
 
 
 @router.patch('/moderation/reports/{report_id}')
-def review(report_id: Id, payload: ReviewInput, db: DB, actor: Annotated[Account, Depends(reviewer)]):
+def review(report_id: Id, payload: ReviewInput, db: DB, request: Request, actor: Annotated[Account, Depends(reviewer)]):
     note = sanitize_pii(payload.note.strip())
     if not note:
         raise HTTPException(422, '请填写审核说明。')
@@ -305,10 +412,12 @@ def review(report_id: Id, payload: ReviewInput, db: DB, actor: Annotated[Account
                          .values(status=status, reviewed_at=now_utc(), reviewer_id=actor.id, review_note=note)).rowcount
     if not changed:
         raise HTTPException(409, '举报已处理或不存在，请刷新列表。')
+    row = db.get(ForumReport, report_id)
     if payload.decision == 'hide':
-        row = db.get(ForumReport, report_id)
         model, target = (ForumComment, row.comment_id) if row.comment_id else (ForumPost, row.post_id)
         db.execute(update(model).where(model.id == target).values(status='hidden'))
+    admin_operations.audit(db, actor.id, 'forum_review', report_id, request.state.admin_request_id,
+                           details={'decision': status, 'target_kind': row.target_kind})
     db.commit()
     return {'id': report_id, 'status': status}
 

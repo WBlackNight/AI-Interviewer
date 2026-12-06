@@ -188,7 +188,7 @@ function setupRecovery(find,request,setBusy,isBusy){
 	}
 	function render() {
 		document.body.dataset.profileEditing = String(!!account && profileEditing);
-		find('#account-art').hidden = checking || Boolean(account);
+		find('#account-art').hidden = Boolean(account || (checking && session()));
 		find('#profile-settings').hidden = !account || !profileEditing;
 		find('#account-checking').hidden = !checking;
 		find('#account-auth').hidden = checking || !!account;
@@ -198,7 +198,9 @@ function setupRecovery(find,request,setBusy,isBusy){
 		if (returnCollection) find('#account-return-collection').href = returnCollection;
 		if (account) {
 			find('#account-name').textContent = account.nickname||account.username;
-			find('#profile-username').textContent='@'+account.username;
+			const username = find('#profile-username');
+			username.textContent = '@' + account.username;
+			username.hidden = !account.nickname || account.nickname === account.username;
 			find('#profile-initial').textContent=Array.from(account.nickname||account.username)[0];
 			if(loadedAccount!==account.id){nicknameDirty=false;loadedAccount=account.id;find('#email-editor').open=!account.email;}
 			if(!nicknameDirty) {
@@ -208,9 +210,9 @@ function setupRecovery(find,request,setBusy,isBusy){
 				find('#profile-bio').value = account.bio || '';
 				profileVersion = account.profile_version || 0;
 			}
-			find('#profile-gender-text').textContent = ({male:'男', female:'女', other:'其他'})[account.gender] || '未填写';
-			find('#profile-age-text').textContent = account.age == null ? '未填写' : account.age + ' 岁';
-			find('#profile-bio-text').textContent = account.bio || '可以在编辑资料中添加一句自我介绍。';
+			const bio = find('#profile-bio-text');
+			bio.textContent = account.bio || '';
+			bio.hidden = !account.bio;
 			find('#profile-email').textContent=account.email?'已验证：'+account.email:'尚未绑定邮箱';
 			find('#email-form').hidden=false;
 			find('#email-action').textContent=account.email?'更换绑定邮箱':'绑定邮箱';
@@ -223,37 +225,61 @@ function setupRecovery(find,request,setBusy,isBusy){
 		} else if (!checking) {
 			nicknameDirty = false; profileEditing = false;
 			for (const id of ['profile-nickname','profile-age','profile-bio','profile-gender']) find('#'+id).value = '';
-			for (const id of ['profile-gender-text','profile-age-text','profile-bio-text']) find('#'+id).textContent = '';
+			find('#profile-bio-text').replaceChildren();
+			find('#profile-bio-text').hidden = true;
+		}
+	}
+	function updateNextStep(title, description, url, label) {
+		find('#account-next-title').textContent = title;
+		find('#account-next-description').textContent = description;
+		const link = find('#account-next-link');
+		link.href = url;
+		link.textContent = label;
+	}
+	function interviewHref(item, report = false) {
+		if (!/^[a-f0-9]{32}$/.test(item.interview_id)) return '/history';
+		return '/' + (report ? 'report' : 'interview') + '/' + item.interview_id;
+	}
+	function renderRecentInterviews(key, items, report = false) {
+		const list = find('#account-' + key);
+		list.replaceChildren();
+		find('#account-' + key + '-section').hidden = !items.length;
+		for (const item of items.slice(0, 3)) {
+			const link = createNode('a', undefined, 'personal-record');
+			link.href = interviewHref(item, report);
+			const status = report ? '查看报告' : item.status === 'running' ? '继续作答' : '进入练习';
+			link.append(createNode('strong', item.position_display_name || item.position), createNode('span', status + ' · ' + item.answer_count + ' 轮回答'));
+			list.append(link);
 		}
 	}
 	async function overview() {
-		find('#account-overview-retry').hidden=true;
-		for(const id of ['finished','active-count','task-count','note-count'])find('#account-'+id).textContent='—';
-		for(const id of ['active','recent'])find('#account-'+id).replaceChildren();
-		find('#account-next-title').textContent='安排下一步';find('#account-next-description').textContent='正在读取你的练习安排…';
-		find('#account-next-link').href='/catalog';find('#account-next-link').textContent='探索题库';
+		const messages = find('#account-overview-message');
+		const metrics = find('.personal-metrics');
+		const retry = find('#account-overview-retry');
+		retry.hidden = true;
+		messages.textContent = '正在读取练习近况…';
+		metrics.hidden = true;
+		renderRecentInterviews('active', []);
+		renderRecentInterviews('recent', []);
+		updateNextStep('开始练习', '按岗位或目标选择练习内容。', '/roles', '选择练习方向');
 		try {
-			const data=await request('/account/dashboard');
-			for(const [id,value] of Object.entries({'finished':data.interviews.finished,'active-count':data.interviews.running+data.interviews.created,'task-count':data.tasks.todo,'note-count':data.notes_with_content}))find('#account-'+id).textContent=String(value);
-			for(const [id,items,report] of [['active',data.active,false],['recent',data.recent,true]]){
-				const list=find('#account-'+id);list.replaceChildren();
-				items.forEach(item=>{
-					const row=createNode('a',undefined,'personal-record');
-					row.href=/^[a-f0-9]{32}$/.test(item.interview_id)?'/'+(report?'report':'interview')+'/'+item.interview_id:'/history';
-					row.append(createNode('strong',item.position_display_name||item.position),createNode('span',(report?'查看报告':item.status==='running'?'继续作答':'进入练习')+' · '+item.answer_count+'轮回答'));list.append(row);
-				});
-				if(!items.length)list.append(createNode('p',report?'完成一场练习后，报告会出现在这里。':'还没有待继续的练习，从题库选一个方向开始吧。','account-help'));
+			const data = await request('/account/dashboard');
+			find('#account-finished').textContent = String(data.interviews.finished);
+			find('#account-active-count').textContent = String(data.interviews.running + data.interviews.created);
+			find('#account-task-count').textContent = String(data.tasks.todo);
+			metrics.hidden = false;
+			renderRecentInterviews('active', data.active);
+			renderRecentInterviews('recent', data.recent, true);
+			const due = data.tasks.today + data.tasks.overdue;
+			if (due) updateNextStep('先复习到期任务', `有 ${due} 项待复习。`, '/revision', '打开复习任务');
+			else if (data.active.length) {
+				const item = data.active[0];
+				updateNextStep('继续上次练习', item.position_display_name || item.position, interviewHref(item), '继续练习');
 			}
-			const due=data.tasks.today+data.tasks.overdue;
-			find('#account-next-title').textContent=due?'给复习留一点时间':data.active.length?'把这一场讲完':'试试下一个主题';
-			find('#account-next-description').textContent=due?'有'+due+'项到期或逾期任务，回看笔记后再试一次。':data.active.length?'已有练习等待继续，先把思路完整地说出来。':'从六个方向中选择一个主题，练一题也有收获。';
-			const next=find('#account-next-link');next.href=due?'/revision':data.active.length?find('#account-active a').href:'/catalog';next.textContent=due?'查看复习任务':data.active.length?'继续练习':'探索题库';
-			find('#account-overview-message').textContent='';
-		} catch(error) {
-			for(const id of ['finished','active-count','task-count','note-count'])find('#account-'+id).textContent='—';
-			for(const id of ['active','recent'])find('#account-'+id).replaceChildren();
-			find('#account-next-description').textContent='先从题库选择一个感兴趣的主题。';
-			find('#account-overview-message').textContent=error.message||'练习近况暂时无法读取。';find('#account-overview-retry').hidden=false;
+			messages.textContent = '';
+		} catch {
+			messages.textContent = '暂时无法读取练习近况。';
+			retry.hidden = false;
 		}
 	}
 	async function check() {

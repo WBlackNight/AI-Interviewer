@@ -1,4 +1,7 @@
+(function () {
+/* @include readingnav */
 /* @include navigation */
+})();
 /* @include feedback */
 /* One cached account menu shared by every page. Credentials never enter URLs. */
 (function(){

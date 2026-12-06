@@ -27,70 +27,99 @@
   :is(.btn, .notes-button):not(:disabled):active { transform: translateY(1px); }
 }
 
+/* Native form semantics, with a themed picker when the browser supports it. */
 body select:not([multiple]) {
-  --select-surface: #f7fbf8;
-  --select-color: var(--ink);
-  --select-border: var(--control-border);
+  --select-surface: #f3f8f5;
+  --select-color: #294c3b;
+  --select-border: #a9c3b3;
+  --select-focus: #347453;
+  --select-hover: #eaf4ed;
+  --select-highlight: #d7eadd;
   appearance: none;
   -webkit-appearance: none;
-  min-height: 50px;
+  min-height: 48px;
+  min-width: 0;
   max-width: 100%;
-  padding: 12px 42px 12px 16px;
+  padding: 10px 41px 10px 14px;
   border: 1px solid var(--select-border);
-  border-radius: 14px;
-  background-color: var(--select-surface);
-  background-image: linear-gradient(45deg, transparent 50%, var(--select-color) 50%), linear-gradient(135deg, var(--select-color) 50%, transparent 50%);
-  background-position: calc(100% - 21px) 50%, calc(100% - 16px) 50%;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
+  border-radius: 12px;
+  background: linear-gradient(45deg, transparent 50%, var(--select-color) 50%) calc(100% - 21px) 50% / 5px 5px no-repeat,
+              linear-gradient(135deg, var(--select-color) 50%, transparent 50%) calc(100% - 16px) 50% / 5px 5px no-repeat var(--select-surface);
   color: var(--select-color);
-  font: 16px/1.5 var(--sans);
   color-scheme: light;
+  font: 16px/1.5 var(--sans);
   cursor: pointer;
-  transition: border-color var(--t-fast), box-shadow var(--t-fast), background-color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
 }
 
-body select:not([multiple]):focus-visible {
-  border-color: var(--control-focus);
-  outline: 2px solid var(--control-focus);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px var(--focus-ring);
+@media (hover: hover) {
+  body select:not([multiple]):not(:disabled):hover { border-color: var(--select-focus); background-color: var(--select-hover); }
 }
-
-body select:disabled { cursor: not-allowed; opacity: .55; }
-
-body select[aria-invalid="true"] { border-color: var(--clay); }
-
-body :is(.catalog-builder, .library-practice, .plans-builder) select {
-  --select-surface: var(--field-dark);
-  --select-color: var(--on-pine);
+body select:not([multiple]):focus { border-color: var(--select-focus); outline: 0; box-shadow: none; }
+body select:not([multiple]):focus-visible { outline: 2px solid var(--select-focus); outline-offset: 2px; }
+body select:disabled { cursor: not-allowed; opacity: .6; }
+body select:not([multiple])[aria-invalid="true"] { border-color: var(--clay); }
+body :is(.catalog-builder, .library-practice, .plans-builder) select:not([multiple]) {
+  --select-surface: #29483a;
+  --select-color: #f2faf4;
   --select-border: #8cae9a;
-  --control-focus: #c8dfce;
-  --focus-ring: #c8dfce33;
+  --select-focus: #c8dfce;
+  --select-hover: #345645;
+  --select-highlight: #c8dfce;
   color-scheme: dark;
 }
-
-body select option { color: var(--select-color); background: var(--select-surface); }
-
+body select:not([multiple]) option { color: var(--select-color); background: var(--select-surface); }
 body select[multiple] { min-height: 140px; padding: 8px; border: 1px solid var(--control-border); border-radius: 14px; background: #f7fbf8; color: var(--ink); font: 16px/1.6 var(--sans); }
+body select[multiple]:focus-visible { outline: 2px solid var(--control-focus); outline-offset: 2px; }
 body select[multiple] option { padding: 10px 12px; border-radius: 8px; }
 
-/* Progressive enhancement: preserve native keyboard/touch behavior in older engines. */
-@supports (appearance: base-select) {
-  @media (min-width: 761px) {
-    body select:not([multiple]), body select:not([multiple])::picker(select) { appearance: base-select; }
-    body select:not([multiple]) { display: inline-flex; align-items: center; justify-content: space-between; white-space: nowrap; background-image: none; padding-right: 16px; gap: 18px; }
-    body select:not([multiple])::picker-icon { color: var(--select-color); }
-    @media (prefers-reduced-motion: no-preference) {
-      body select:not([multiple])::picker-icon { transition: rotate var(--t-fast) var(--ease); }
-      body select:not([multiple]):open::picker(select) { animation: motion-fade var(--t-fast) var(--ease); }
-    }
-    body select:not([multiple]):open::picker-icon { rotate: 180deg; }
-    body select:not([multiple])::picker(select) { margin-block: 8px; padding: 6px; max-height: 340px; border: 1px solid var(--select-border); border-radius: 16px; background: var(--select-surface); color: var(--select-color); box-shadow: 0 14px 40px #16352724; }
-    body select:not([multiple]) option { min-height: 44px; padding: 10px 12px; border-radius: 9px; gap: 10px; font: 15px/1.5 var(--sans); }
-    body select:not([multiple]) option:is(:hover,:focus-visible,:checked) { background: #d4e5db; color: #203f32; }
-    body select:not([multiple]) option::checkmark { color: #285841; }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  body select:not([multiple]), body select:not([multiple])::picker(select) { appearance: base-select; }
+  body select:not([multiple]) {
+    display: inline-flex;
+    align-items: center;
+    background-image: none;
+    padding-inline-end: 14px;
+    gap: 10px;
   }
+  body select:not([multiple]):open { border-color: var(--select-focus); }
+  body select:not([multiple])::picker-icon { color: var(--select-color); }
+  @media (prefers-reduced-motion: no-preference) {
+    body select:not([multiple])::picker-icon { transition: rotate var(--t-fast) var(--ease); }
+  }
+  body select:not([multiple]):open::picker-icon { rotate: 180deg; }
+  body select:not([multiple])::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    max-block-size: min(340px, 55dvh);
+    max-inline-size: calc(100vw - 24px);
+    overflow: auto;
+    border: 1px solid var(--select-border);
+    border-radius: 14px;
+    background: var(--select-surface);
+    color: var(--select-color);
+    box-shadow: 0 12px 32px #16352726;
+  }
+  body select:not([multiple]) option { min-block-size: 44px; padding: 10px 12px; border-radius: 8px; gap: 10px; white-space: normal; overflow-wrap: anywhere; }
+  body select:not([multiple]) option:is(:checked, :focus, :hover):not(:disabled) { background: var(--select-highlight); color: #203f32; }
+  body select:not([multiple]) option:focus-visible { outline: 2px solid var(--select-focus); outline-offset: -2px; }
+  body select:not([multiple]) option::checkmark { color: currentColor; }
+}
+@media (max-width: 780px), (pointer: coarse) {
+  body select:not([multiple]) {
+    appearance: auto;
+    display: block;
+    padding-inline: 10px;
+    background-image: none;
+    font-size: 16px;
+  }
+  body select:not([multiple])::picker(select) { appearance: auto; }
+}
+@media (forced-colors: active) {
+  body select:not([multiple]) { appearance: auto; background-image: none; }
+  body select:not([multiple])::picker(select) { appearance: auto; }
+  body select:not([multiple]):focus-visible { outline-color: Highlight; }
 }
 
 /* 首页：大标题与完整产品画面，首屏文字直接呈现，不等待入场动画。 */
@@ -234,7 +263,7 @@ body select[multiple] option { padding: 10px 12px; border-radius: 8px; }
 
 .landing .practice-form { padding: 32px; border: 1px solid #ffffff; border-radius: 28px; background: var(--card); color: var(--ink); box-shadow: 0 28px 60px -34px #0006; }
 
-.landing .practice-form select, .landing .practice-form textarea { background-color: #f7f8f7; color: var(--ink); color-scheme: light; }
+.landing .practice-form textarea { background-color: #f7f8f7; color: var(--ink); color-scheme: light; }
 
 .landing .practice-form select { margin-top: var(--field-gap); }
 
@@ -297,7 +326,6 @@ body select[multiple] option { padding: 10px 12px; border-radius: 8px; }
 [data-reveal] { opacity: 1; transform: none; }
 
 @media (hover: hover) {
-  body select:not([multiple]):not(:disabled):hover { border-color: #7c9a87; }
   .landing .cap:hover { box-shadow: var(--surface-shadow); }
 }
 

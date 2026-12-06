@@ -113,7 +113,7 @@ function practiceIntentQuery(intent) {
 	const select = (selector) => document.querySelector(selector);
 	const selectAll = (selector) => Array.from(document.querySelectorAll(selector));
 	const compactHome = matchMedia('(max-width: 700px), (max-width: 950px) and (pointer: coarse)');
-	const catalog = {"java_backend": {"name": "Java 后端", "group": "技术研发", "summary": "从语言基础到并发、数据存储与服务设计。", "focus": "原理、边界与工程取舍", "count": 20, "themes": ["Java基础", "MySQL", "并发编程", "JVM", "Spring", "Redis", "计算机网络"]}, "python_backend": {"name": "Python 后端", "group": "技术研发", "summary": "围绕 Python、异步编程与接口服务展开。", "focus": "实现思路与可靠性", "count": 20, "themes": ["Python基础", "Web与数据", "异步与并发"]}, "marketing": {"name": "市场营销", "group": "业务与管理", "summary": "练习用户定位、品牌传播与活动效果分析。", "focus": "目标、行动与效果", "count": 20, "themes": ["内容与渠道", "品牌与协作", "用户与定位", "活动与评估"]}, "operations": {"name": "运营管理", "group": "业务与管理", "summary": "梳理流程协作、用户服务与数据增长案例。", "focus": "问题分析与落地改进", "count": 20, "themes": ["数据与增长", "项目与风险", "流程与协作", "服务与改进"]}, "education": {"name": "教育教学", "group": "教育与语言", "summary": "通过教学设计、课堂场景与评价练习表达。", "focus": "情境判断与沟通", "count": 20, "themes": ["教学设计", "沟通与评价", "课堂管理", "教师成长"]}, "english_interview": {"name": "英语面试", "group": "教育与语言", "summary": "用英语讲述经历、职业动机与解决问题的过程。", "focus": "清晰表达与具体案例", "count": 20, "themes": ["Introduction", "Workplace communication", "Career motivation", "Problem solving"]}};
+	const catalog = {"java_backend": {"name": "Java 后端", "group": "技术研发", "summary": "从语言基础到并发、数据存储与服务设计。", "focus": "原理、边界与工程取舍", "count": 20, "themes": ["Java基础", "MySQL", "并发编程", "JVM", "Spring", "Redis", "计算机网络"]}, "python_backend": {"name": "Python 后端", "group": "技术研发", "summary": "围绕 Python、异步编程与接口服务展开。", "focus": "实现思路与可靠性", "count": 20, "themes": ["Python基础", "Web与数据", "异步与并发"]}, "marketing": {"name": "市场营销", "group": "业务与管理", "summary": "练习用户定位、品牌传播与活动效果分析。", "focus": "目标、行动与效果", "count": 20, "themes": ["内容与渠道", "品牌与协作", "用户与定位", "活动与评估"]}, "operations": {"name": "运营管理", "group": "业务与管理", "summary": "梳理流程协作、用户服务与数据增长案例。", "focus": "问题分析与落地改进", "count": 20, "themes": ["数据与增长", "项目与风险", "流程与协作", "服务与改进"]}, "education": {"name": "教育教学", "group": "教育与语言", "summary": "通过教学设计、课堂场景与评价练习表达。", "focus": "情境判断与沟通", "count": 20, "themes": ["教学设计", "沟通与评价", "课堂管理", "教师成长"]}, "english_interview": {"name": "英语面试", "group": "教育与语言", "summary": "用英语讲述经历、职业动机与解决问题的过程。", "focus": "清晰表达与具体案例", "count": 20, "themes": ["Introduction", "Workplace communication", "Career motivation", "Problem solving"]}, "product_management": {"name": "产品经理", "group": "业务与管理", "summary": "练习需求澄清、方案取舍、数据评估与交付协作。", "focus": "用户证据与产品决策", "count": 20, "themes": ["用户与需求", "方案与取舍", "指标与验证", "交付与协作"]}, "data_analysis": {"name": "数据分析", "group": "业务与管理", "summary": "围绕指标定义、数据核验、实验分析与业务沟通展开。", "focus": "数据可信度与结论边界", "count": 20, "themes": ["指标与拆解", "数据清洗与核验", "实验与归因", "可视化与沟通"]}};
 	function navigation() {
 		const header = select('#nav');
 		let pending = false;
@@ -137,6 +137,12 @@ function practiceIntentQuery(intent) {
 			if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 			event.preventDefault();
 			dialog.showModal();
+		});
+		select('#home-guide-configure').addEventListener('click', () => {
+			dialog.close();
+			const title = select('#cta-title');
+			title.focus({ preventScroll: true });
+			title.scrollIntoView({ block: 'start' });
 		});
 		const url = new URL(location.href);
 		if (url.searchParams.get('tour') !== '1') return;
@@ -185,8 +191,16 @@ function practiceIntentQuery(intent) {
 			tabs[index].tabIndex = 0;
 			current = index;
 		}
+		function syncFragment() {
+			const index = tabs.findIndex(tab => '#' + tab.id === location.hash);
+			if (index >= 0) activate(index);
+		}
+		function showTab(index) {
+			activate(index);
+			history.replaceState(history.state, '', '#' + tabs[index].id);
+		}
 		tabs.forEach((tab, index) => {
-			tab.addEventListener('click', () => activate(index));
+			tab.addEventListener('click', () => showTab(index));
 			tab.addEventListener('keydown', event => {
 				let next;
 				if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
@@ -195,10 +209,60 @@ function practiceIntentQuery(intent) {
 				else if (event.key === 'End') next = tabs.length - 1;
 				else return;
 				event.preventDefault();
-				activate(next);
+				showTab(next);
 				tabs[next].focus();
 			});
 		});
+		selectAll('[data-show-step]').forEach(link => {
+			link.addEventListener('click', event => {
+				if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+				const index = Number(link.dataset.showStep);
+				activate(index);
+				requestAnimationFrame(() => tabs[index].focus({ preventScroll: true }));
+			});
+		});
+		addEventListener('hashchange', syncFragment);
+		syncFragment();
+	}
+	function exampleSource() {
+		const api = document.body.dataset.api;
+		if (!api) return;
+		const status = select('#example-source-status');
+		const button = select('#example-source-load');
+		const question = select('#example-source-question');
+		const source = new URL(select('#example-source a').href, location.origin).searchParams;
+		const id = source.get('q');
+		const query = new URLSearchParams({ position: source.get('position'), q: id });
+		button.hidden = false;
+		button.addEventListener('click', async () => {
+			if (button.disabled) return;
+			button.disabled = true;
+			status.textContent = '正在读取题库原题…';
+			question.hidden = true;
+			try {
+				const data = await requestJSON(api.replace(/\/$/, '') + '/catalog?' + query);
+				const match = data.items?.find(item => item.id === id && typeof item.content === 'string');
+				if (!match) throw new Error('题库中暂未找到这道题。');
+				question.textContent = match.content;
+				question.hidden = false;
+				status.textContent = '已从当前题库读取 · ' + match.id;
+				button.textContent = '重新读取';
+			} catch (error) {
+				status.textContent = error.message;
+				button.textContent = '重试读取';
+			} finally { button.disabled = false; }
+		});
+	}
+	function landingMotion() {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver !== 'function') return;
+		const observer = new IntersectionObserver(entries => {
+			for (const { target, isIntersecting } of entries) {
+				if (!isIntersecting) continue;
+				target.classList.add('landing-revealed');
+				observer.unobserve(target);
+			}
+		}, { threshold: 0.12 });
+		selectAll('[data-land-reveal]').forEach(element => observer.observe(element));
 	}
 	function practiceForm() {
 		const form = select('#practice-form');
@@ -244,6 +308,7 @@ function practiceIntentQuery(intent) {
 		function updateSummary() {
 			const topicMode = mode() === 'topic';
 			const chosen = selectedThemes();
+			select('#practice-difficulty-label').textContent = difficulty.selectedOptions[0].textContent;
 			select('#theme-field').hidden = !topicMode;
 			select('#resume-field').hidden = topicMode;
 			selectAll('#theme-options input').forEach((input) => { input.disabled = busy || (!input.checked && chosen.length >= themeLimit); });
@@ -335,7 +400,6 @@ function practiceIntentQuery(intent) {
 			const chosen = selectedThemes();
 			const topicMode = mode() === 'topic';
 			if (topicMode && (!chosen.length || chosen.length > themeLimit)) {
-				select('#practice-options').open = true;
 				return showError('请选择1至' + themeLimit + '个知识主题。');
 			}
 			const file = topicMode ? null : resumeFile.files[0];
@@ -410,7 +474,7 @@ function practiceIntentQuery(intent) {
 			const stored = readPracticeIntent(location.search, catalog, themeLimit);
 			position.value = stored.position; difficulty.value = stored.difficulty;
 			duration.value = location.search ? stored.duration : '5'; form.elements.mode.value = stored.mode;
-			if (stored.mode === 'topic' || stored.difficulty !== 'mid') select('#practice-options').open = true;
+			if (stored.difficulty !== 'mid') select('#practice-options').open = true;
 			renderThemes();
 			selectAll('#theme-options input').forEach(input => { input.checked = stored.themes.includes(input.value); });
 			updateSummary();
@@ -420,7 +484,7 @@ function practiceIntentQuery(intent) {
 		resumeControls();
 		submit.disabled = false;
 	}
-	[navigation, heroDemo, homeGuide, practiceForm, resumeInput, practicePreview, workspaceLinks].forEach((initialize) => {
+	[navigation, heroDemo, homeGuide, practiceForm, resumeInput, practicePreview, workspaceLinks, exampleSource, landingMotion].forEach((initialize) => {
 		try { initialize(); }
 		catch { document.documentElement.classList.add('partial-interaction'); }
 	});

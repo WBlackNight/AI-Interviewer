@@ -17,11 +17,11 @@ function History({ turns, hideEvidence }: { turns: SavedTurn[]; hideEvidence: bo
   const pages = Math.max(1, Math.ceil(saved.length / 4)),
     shown = Math.min(page, pages - 1);
   return (
-    <section className="practice-card practice-history" aria-labelledby="practice-history-title">
-      <div className="practice-card-heading">
-        <h2 id="practice-history-title">已保存的回答</h2>
+    <details className="practice-card practice-history">
+      <summary className="practice-card-heading">
+        已保存的回答
         <span>{saved.length} 轮</span>
-      </div>
+      </summary>
       {!saved.length && (
         <p className="practice-muted">第一轮保存后，可以在这里回看回答与评分依据。</p>
       )}
@@ -51,14 +51,17 @@ function History({ turns, hideEvidence }: { turns: SavedTurn[]; hideEvidence: bo
           </button>
         </nav>
       )}
-    </section>
+    </details>
   );
 }
 export function StudioApp({ interviewId }: { interviewId: string }) {
   const studio = useStudio(interviewId),
     { state: s } = studio;
   const dialog = useRef<HTMLDialogElement>(null),
-    form = useRef<HTMLFormElement>(null);
+    form = useRef<HTMLFormElement>(null),
+    questionTitle = useRef<HTMLHeadingElement>(null),
+    completeTitle = useRef<HTMLHeadingElement>(null),
+    previousTurn = useRef<string>();
   const finished = terminal(s),
     question = s.question,
     blocked = Boolean(s.pending) || studio.cancelling;
@@ -75,6 +78,15 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
   useEffect(() => {
     if (s.denied || finished) dialog.current?.close();
   }, [s.denied, finished]);
+  useEffect(() => {
+    const turn = question?.turn_id;
+    if (previousTurn.current && previousTurn.current !== turn) {
+      const heading = finished ? completeTitle.current : questionTitle.current;
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'nearest' });
+    }
+    previousTurn.current = turn;
+  }, [question?.turn_id, finished]);
   async function copyRecovery() {
     try {
       await navigator.clipboard.writeText(s.recovery);
@@ -91,7 +103,7 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
       <section className="practice-status" aria-label="练习连接状态">
         <p role="status">
           <span data-phase={s.phase} className="practice-status-dot" />
-          {s.pending ? '已发送，正在等待本轮保存' : PHASE[s.phase]}
+          {s.pending && s.phase === 'active' ? '正在提交，等待服务端确认' : PHASE[s.phase]}
         </p>
         {!finished && (s.phase !== 'active' || s.pending) && (
           <button type="button" onClick={studio.sync} disabled={studio.cancelling}>
@@ -104,15 +116,15 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
           <a href="?mode=text" aria-current="page">
             文字作答
           </a>
+          <a href="?mode=voice">
+            语音作答<span>转写后保存并评分</span>
+          </a>
           <a href="?mode=realtime">
             实时对话<span>自由交流，不计分</span>
           </a>
-          <a href="?mode=voice">
-            语音输入<span>转写后保存答案</span>
-          </a>
         </nav>
       )}
-      {s.error && (
+      {s.error && (!question || s.denied) && (
         <p className="practice-error" role="alert">
           {s.error}
         </p>
@@ -142,7 +154,7 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                 <p className="eyebrow">
                   {s.phase === 'finished' ? 'PRACTICE COMPLETE' : 'PRACTICE SAVED'}
                 </p>
-                <h2 id="practice-complete-title">
+                <h2 id="practice-complete-title" ref={completeTitle} tabIndex={-1}>
                   {s.phase === 'finished' ? '这一场练习，完成了。' : '已结束本场练习。'}
                 </h2>
                 <p>
@@ -167,7 +179,12 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                     ? `${question.theme} · ${question.is_probe ? '追问 ' + (question.probe_depth || 1) + ' 层' : question.is_coding ? '编程问题' : '主问题'}`
                     : '准备当前问题'}
                 </p>
-                <h2 id="practice-question-title" key={question?.turn_id}>
+                <h2
+                  id="practice-question-title"
+                  ref={questionTitle}
+                  key={question?.turn_id}
+                  tabIndex={-1}
+                >
                   {question?.content ||
                     (s.phase === 'error' ? '同步后继续你的练习' : '正在准备下一道题…')}
                 </h2>
@@ -208,8 +225,9 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                       id="practice-answer"
                       rows={7}
                       value={s.text}
-                      disabled={blocked}
+                      disabled={blocked || s.phase === 'waiting'}
                       maxLength={40000}
+                      aria-describedby="practice-draft-status"
                       placeholder="按自己的节奏整理思路，Enter 换行。"
                       onChange={(event) => studio.setDraft(event.target.value)}
                     />
@@ -221,8 +239,9 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                           className="practice-code"
                           rows={10}
                           spellCheck={false}
+                          maxLength={32768}
                           value={s.code}
-                          disabled={blocked}
+                          disabled={blocked || s.phase === 'waiting'}
                           onChange={(event) => studio.setDraft(s.text, event.target.value)}
                         />
                         <p className={codeBytes > 16384 ? 'practice-error' : 'practice-muted'}>
@@ -230,6 +249,11 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                           字节；运行结果以实际判题反馈为准。
                         </p>
                       </>
+                    )}
+                    {s.error && (
+                      <p className="practice-error" role="alert">
+                        {s.error}
+                      </p>
                     )}
                     <div className="practice-submit-row">
                       <span className={length > 20000 ? 'practice-error' : 'practice-muted'}>
@@ -249,12 +273,16 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                           className="practice-primary-action"
                           disabled={!canSubmit}
                         >
-                          {s.pending ? '等待保存…' : '提交回答'}
+                          {s.pending ? '等待保存…' : s.phase === 'waiting' ? '已保存' : '提交回答'}
                         </button>
                       </div>
                     </div>
-                    <p className="practice-muted practice-privacy">
-                      点击提交后才会发送回答。连接恢复时先核对保存状态，避免重复作答。
+                    <p id="practice-draft-status" className="practice-muted practice-privacy">
+                      {studio.draftSaved
+                        ? '草稿已保存在当前标签页，刷新可恢复。'
+                        : s.text || s.code
+                          ? '当前草稿只保留在页面中，离开前请复制或提交。'
+                          : '提交后才会发送回答。'}
                     </p>
                   </form>
                 )}
@@ -267,9 +295,9 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                 <button onClick={() => void copyRecovery()}>复制草稿</button>
               </details>
             )}
-            <History turns={s.turns} hideEvidence={Boolean(question?.is_probe)} />
           </div>
           <aside className="practice-sidebar">
+            <History turns={s.turns} hideEvidence={Boolean(question?.is_probe)} />
             <section className="practice-card">
               <h2>上一轮反馈</h2>
               <p className="practice-last-score">
@@ -296,6 +324,11 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                       待补强：{s.lastScore?.key_points_missed.join('、')}
                     </p>
                   )}
+                  {s.lastScore?.sandbox && (
+                    <p className="practice-evidence">
+                      代码判题通过 {s.lastScore.sandbox.passed} / {s.lastScore.sandbox.total} 项
+                    </p>
+                  )}
                 </>
               )}
               {question?.is_probe && (
@@ -311,6 +344,9 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                 <li>用例子讲清边界。</li>
               </ol>
               <a href="/assistant">需要准备思路？找小青聊聊</a>
+              <a href="/guide#practice" target="_blank" rel="noopener">
+                练习方式说明（新标签页）
+              </a>
               {!finished && (
                 <button
                   className="practice-cancel"

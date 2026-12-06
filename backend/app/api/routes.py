@@ -359,7 +359,8 @@ def create_question_practice(interview_id: str, payload: QuestionRetryRequest,
 
 @router.post("/interview/{interview_id}/practice", response_model=InterviewCreateResponse)
 def create_weak_practice(interview_id: str, db: Session = Depends(get_db),
-                         token: str | None = Header(default=None, alias="X-Interview-Token")):
+                         token: str | None = Header(default=None, alias="X-Interview-Token"),
+                         theme: Annotated[str | None, Query(max_length=120)] = None):
     if not has_access(db, "interview", interview_id, token):
         raise HTTPException(403, detail="面试访问凭据无效")
     interview = get_interview(db, interview_id)
@@ -373,6 +374,10 @@ def create_weak_practice(interview_id: str, db: Session = Depends(get_db),
     themes = weak_practice_themes(report, tree, bank, settings.max_plan_themes)
     if not themes:
         raise HTTPException(422, detail="当前报告没有可复练的薄弱知识主题，可在首页选择专项练习")
+    if theme is not None:
+        if theme not in themes:
+            raise HTTPException(422, detail="该主题不在本场可复练的薄弱项中，请刷新报告后重试")
+        themes = [theme]
     plan = practice_plan(tree, bank, interview.position, interview.difficulty,
                          themes, settings.max_plan_themes)
     # 新场拥有独立凭据；不复制来源简历、回答、评分或用户关联。

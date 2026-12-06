@@ -5,17 +5,49 @@
 /* @include session */
 /* @include element */
 /* @include fetch */
+/* @include listnavigation */
   const find = (selector) => document.querySelector(selector);
+  const navigation = listNavigation(find('#history-main'));
   const names = { all: '全部记录', created: '尚未开始', running: '进行中', finished: '已完成', cancelled: '已取消' };
   const levels = { easy: '轻松', mid: '标准', hard: '挑战' };
   let page = null;
   let account = null;
+  let ownerToken = '';
   let busy = false;
   let anonymousCache = null;
   let claimOffset = 0;
   let confirmation = null;
+  let pendingRead = false;
   const claimed = new Set();
   const defaults = () => ({ status: 'all', position: '', difficulty: '' });
+
+  function address() {
+    const params = new URLSearchParams(location.search);
+    const position = params.get('position') || '';
+    const status = params.get('status');
+    const difficulty = params.get('difficulty');
+    const index = Number(params.get('page') || 1);
+    return {
+      filters: { status: Object.hasOwn(names, status) ? status : 'all',
+        position: /^[a-z][a-z0-9_]{0,63}$/.test(position) ? position : '',
+        difficulty: Object.hasOwn(levels, difficulty) ? difficulty : '' },
+      offset: Number.isInteger(index) && index >= 1 && index <= 125001 ? (index - 1) * 8 : 0,
+    };
+  }
+
+  function resultAddress(filters, offset) {
+    const query = new URLSearchParams();
+    if (filters.position) query.set('position', filters.position);
+    if (filters.status !== 'all') query.set('status', filters.status);
+    if (filters.difficulty) query.set('difficulty', filters.difficulty);
+    if (offset > 0) query.set('page', String(Math.floor(offset / 8) + 1));
+    return '/history' + (query.size ? '?' + query : '');
+  }
+
+  function navigate(filters, offset = 0) {
+    navigation.push(resultAddress(filters, offset));
+    return load();
+  }
 
   // 区分账户授权与本标签页的匿名凭据。
   const session = readSession;
@@ -40,6 +72,7 @@
         headers: { 'Content-Type': 'application/json', [resourceToken === undefined ? 'Authorization' : 'X-Interview-Token']: resourceToken === undefined ? 'Bearer ' + token : token } });
       const data = await response.json().catch(() => null);
       if (!response.ok) throw Object.assign(new Error(typeof data?.detail === 'string' ? data.detail : '请求失败，请重试。'), { status: response.status });
+      if (resourceToken === undefined && token !== session()?.access_token) throw new Error('账户已变化，请重新读取。');
       return data;
     } catch (error) {
       if (error.name === 'AbortError') throw new Error('请求超时，请刷新核实；写操作不会重试。');
@@ -54,6 +87,7 @@
     document.querySelectorAll('#history-main button, #history-main select, #history-confirm button').forEach((node) => { node.disabled = value; });
     find('#history-previous').disabled = value || !page || page.offset === 0;
     find('#history-next').disabled = value || !page?.has_more;
+    if (!value && pendingRead) { pendingRead = false; void load(); }
   }
   function selection() { return page ? { status: page.status || 'all', position: page.position || '', difficulty: page.difficulty || '' } : defaults(); }
   function showError(error) {
@@ -87,7 +121,7 @@
     const scope = anonymousCache.filter(({ summary }) => !summary ? !filters.position && !filters.difficulty : (!filters.position || summary.position === filters.position) && (!filters.difficulty || summary.difficulty === filters.difficulty));
     const counts = Object.fromEntries(Object.keys(names).filter((key) => key !== 'all').map((key) => [key, scope.filter(({ summary }) => summary?.status === key).length]));
     const rows = scope.filter(({ summary }) => filters.status === 'all' || summary?.status === filters.status);
-    const validOffset = rows.length && offset >= rows.length ? Math.floor((rows.length - 1) / 8) * 8 : offset;
+    const validOffset = Math.min(offset, Math.max(0, Math.floor((rows.length - 1) / 8) * 8));
     return { items: rows.slice(validOffset, validOffset + 8), total: rows.length, offset: validOffset, limit: 8, has_more: validOffset + 8 < rows.length,
       ...filters, status_counts: counts, status_total: scope.length, positions };
   }
@@ -126,34 +160,43 @@
       if (!anonymousCache) anonymousCache = await readAnonymous();
       result = anonymousPage(filters, offset);
     }
+    if (pendingRead) return;
+    if (!result.total) result.offset = 0;
     page = result;
+    navigation.replace(resultAddress(selection(), result.offset));
     find('#history-list').replaceChildren(...result.items.map(card));
     find('#history-empty').hidden = result.total > 0;
-    find('#history-pagination').hidden = result.total === 0;
+    find('#history-pagination').hidden = !result.offset && !result.has_more;
     find('#history-page').textContent = '第 ' + (Math.floor(result.offset / 8) + 1) + ' 页 · 共 ' + result.total + ' 项';
     find('#history-position').replaceChildren(new Option('全部岗位', ''), ...result.positions.map((item) => new Option(item.display_name, item.id)));
+    if (result.position && !result.positions.some(item => item.id === result.position))
+      find('#history-position').append(new Option(result.position, result.position));
     find('#history-position').value = result.position || '';
     find('#history-difficulty').value = result.difficulty || '';
     find('#history-review').hidden = !account;
     find('#history-scope').textContent = account ? account.username + '的账户记录。' : '最多50条标签页匿名记录；关闭标签页后凭据失效。';
+    find('#history-count').textContent = '共 ' + result.total + ' 项';
     document.querySelectorAll('[data-status]').forEach((button) => {
       const key = button.dataset.status;
       const count = key === 'all' ? result.status_total ?? Object.values(result.status_counts).reduce((sum, value) => sum + value, 0) : result.status_counts[key];
-      button.textContent = names[key] + ' · ' + count;
+      button.textContent = names[key] + ' · ' + (count || 0);
       button.setAttribute('aria-pressed', String((result.status || 'all') === key));
     });
     renderClaims();
+    navigation.restore();
   }
-  async function load(filters = selection(), offset = 0, refresh = false) {
+  async function load(refresh = false) {
     if (busy) return;
+    const { filters, offset } = address();
     setBusy(true); find('#history-alert').textContent = ''; find('#history-loading').hidden = false;
     try {
       const current = session();
-      if ((account?.id || null) !== (current?.account.id || null)) { page = null; anonymousCache = null; find('#history-list').replaceChildren(); }
+      if (ownerToken !== (current?.access_token || '')) { page = null; anonymousCache = null; find('#history-list').replaceChildren(); }
+      ownerToken = current?.access_token || '';
       account = current?.account || null;
       if (refresh) anonymousCache = null;
       await renderPage(filters, offset);
-    } catch (error) { showError(error); }
+    } catch (error) { if (!pendingRead) showError(error); }
     finally { find('#history-loading').hidden = true; setBusy(false); }
   }
   function timestamp(value) {
@@ -162,30 +205,36 @@
     return Number.isNaN(time.getTime()) ? '时间暂不可用' : time.toLocaleString('zh-CN');
   }
   function link(text, href, primary = false) {
-    const node = element('a', primary ? 'notes-button notes-primary' : 'notes-button', text); node.href = href; return node;
+    const node = element('a', primary ? 'notes-button notes-primary' : 'notes-button', text);
+    node.href = href; node.dataset.listReturn = href; return node;
   }
 
   // 纯文本卡片，取消和删除单独确认。
   function card({ id, summary, error }) {
     const article = element('article', 'note-card history-card'); article.dataset.interviewId = id;
     if (!summary) {
-      article.append(element('h2', '', '暂时无法读取这条练习'), element('p', 'notes-alert', error));
+      article.append(element('h3', '', '暂时无法读取这条练习'), element('p', 'notes-alert', error));
       return article;
     }
     const heading = element('div', 'note-card-heading');
-    heading.append(element('h2', '', summary.position_display_name || summary.position), element('span', 'note-task-status', names[summary.status] || '状态待确认'));
+    heading.append(element('h3', '', summary.position_display_name || summary.position), element('span', 'note-task-status', names[summary.status] || '状态待确认'));
     const meta = element('p', 'note-context', (levels[summary.difficulty] || summary.difficulty) + ' · ' + summary.theme_count + ' 个主题 · 已回答 ' + summary.answer_count + ' 轮');
     const activity = element('p', 'history-activity', '最近活动：' + timestamp(summary.last_activity_at));
-    const actions = element('div', 'note-actions');
+    const actions = element('div', 'note-actions list-row-actions');
     if (['created', 'running'].includes(summary.status)) actions.append(link(summary.status === 'created' ? '进入面试' : '继续面试', '/interview/' + id, true));
     actions.append(link(summary.status === 'finished' ? '查看复盘报告' : summary.status === 'cancelled' ? '查看部分报告' : '查看当前报告', '/report/' + id, summary.status === 'finished'));
+    const more = element('details', 'history-more');
+    const moreActions = element('div', 'history-more-actions');
+    more.append(element('summary', 'notes-button', '更多操作'), moreActions);
     function action(text, kind) {
       const button = element('button', 'notes-button' + (kind === 'delete' ? ' danger-button' : ''), text); button.type = 'button';
-      button.addEventListener('click', () => openConfirmation(id, kind)); actions.append(button);
+      button.addEventListener('click', () => openConfirmation(id, kind)); moreActions.append(button);
     }
     if (['created', 'running'].includes(summary.status)) action('取消面试', 'cancel');
     if (account && summary.status !== 'running') action('删除记录', 'delete');
-    article.append(heading, meta, activity, actions);
+    if (moreActions.childElementCount) actions.append(more);
+    const info = element('div', 'history-row-info'); info.append(heading, meta, activity);
+    article.append(info, actions);
     return article;
   }
   async function claim(id) {
@@ -226,12 +275,32 @@
     } catch (error) { find('#history-confirm-error').textContent = error.message; showError(error); }
     finally { setBusy(false); }
   });
-  find('#history-filters').addEventListener('submit', (event) => { event.preventDefault(); void load({ ...selection(), position: find('#history-position').value, difficulty: find('#history-difficulty').value }); });
-  document.querySelectorAll('[data-status]').forEach((button) => button.addEventListener('click', () => void load({ ...selection(), status: button.dataset.status })));
-  onClick('#history-refresh', () => void load(selection(), page?.offset || 0, true));
-  onClick('#history-reset', () => void load(defaults()));
-  onClick('#history-previous', () => void load(selection(), Math.max(0, page.offset - 8)));
-  onClick('#history-next', () => void load(selection(), page.offset + 8));
+  const readForm = (status = selection().status) => ({ status, position: find('#history-position').value, difficulty: find('#history-difficulty').value });
+  find('#history-filters').addEventListener('submit', (event) => { event.preventDefault(); void navigate(readForm()); });
+  document.querySelectorAll('[data-status]').forEach((button) => button.addEventListener('click', () => void navigate(readForm(button.dataset.status))));
+  onClick('#history-refresh', () => void load(true));
+  onClick('#history-reset', () => void navigate(defaults()));
+  onClick('#history-reset-empty', () => void navigate(defaults()));
+  async function paginate(offset) {
+    await navigate(selection(), offset);
+    find('#history-results-title').focus();
+  }
+  onClick('#history-previous', () => void paginate(Math.max(0, page.offset - 8)));
+  onClick('#history-next', () => void paginate(page.offset + 8));
   onClick('#history-claims-next', () => { claimOffset = claimOffset + 5 >= anonymousIds().length ? 0 : claimOffset + 5; renderClaims(); setBusy(false); });
-  void load(defaults());
+  addEventListener('popstate', () => {
+    navigation.read();
+    if (!busy && dialog.open) dialog.close();
+    if (busy) pendingRead = true;
+    else void load();
+  });
+  function checkAccount() {
+    if (ownerToken === (session()?.access_token || '')) return;
+    if (busy) pendingRead = true;
+    else { navigation.read(); void load(true); }
+  }
+  addEventListener('account:changed', checkAccount);
+  addEventListener('account:expired', checkAccount);
+  addEventListener('pageshow', event => { if (event.persisted) checkAccount(); });
+  void load();
 })();

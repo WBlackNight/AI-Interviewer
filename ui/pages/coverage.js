@@ -18,7 +18,7 @@
   }
   function saveAddress() {
     const query = new URLSearchParams(); if (position) query.set('position', position); if (gapsOnly) query.set('gaps', '1');
-    history.replaceState(null, '', '/coverage' + (query.size ? '?' + query : ''));
+    history.replaceState(history.state, '', '/coverage' + (query.size ? '?' + query : '') + location.hash);
   }
   const element = createNode;
   function catalogLink(row, difficulty) {

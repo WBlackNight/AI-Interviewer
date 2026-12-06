@@ -10,6 +10,7 @@ from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.models.entities import Account, AdminAudit, AdminQuestionReview
+from app.models.forum import ForumReport
 from app.security import sanitize_pii
 from app.services import admin
 from app.services.accounts import now_utc
@@ -34,6 +35,16 @@ def review_data(question, row):
             'review_note': row.note if row else '', 'review_version': row.version if row else 0,
             'content_hash': current, 'review_stale': stale,
             'reviewed_at': admin.stamp(row.updated_at) if row else None}
+
+
+def work_queue(db, bank):
+    saved = {row.question_id: row for row in db.scalars(select(AdminQuestionReview))}
+    result = {'pending': 0, 'approved': 0, 'needs_revision': 0}
+    for question in bank.questions:
+        row = saved.get(question.id)
+        result[row.status if row and row.content_hash == fingerprint(question) else 'pending'] += 1
+    result['reports'] = db.scalar(select(func.count()).select_from(ForumReport).where(ForumReport.status == 'pending'))
+    return result
 
 
 def questions(db, bank, *, query='', position='', difficulty='', kind='', review='', sort='default', offset=0, limit=10):

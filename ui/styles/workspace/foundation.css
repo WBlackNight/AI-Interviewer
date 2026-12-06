@@ -78,6 +78,22 @@
 
 .notes-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 20px; margin-top: 36px; font-size: 14px; }
 
+.list-page-heading, .list-result-heading, .list-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.list-page-heading { justify-content: space-between; margin-block-end: 16px; }
+.list-page-heading h1 { font: 650 clamp(27px, 4vw, 39px)/1.3 var(--sans); letter-spacing: -.035em; }
+.list-page-heading .link-arrow { display: inline-flex; align-items: center; min-height: 44px; }
+.list-result-heading { justify-content: space-between; }
+.list-result-heading h2 { font-size: 22px; }
+.list-row-actions :is(a, summary) { display: inline-flex; align-items: center; min-height: 44px; }
+.list-detail { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: clamp(20px, 4vw, 30px); border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); }
+.list-detail::backdrop { background: rgb(24 41 33 / 35%); }
+.list-detail h2 { font-size: 21px; }
+.list-detail-question { margin-block: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.list-detail :is(.note-context, .note-actions) { margin-block-start: 16px; }
+@media (min-width: 1000px) {
+  .list-detail { margin-inline: auto 24px; }
+}
+
 .notes-discard { width: min(480px, calc(100% - 40px)); margin: auto; padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); }
 
 .notes-discard::backdrop { background: rgb(24 41 33 / 35%); }

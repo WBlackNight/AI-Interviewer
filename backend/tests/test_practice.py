@@ -63,6 +63,14 @@ def test_selected_scope_survives_reconnect_and_weak_retry(api, monkeypatch, posi
     assert retry["position"] == position
     assert [p["theme"] for p in retry["plan"]] == report["practice_themes"]
     assert all(p["difficulty"] == "hard" and not p["include_coding"] for p in retry["plan"])
+    headers = {"X-Interview-Token": created["access_token"]}
+    target = report["practice_themes"][-1]
+    narrow = client.post(path, params={"theme": target}, headers=headers)
+    assert narrow.status_code == 200, narrow.text
+    assert [item["theme"] for item in narrow.json()["plan"]] == [target]
+    with connect(client, narrow.json()) as (_, snapshot):
+        assert snapshot["current_question"]["theme"] == target
+    assert client.post(path, params={"theme": "无关主题"}, headers=headers).status_code == 422
     assert client.get(f'/api/interview/{retry["interview_id"]}/report',
                       headers={"X-Interview-Token": created["access_token"]}).status_code == 403
     with connect(client, retry) as (_, snapshot):

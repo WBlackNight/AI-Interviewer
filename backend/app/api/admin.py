@@ -51,7 +51,10 @@ class ReviewInput(BaseModel):
 def overview(days: Annotated[int, Query(ge=7, le=90)] = 14, db: Session = Depends(get_db),
              account: Account = Depends(admin.require_admin)):
     _, bank = load_assets(get_settings())
-    return {**admin.overview(db, bank, days), **admin.capabilities(account.id)}
+    result = {**admin.overview(db, bank, days), **admin.capabilities(account.id)}
+    if result['permissions']['moderation']:
+        result['work_queue'] = operations.work_queue(db, bank)
+    return result
 
 
 @router.get('/interviews')
@@ -87,7 +90,7 @@ def save_review(question_id: Annotated[str, Path(pattern=r'^[A-Za-z0-9_.-]{1,64}
 
 
 @router.get('/audit')
-def audit_entries(q: Search = '', action: Literal['', 'data_export', 'question_review', 'permission_denied'] = '',
+def audit_entries(q: Search = '', action: Literal['', 'data_export', 'question_review', 'forum_review', 'permission_denied'] = '',
                   outcome: Literal['', 'succeeded', 'denied'] = '', start: date | None = None, end: date | None = None,
                   offset: Offset = 0, limit: Limit = 10, db: Session = Depends(get_db),
                   account: Account = Depends(permission('audit'))):

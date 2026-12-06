@@ -171,6 +171,7 @@ function reportSharing(find, request, reportId) {
 		setText('meta', (report.position_display_name || report.position) + ' · ' + report.question_count + ' 题 / ' + report.answer_count + ' 轮回答');
 		setText('time', report.ended_at ? '结束于 ' + new Date(report.ended_at).toLocaleString('zh-CN') : '本场尚未结束');
 		setText('score', report.overall == null ? '—' : Number(report.overall).toFixed(1));
+		renderFocus();
 		find('dimensions').replaceChildren();
 		Object.entries(report.dimensions || {}).forEach(([label, value]) => {
 			const row = node('div', undefined, 'report-dimension');
@@ -210,6 +211,19 @@ function reportSharing(find, request, reportId) {
 		find('theme').value = selected;
 		if (find('theme').selectedIndex < 0) find('theme').value = '';
 		updateReviewLink(); renderTurns();
+	}
+	function renderFocus() {
+		const theme = report.is_complete ? report.weak_points?.[0] : null;
+		setHidden('focus', !theme);
+		if (!theme) return;
+		setText('focus-title', '优先补强 · ' + theme);
+		setText('focus-tip', report.recommendations?.[0] || '回看原回答和评分依据，找出需要补充的要点。');
+		const turns = report.per_question || [];
+		const index = turns.reduce((lowest, turn, i) =>
+			turn.theme === theme && (lowest < 0 || turn.score < turns[lowest].score) ? i : lowest, -1);
+		setHidden('focus-evidence', index < 0);
+		if (index >= 0) find('focus-evidence').href = '#report-turn-' + (index + 1);
+		setHidden('focus-practice', !report.practice_themes?.includes(theme));
 	}
 	function renderComparison() {
 		const comparison = report.retry_comparison;
@@ -256,17 +270,22 @@ function reportSharing(find, request, reportId) {
 		const turns = report.per_question || [];
 		const threshold = report.weak_score ?? 7;
 		const selected = find('theme').value;
-		const visible = turns.filter((turn) => (!selected || turn.theme === selected) && (kind === 'all' || (kind === 'weak' ? turn.score < threshold : turn.probe_depth > 0)));
+		const visible = turns.map((turn, i) => ({ turn, id: 'report-turn-' + (i + 1) }))
+			.filter(({ turn }) => (!selected || turn.theme === selected) && (kind === 'all' || (kind === 'weak' ? turn.score < threshold : turn.probe_depth > 0)));
 		page = Math.min(page, Math.max(0, Math.ceil(visible.length / pageSize) - 1));
 		setText('filter-count', '匹配' + visible.length + ' / ' + turns.length + ' 轮；待补强低于 ' + threshold + ' 分。导出始终包含完整报告。');
 		document.querySelectorAll('[data-kind]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.kind === kind)));
+		const open = new Set(Array.from(find('turns').querySelectorAll('details[open]'), details => details.parentElement.id));
 		find('turns').replaceChildren();
-		visible.slice(page * pageSize, (page + 1) * pageSize).forEach((turn) => {
+		visible.slice(page * pageSize, (page + 1) * pageSize).forEach(({ turn, id }) => {
 			const card = node('article', undefined, 'report-turn');
+			card.id = id;
+			card.tabIndex = -1;
 			const heading = node('div', undefined, 'report-turn-heading');
 			heading.append(node('p', turn.theme + (turn.probe_depth > 0 ? ' · 追问 ' + turn.probe_depth + ' 层' : ' · 主问题'), 'eyebrow'), node('strong', Number(turn.score).toFixed(1) + ' / 10', 'report-turn-score'));
 			card.append(heading, node('h3', turn.content));
 			const answer = node('details', undefined, 'report-answer');
+			answer.open = open.has(id);
 			answer.append(node('summary', '查看你的回答'), node('p', turn.answer_text || '本轮未记录回答文本。', 'report-answer-text'));
 			card.append(answer, node('p', '评分依据：' + (turn.evidence || '未记录'), 'report-evidence'));
 			if (turn.dimensions) {
@@ -276,6 +295,11 @@ function reportSharing(find, request, reportId) {
 			if (turn.key_points_hit?.length) card.append(node('p', '已覆盖：' + turn.key_points_hit.join('、'), 'report-evidence'));
 			if (turn.key_points_missed?.length) card.append(node('p', '待补强：' + turn.key_points_missed.join('、'), 'report-missed'));
 			if (turn.sandbox) card.append(node('p', '客观判题：' + turn.sandbox.passed + ' / ' + turn.sandbox.total + ' 通过', 'note-context'));
+			if (report.is_complete && turn.main_question_id) {
+				const reference = node('a', '在题库中查找主问题', 'link-arrow report-question-reference');
+				reference.href = '/catalog?' + new URLSearchParams({ position: report.position, q: turn.main_question_id });
+				card.append(reference);
+			}
 			if (turn.can_retry && session()) {
 				const retry = node('button', '重新回答这道题', 'notes-button');
 				retry.type = 'button'; retry.disabled = busy;
@@ -293,6 +317,20 @@ function reportSharing(find, request, reportId) {
 		find('previous').disabled = busy || page === 0;
 		find('next').disabled = busy || (page + 1) * pageSize >= visible.length;
 	}
+	function openEvidence() {
+		const match = location.hash.match(/^#report-turn-(\d+)$/);
+		const index = match ? Number(match[1]) - 1 : -1;
+		if (index < 0 || !report?.per_question?.[index]) return;
+		kind = 'all';
+		find('theme').value = '';
+		page = Math.floor(index / pageSize);
+		updateReviewLink();
+		renderTurns();
+		const card = document.getElementById('report-turn-' + (index + 1));
+		card.querySelector('details').open = true;
+		card.focus({ preventScroll: true });
+		card.scrollIntoView({ block: 'start' });
+	}
 	async function load() {
 		if (busy || loading) return;
 		const version = ++loadVersion;
@@ -302,7 +340,7 @@ function reportSharing(find, request, reportId) {
 			if (!reportId) throw new Error('报告地址无效，请从记录重开。');
 			const result = await request('/interview/' + reportId + '/report');
 			if (version !== loadVersion) return;
-			report = result; render(); setBusy(false); setHidden('content', false); loadPlanSource(version);
+			report = result; render(); setBusy(false); setHidden('content', false); openEvidence(); loadPlanSource(version);
 		} catch (error) {
 			if (version !== loadVersion) return;
 			setText('error', error.message); setHidden('error-panel', false);
@@ -316,6 +354,10 @@ function reportSharing(find, request, reportId) {
 	find('next').addEventListener('click', () => { page++; renderTurns(); find('turns-title').scrollIntoView({ block: 'start' }); });
 	find('refresh').addEventListener('click', load);
 	find('retry').addEventListener('click', load);
+	find('focus-evidence').addEventListener('click', () => {
+		if (location.hash === find('focus-evidence').hash) openEvidence();
+	});
+	addEventListener('hashchange', openEvidence);
 	async function action(path, accountOnly, done, body) {
 		if (busy || loading) return;
 		setBusy(true); setText('action-error', ''); setText('action-message', '');
@@ -327,13 +369,18 @@ function reportSharing(find, request, reportId) {
 		setText('action-message', '新增 ' + data.added + ' 项，已有 ' + data.existing + ' 项。已有完成状态保持。');
 		notify('复习任务已更新');
 	}));
-	find('practice').addEventListener('click', () => action('/interview/' + reportId + '/practice', false, (data) => {
-		if (!/^[a-f0-9]{32}$/.test(data.interview_id)) throw new Error('请查记录核对结果。');
-		if (data.account_owned && session()) { location.assign('/interview/' + data.interview_id); return; }
-		if (!/^[a-f0-9]{64}$/.test(data.access_token || '')) throw new Error('匿名凭据缺失。');
-		sessionStorage.setItem('interview:' + data.interview_id + ':token', data.access_token);
-		location.assign('/interview/' + data.interview_id);
-	}));
+	function startPractice(theme) {
+		const query = theme ? '?' + new URLSearchParams({ theme }) : '';
+		return action('/interview/' + reportId + '/practice' + query, false, (data) => {
+			if (!/^[a-f0-9]{32}$/.test(data.interview_id)) throw new Error('请查记录核对结果。');
+			if (data.account_owned && session()) { location.assign('/interview/' + data.interview_id); return; }
+			if (!/^[a-f0-9]{64}$/.test(data.access_token || '')) throw new Error('匿名凭据缺失。');
+			sessionStorage.setItem('interview:' + data.interview_id + ':token', data.access_token);
+			location.assign('/interview/' + data.interview_id);
+		});
+	}
+	find('practice').addEventListener('click', () => startPractice());
+	find('focus-practice').addEventListener('click', () => startPractice(report.weak_points[0]));
 	document.querySelectorAll('[data-export]').forEach((button) => button.addEventListener('click', async () => {
 		if (busy || loading) return;
 		setBusy(true); setText('export-error', '');

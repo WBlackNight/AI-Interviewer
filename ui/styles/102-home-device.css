@@ -26,25 +26,11 @@
   font-weight: 600;
 }
 
-.landing .practice-form .practice-choice select:not([multiple]) {
-  width: 100%;
-  min-height: 48px;
-  border-color: #a9c2b1;
-  border-radius: 12px;
-  background-color: #f3f8f4;
-  color: #214332;
-  font-weight: 500;
-}
+.landing .practice-form .practice-choice select { width: 100%; font-weight: 500; }
 
-.landing .practice-form .practice-choice select:focus-visible,
 .landing #resume-text:focus-visible {
   outline: 2px solid #32734e;
   outline-offset: 2px;
-}
-
-.landing .practice-form .practice-choice select:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 .landing .resume-actions {
@@ -140,18 +126,7 @@
 }
 
 @media (max-width: 700px), (pointer: coarse) {
-  .landing .practice-form .practice-choice select:not([multiple]),
-  .landing .practice-form .practice-choice select:not([multiple])::picker(select) {
-    appearance: auto;
-  }
-
-  .landing .practice-form .practice-choice select:not([multiple]) {
-    display: block;
-    min-height: 52px;
-    padding-inline: 12px;
-    background-image: none;
-    font-size: 16px;
-  }
+  .landing .practice-form .practice-choice select:not([multiple]) { min-height: 52px; }
 
   .landing #resume-text {
     min-height: 104px;
@@ -183,12 +158,5 @@
 
   .landing :is(#resume-pdf-status, #resume-completion) {
     overflow-wrap: anywhere;
-  }
-}
-
-@media (forced-colors: active) {
-  .landing .practice-form .practice-choice select:not([multiple]),
-  .landing .practice-form .practice-choice select:not([multiple])::picker(select) {
-    appearance: auto;
   }
 }

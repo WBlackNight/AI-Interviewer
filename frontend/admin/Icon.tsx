@@ -10,6 +10,7 @@ export function Icon({ name }: { name: string }) {
     refresh: 'M20 7v5h-5M4 17v-5h5M5 7a8 8 0 0 1 13-2l2 2M4 17l2 2a8 8 0 0 0 13-2',
     menu: 'M4 6h16M4 12h16M4 18h16',
     arrow: 'M9 5l7 7-7 7',
+    moderation: 'M5 22V3m0 1h14l-3 4 3 4H5',
     audit: 'M5 3h14v18H5zM8 7h8M8 11h8M8 15h5',
   };
   return (

@@ -21,13 +21,16 @@
     <section class="coverage-toolbar" aria-label="覆盖范围"><label for="coverage-position">查看岗位<select id="coverage-position"><option value="">全部岗位</option></select></label><button id="coverage-gaps" class="notes-button" type="button" aria-pressed="false">仅看待补主题</button><button id="coverage-refresh" class="notes-button" type="button">刷新统计</button><button id="coverage-export" class="notes-button notes-primary" type="button" disabled>导出待补清单 JSON</button></section>
     <p id="coverage-error" class="notes-alert" role="alert"></p><p id="coverage-loading" class="report-loading" role="status">正在读取当前题库…</p><p id="coverage-notice" class="board-notice" role="status"></p>
     <div id="coverage-content" hidden>
+      <nav class="page-jump" aria-label="题库覆盖栏目" data-section-links>
+        <a href="#coverage-matrix-title">主题与难度</a><a href="#coverage-sources-title">题目来源</a><a href="#coverage-next-title">补题流程</a>
+      </nav>
       <!-- 规模摘要：只展示真实数量，待补格为知识主题的三种难度空格。 -->
       <section class="coverage-metrics" aria-label="题库规模"><div><span>当前题目</span><strong id="coverage-total">—</strong><small id="coverage-kinds"></small></div><div><span>知识根主题</span><strong id="coverage-roots">—</strong><small>仅编码主题另列</small></div><div><span>难度待补格</span><strong id="coverage-missing">—</strong><small>当前题数为零的难度格</small></div><div><span>资料尚未核对题目</span><strong id="coverage-review">—</strong><small>按来源登记状态统计</small></div></section>
       <!-- 覆盖矩阵：每个难度格提供对应题库范围链接，编码题不冒充知识题覆盖。 -->
       <section class="coverage-section" aria-labelledby="coverage-matrix-title"><div class="notes-toolbar-heading"><div><h2 id="coverage-matrix-title">主题与难度分布</h2></div><span id="coverage-theme-count" class="notes-boundary"></span></div><p id="coverage-definition" class="notes-boundary"></p><div id="coverage-matrix" class="coverage-matrix"></div><p id="coverage-empty" class="notes-message" hidden>当前范围没有待补主题，可切回全部主题查看。</p></section>
       <!-- 来源登记：展示来源声明与资料核对状态；参考链接仅在主动点击时打开。 -->
       <section class="coverage-section" aria-labelledby="coverage-sources-title"><div class="notes-toolbar-heading"><div><h2 id="coverage-sources-title">题目来源</h2></div><p id="coverage-registry" class="notes-boundary"></p></div><div id="coverage-sources" class="coverage-sources"></div><p class="notes-boundary">“已核对资料”只说明来源登记附有参考资料，不保证每道题已获独立审核。现有演示材料不作为正式招聘测评依据。</p></section>
-      <section class="coverage-next"><h2>题目补充流程</h2><p>优先补齐空难度、核对题干与评分要点，再更新运行题库。候选稿在审校和索引匹配完成前，不会出现在练习中。</p><p id="coverage-version" class="coverage-version"></p></section>
+      <section class="coverage-next"><h2 id="coverage-next-title">题目补充流程</h2><p>优先补齐空难度、核对题干与评分要点，再更新运行题库。候选稿在审校和索引匹配完成前，不会出现在练习中。</p><p id="coverage-version" class="coverage-version"></p></section>
     </div>
   </main>
   <footer class="site-foot"><div class="container foot-row"><span>青栈 QINGZHAN · 先有可核查的题，再有扎实的练习。</span><a href="/catalog">回到题库探索 ↗</a></div></footer>

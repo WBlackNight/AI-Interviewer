@@ -194,6 +194,13 @@
       "origin": "self_authored",
       "review_state": "unreviewed",
       "references": []
+    },
+    {
+      "id": "original-role-scenarios-20261122",
+      "label": "项目自编 · 产品经理与数据分析场景题",
+      "origin": "self_authored",
+      "review_state": "unreviewed",
+      "references": []
     }
   ]
 }

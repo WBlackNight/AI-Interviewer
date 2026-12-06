@@ -4,5 +4,7 @@
   "marketing": {"name": "市场营销", "group": "业务与管理", "summary": "练习用户定位、品牌传播与活动效果分析。", "focus": "目标、行动与效果"},
   "operations": {"name": "运营管理", "group": "业务与管理", "summary": "梳理流程协作、用户服务与数据增长案例。", "focus": "问题分析与落地改进"},
   "education": {"name": "教育教学", "group": "教育与语言", "summary": "通过教学设计、课堂场景与评价练习表达。", "focus": "情境判断与沟通"},
-  "english_interview": {"name": "英语面试", "group": "教育与语言", "summary": "用英语讲述经历、职业动机与解决问题的过程。", "focus": "清晰表达与具体案例"}
+  "english_interview": {"name": "英语面试", "group": "教育与语言", "summary": "用英语讲述经历、职业动机与解决问题的过程。", "focus": "清晰表达与具体案例"},
+  "product_management": {"name": "产品经理", "group": "业务与管理", "summary": "练习需求澄清、方案取舍、数据评估与交付协作。", "focus": "用户证据与产品决策"},
+  "data_analysis": {"name": "数据分析", "group": "业务与管理", "summary": "围绕指标定义、数据核验、实验分析与业务沟通展开。", "focus": "数据可信度与结论边界"}
 }

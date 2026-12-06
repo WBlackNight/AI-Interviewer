@@ -1,0 +1,28 @@
+position: product_management
+display_name: 产品经理
+roots:
+- name: 用户与需求
+- name: 方案与取舍
+- name: 指标与验证
+- name: 交付与协作
+question_routes:
+  product_management-01-20261122: 用户与需求
+  product_management-02-20261122: 用户与需求
+  product_management-03-20261122: 用户与需求
+  product_management-04-20261122: 用户与需求
+  product_management-05-20261122: 用户与需求
+  product_management-06-20261122: 方案与取舍
+  product_management-07-20261122: 方案与取舍
+  product_management-08-20261122: 方案与取舍
+  product_management-09-20261122: 方案与取舍
+  product_management-10-20261122: 方案与取舍
+  product_management-11-20261122: 指标与验证
+  product_management-12-20261122: 指标与验证
+  product_management-13-20261122: 指标与验证
+  product_management-14-20261122: 指标与验证
+  product_management-15-20261122: 指标与验证
+  product_management-16-20261122: 交付与协作
+  product_management-17-20261122: 交付与协作
+  product_management-18-20261122: 交付与协作
+  product_management-19-20261122: 交付与协作
+  product_management-20-20261122: 交付与协作

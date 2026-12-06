@@ -50,7 +50,7 @@ async function requestJSON(path, { auth = false, timeout = 10000, signal, ...opt
 		find('list').replaceChildren();
 		filtered.forEach(role => {
 			const card = element('article', undefined, 'role-card');
-			card.append(element('p', role.group, 'eyebrow'), element('h3', role.name), element('p', role.summary));
+			card.append(element('p', role.group, 'eyebrow'), element('h2', role.name), element('p', role.summary));
 			const tags = element('div', undefined, 'role-tags');
 			role.themes.slice(0, 3).forEach(theme => tags.append(element('span', theme)));
 			card.append(tags, element('p', role.count + ' 道题 · ' + role.focus, 'notes-boundary'));
