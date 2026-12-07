@@ -12,7 +12,9 @@ def question_catalog(trees, bank, *, position=None, theme=None, difficulty=None,
     questions = bank.questions
     metadata = role_metadata()
     positions = []
-    for key, tree in trees.items():
+    order = [*(key for key in metadata if key in trees), *sorted(trees.keys() - metadata.keys())]
+    for key in order:
+        tree = trees[key]
         rows = [question for question in questions if question.position == key]
         if not rows:
             continue

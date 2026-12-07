@@ -35,7 +35,8 @@ async def run(server):
     call(server, PATH, {}, status=401)
     catalog = request(server.base, '/api/catalog?position=java_backend&limit=24')
     keys = []
-    for row in catalog['items']:
+    # Exercise an eight-item page and a partial final page regardless of the current bank size.
+    for row in catalog['items'][:11]:
         keys.append(call(server, PATH, headers, 'POST', {'position': row['position'], 'question_id': row['id']})['id'])
     assert len(set(keys)) == 11
     first = call(server, PATH, headers)

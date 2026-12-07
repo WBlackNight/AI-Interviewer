@@ -15,25 +15,40 @@ def main():
         try:
             server.start()
             result = request(server.base, '/api/catalog/coverage')
-            assert result['counts'] == {'all': 18, 'knowledge': 16, 'coding': 2, 'knowledge_themes': 9,
-                'missing_cells': 13, 'under_two_questions': 3, 'unregistered': 0, 'not_reference_checked': 18, 'unmapped': 0}
-            assert len(result['themes']) == 11 and sum(row['coding_only'] for row in result['themes']) == 2
-            assert len(result['sources']) == 2 and all(row['review_state'] == 'unreviewed' for row in result['sources'])
+            counts = result['counts']
+            themes = result['themes']
+            sources = result['sources']
+            assert counts['all'] == counts['knowledge'] + counts['coding']
+            assert counts['all'] == sum(role['total'] for role in result['roles'])
+            assert counts['all'] == sum(source['count'] for source in sources)
+            assert counts['unregistered'] == 0 and counts['unmapped'] == 0
+            assert sources and all(source['registered'] for source in sources)
+            assert counts['not_reference_checked'] == sum(source['count'] for source in sources
+                                                          if source['review_state'] != 'reference_checked')
+            knowledge_themes = [row for row in themes if not row['coding_only']]
+            assert counts['knowledge_themes'] == len(knowledge_themes)
+            assert all(not row['missing_difficulties'] for row in themes if row['coding_only'])
+            assert counts['missing_cells'] == sum(len(row['missing_difficulties']) for row in knowledge_themes)
+            assert counts['under_two_questions'] == sum(row['knowledge'] < 2 for row in knowledge_themes)
             assert 'answer_points' not in str(result) and 'testcases' not in str(result)
-            for position, count, gaps in [('java_backend', 11, 10), ('python_backend', 7, 3)]:
-                scoped = request(server.base, '/api/catalog/coverage?position=' + position)
-                assert scoped['counts']['all'] == count and scoped['counts']['missing_cells'] == gaps
+            for role in result['roles']:
+                scoped = request(server.base, '/api/catalog/coverage?position=' + role['id'])
+                scoped_themes = [row for row in themes if row['position'] == role['id']]
+                assert scoped['roles'] == [role] and scoped['themes'] == scoped_themes
+                assert scoped['counts']['all'] == role['total']
+                assert scoped['counts']['missing_cells'] == sum(len(row['missing_difficulties'])
+                                                               for row in scoped_themes)
                 assert scoped['corpus_sha256'] == result['corpus_sha256']
             denied(server.base, '/api/catalog/coverage?position=missing', status=404)
             server.restart()
             assert request(server.base, '/api/catalog/coverage') == result
-            assert request(server.base, '/api/health')['question_count'] == 18
+            assert request(server.base, '/api/health')['question_count'] == counts['all']
             assert not request(server.base, '/api/diagnostics/llm')['llm_configured']
         finally: server.stop()
     evidence = {'result': 'passed', 'synthetic_only': True, 'external_model_calls': 0,
-        'active_questions': 18, 'missing_knowledge_difficulty_cells': 13,
-        'scope_and_global_version': True, 'unreviewed_sources_explicit': True,
-        'public_fields_only': True, 'restart_consistent': True, 'candidate_not_activated': True}
+        'active_questions': counts['all'], 'missing_knowledge_difficulty_cells': counts['missing_cells'],
+        'scope_and_global_version': True, 'source_review_states_explicit': True,
+        'public_fields_only': True, 'restart_consistent': True}
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

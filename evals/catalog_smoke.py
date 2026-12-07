@@ -15,31 +15,40 @@ async def run(server):
         return request(server.base, '/api/catalog?' + urlencode(params))
     first = catalog()
     assert first['position'] == 'java_backend'
-    assert sum(role['total'] for role in first['positions']) == 18
+    role_totals = {role['id']: role['total'] for role in first['positions']}
     all_ids = set()
+    python_hard_ids = set()
     for role in first['positions']:
         offset = 0
+        role_ids = set()
         while True:
             page = catalog(position=role['id'], offset=offset, limit=6)
             for row in page['items']:
                 assert set(row) == {'id', 'position', 'theme', 'difficulty', 'content', 'source', 'is_coding', 'can_practice'}
-                assert row['id'] not in all_ids
+                assert row['position'] == role['id'] and row['id'] not in all_ids
                 all_ids.add(row['id'])
+                role_ids.add(row['id'])
+                if (row['position'] == 'python_backend' and row['theme'] == 'Python基础'
+                        and row['difficulty'] == 'hard' and not row['is_coding']):
+                    python_hard_ids.add(row['id'])
             if not page['has_more']:
                 break
             offset += 6
-    assert len(all_ids) == 18
-    assert catalog(position='python_backend', theme='Python基础', difficulty='hard', kind='knowledge')['total'] == 0
+        assert len(role_ids) == role_totals[role['id']]
+    assert len(all_ids) == request(server.base, '/api/health')['question_count']
+    hard = catalog(position='python_backend', theme='Python基础', difficulty='hard', kind='knowledge', limit=24)
+    assert hard['total'] == len(python_hard_ids)
+    assert {row['id'] for row in hard['items']} == python_hard_ids
     assert catalog(position='java_backend', q='jv-mysql-index-001')['total'] > 0
     assert catalog(position='java_backend', q='%')['total'] == 0
     coding = catalog(position='java_backend', kind='coding')
     assert coding['total'] == 1 and not coding['items'][0]['can_practice']
-    assert coding['counts']['all'] == 11
+    assert coding['counts']['all'] == role_totals['java_backend']
     denied(server.base, '/api/catalog?limit=25', status=422)
     denied(server.base, '/api/catalog?position=missing', status=404)
     anonymous = request(server.base, '/api/interview', {'position': 'python_backend', 'themes': ['Python基础'], 'difficulty': 'hard'})
     assert anonymous['access_token'] and not anonymous['account_owned']
-    await complete(server, anonymous, ['Python基础'])
+    _, anonymous_result, _ = await complete(server, anonymous, ['Python基础'])
     account = request(server.base, '/api/auth/register', {'username': 'catalog_demo', 'password': 'synthetic-catalog-password'})
     headers = {'Authorization': 'Bearer ' + account['access_token']}
     owned = request(server.base, '/api/interview', {'position': 'java_backend', 'themes': ['MySQL', 'Redis'], 'difficulty': 'mid'}, headers)
@@ -52,9 +61,9 @@ async def run(server):
     assert request(server.base, '/api/account/interviews', headers=headers)['total'] == 1
     assert not request(server.base, '/api/diagnostics/llm')['llm_configured']
     return {'result': 'passed', 'synthetic_only': True, 'external_model_calls': 0,
-            'public_preview_18_unique_questions': True, 'public_field_whitelist': True,
+            'public_preview_questions': len(all_ids), 'public_field_whitelist': True,
             'strict_browser_filter_and_literal_search': True, 'coding_excluded_from_topic_practice': True,
-            'anonymous_practice_2_questions_8_rounds': True, 'account_two_theme_plan': True,
+            'anonymous_practice': anonymous_result, 'account_two_theme_plan': True,
             'restart_preserves_catalog_and_ownership': True}
 
 

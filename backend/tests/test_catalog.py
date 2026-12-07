@@ -11,8 +11,8 @@ from tests.test_ws_recovery import api
 def catalog_api(api, monkeypatch):
     from app.api import routes
     client, factory = api
-    trees = {'java_backend': SkillTree('java_backend', 'Java 后端', [SkillNode('MySQL'), SkillNode('Redis')]),
-             'python_backend': SkillTree('python_backend', 'Python 后端', [SkillNode('Python基础')])}
+    trees = {'python_backend': SkillTree('python_backend', 'Python 后端', [SkillNode('Python基础')]),
+             'java_backend': SkillTree('java_backend', 'Java 后端', [SkillNode('MySQL'), SkillNode('Redis')])}
     rows = [('a', 'java_backend', 'MySQL', 'easy', '100% MYSQL 范围查询', False),
             ('b', 'java_backend', 'MySQL', 'hard', '索引结构', False),
             ('c', 'java_backend', '编码', 'mid', 'Python code', True),
@@ -34,7 +34,7 @@ def test_catalog_public_fields_and_role_metadata(catalog_api):
     result = response.json()
     assert result['position'] == 'java_backend' and result['total'] == 4
     assert result['counts'] == {'all': 4, 'knowledge': 3, 'coding': 1}
-    assert {item['id'] for item in result['positions']} == {'java_backend', 'python_backend'}
+    assert [item['id'] for item in result['positions']] == ['java_backend', 'python_backend']
     assert all(set(item) == {'id', 'position', 'theme', 'difficulty', 'content', 'source', 'is_coding', 'can_practice'} for item in result['items'])
     assert 'private-' not in response.text
 
