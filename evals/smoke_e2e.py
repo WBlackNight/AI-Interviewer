@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import urlencode
 import urllib.request
 import uuid
 import signal
@@ -55,6 +56,20 @@ def request(base, path, payload=None, headers=None):
         method='POST' if payload is not None else 'GET')
     with OPENER.open(req, timeout=30) as response:
         return json.loads(response.read())
+
+
+def catalog_question_ids(base, position):
+    ids = set()
+    offset = 0
+    while True:
+        query = urlencode({'position': position, 'limit': 24, 'offset': offset})
+        page = request(base, '/api/catalog?' + query)
+        items = page['items']
+        ids.update(item['id'] for item in items if item['position'] == position)
+        if not page['has_more']:
+            return ids
+        assert items, '题库分页未返回题目'
+        offset += len(items)
 
 
 class Server:
@@ -186,6 +201,8 @@ async def run(base, restart=None, *, use_pdf=False, retrieval_provider='bm25', e
     if retrieval_provider != 'bm25':
         assert retrieval['index_state'] == 'ready', retrieval
         assert retrieval['embedding']['provider'] == embedding_provider, retrieval
+    question_ids = catalog_question_ids(base, position)
+    assert question_ids, '所选岗位没有可用于冒烟检查的题目'
     retrieval_snapshots = []
     llm_snapshots = []
     resume = create_pdf_resume(base) if use_pdf else request(base, '/api/resume',
@@ -237,7 +254,7 @@ async def run(base, restart=None, *, use_pdf=False, retrieval_provider='bm25', e
                 break
             question = state['current_question']
             assert question and question['turn_id']
-            assert question['id'].startswith('py-' if position == 'python_backend' else 'jv-'), question
+            assert question['id'].split('#p', 1)[0] in question_ids, '题目不属于当前岗位'
             text = '我只知道索引有助于加速查询，具体结构还不清楚。' if use_llm and answered == 0 else (
                 '默认参数在定义时创建，共享可变对象会保留修改，应使用None哨兵在函数内创建列表。'
                 '生成器使用yield暂停保存状态，迭代到耗尽抛StopIteration，惰性处理节省内存，with关闭资源。'
