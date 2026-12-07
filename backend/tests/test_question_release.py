@@ -26,9 +26,14 @@ def bundle(tmp_path):
 
 
 def test_preparation_preserves_sources_and_contains_two_consistent_variants(tmp_path):
-    paths = [p for directory in ('question_bank', 'skill_tree', 'question_candidates', 'retrieval')
-             for p in (ROOT / 'data' / directory).iterdir() if p.is_file()]
-    before = {p: p.read_bytes() for p in paths}
+    def snapshot_sources():
+        data = ROOT / 'data'
+        sources = [path for directory in ('question_bank', 'skill_tree', 'question_candidates')
+                   for path in (data / directory).iterdir() if path.is_file()]
+        sources.extend(path for path in (data / 'retrieval').glob('*') if path.is_file())
+        return {path: path.read_bytes() for path in sources}
+
+    before = snapshot_sources()
     output = tmp_path / 'release'
     manifest = prepare_release(ROOT / 'data/question_bank', ROOT / 'data/skill_tree', ROOT / 'data/question_candidates',
                                output, skill_overrides=ROOT / 'data/skill_tree_candidates')
@@ -36,7 +41,7 @@ def test_preparation_preserves_sources_and_contains_two_consistent_variants(tmp_
     assert [manifest['variants'][key]['question_count'] for key in ('baseline', 'candidate')] == [160, 166]
     assert not manifest['activated'] and not manifest['semantic_model'] and not manifest['expert_review_verified']
     assert manifest['variants']['baseline']['corpus_sha256'] != manifest['variants']['candidate']['corpus_sha256']
-    assert all(p.read_bytes() == content for p, content in before.items())
+    assert snapshot_sources() == before
     with pytest.raises(ReleaseError, match='output_already_exists'):
         prepare_release(ROOT / 'data/question_bank', ROOT / 'data/skill_tree', ROOT / 'data/question_candidates', output)
     assert verify_release(output) == manifest
