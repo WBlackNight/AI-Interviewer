@@ -5,8 +5,8 @@
 /* @include element */
 /* @include http */
   const find = (id) => document.querySelector('#dashboard-' + id);
-  let loading = false;
-  let version = 0;
+  let pending;
+  let renderedToken;
   const session = readSession;
   const element = createNode;
   function link(label, path) { const node = element('a', label, 'link-arrow'); node.href = path; return node; }
@@ -82,7 +82,7 @@
     find('recent').replaceChildren();
     data.recent.forEach((item) => {
       const card = element('article', undefined, 'note-card');
-      card.append(element('p', 'FINISHED PRACTICE', 'eyebrow'), element('h3', item.position_display_name || item.position),
+      card.append(element('h3', item.position_display_name || item.position),
         element('p', item.theme_count + ' 个主题 · ' + item.answer_count + ' 轮回答', 'note-context'),
         element('p', item.ended_at ? new Date(item.ended_at).toLocaleString('zh-CN') : '完成时间未记录', 'note-time'), link('回看逐轮报告 ↗', reportPath(item, 'report')));
       find('recent').append(card);
@@ -133,35 +133,70 @@
     find('plans-empty').hidden = plans.items.length > 0;
   }
 
-  // 读取恢复：切换账户或离页回来后重读；失败不沿用旧账户的数据。
+  // 同一会话刷新时保留内容，离页或切换账户时立即收起个人数据。
+  function clearOverview() {
+    renderedToken = undefined;
+    find('content').hidden = true;
+    find('today').textContent = '按北京时间整理你的练习日历。';
+  }
+
   async function load() {
-    if (loading) return;
-    const requestVersion = ++version;
+    if (pending) return;
     const account = session();
-    find('content').hidden = true; find('error-panel').hidden = true;
-    find('login').hidden = !!account; find('loading').hidden = !account;
+    const keepOverview = !!account && renderedToken === account.access_token;
+    if (!keepOverview) clearOverview();
+    find('error-panel').hidden = true;
+    find('login').hidden = !!account;
+    find('loading').hidden = !account || keepOverview;
+    find('refresh').hidden = !account;
+    find('refresh').disabled = find('retry').disabled = !!account;
+    find('content').setAttribute('aria-busy', String(!!account));
+    find('status').textContent = account ? (keepOverview ? '正在刷新概览…' : '正在读取概览…') : '';
     find('account').textContent = account ? (account.account?.username || '当前账户') + '的练习概览' : '登录后查看个人安排';
     if (!account) return;
-    loading = true; find('refresh').disabled = find('retry').disabled = true;
-    const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 15000);
+    const controller = new AbortController();
+    pending = controller;
     try {
       const result = await requestJSON('/api/account/dashboard', { auth: true, signal: controller.signal });
-      if (version !== requestVersion) return;
-      if (session()?.access_token !== account.access_token) throw new Error('账户已变化，请刷新概览。');
-      render(result); find('content').hidden = false;
+      if (pending !== controller) return;
+      if (session()?.access_token !== account.access_token) return reload();
+      render(result);
+      renderedToken = account.access_token;
+      find('content').hidden = false;
+      find('status').textContent = keepOverview ? '概览已更新' : '';
     } catch (error) {
-      if (version !== requestVersion) return;
-      if (error.status === 401) find('login').hidden = false;
-      find('error').textContent = error.name === 'AbortError' ? '读取超时，可重试。' : error instanceof TypeError ? '连接失败，请检查网络后重试。' : error.message;
+      if (pending !== controller) return;
+      if (session()?.access_token !== account.access_token) return reload();
+      if (error.status === 401) {
+        clearOverview();
+        find('login').hidden = false;
+      }
+      find('status').textContent = '';
+      find('error').textContent = error.message + (renderedToken ? ' 当前仍显示上次读取的概览。' : '');
       find('error-panel').hidden = false;
     } finally {
-      clearTimeout(timer);
-      if (version === requestVersion) { loading = false; find('loading').hidden = true; find('refresh').disabled = find('retry').disabled = false; }
+      if (pending === controller) {
+        pending = undefined;
+        find('loading').hidden = true;
+        find('content').setAttribute('aria-busy', 'false');
+        find('refresh').disabled = find('retry').disabled = false;
+      }
     }
+  }
+  function reload() {
+    pending?.abort();
+    pending = undefined;
+    clearOverview();
+    load();
   }
   find('refresh').addEventListener('click', load);
   find('retry').addEventListener('click', load);
-  addEventListener('pageshow', (event) => { if (event.persisted) { version++; loading = false; load(); } });
-  addEventListener('account:changed', () => { version++; loading = false; load(); });
+  addEventListener('pagehide', () => {
+    pending?.abort();
+    pending = undefined;
+    clearOverview();
+  });
+  addEventListener('pageshow', (event) => { if (event.persisted) reload(); });
+  addEventListener('account:changed', reload);
   load();
 }());

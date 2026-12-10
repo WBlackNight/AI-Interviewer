@@ -16,34 +16,39 @@
         <a class="brand" href="/" aria-label="青栈首页">
           <svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg>
           <span class="brand-mark">青栈</span>
-          <span class="brand-en">QINGZHAN</span>
         </a>
         <!-- @workspace-navigation -->
       </div>
     </header>
     <main id="dashboard-main" class="container notes-main board-main">
-      <section class="notes-intro board-intro page-heading">
-        <div>
+      <header class="page-header page-header--accent">
+        <div class="page-header-copy">
           <h1>练习概览</h1>
+          <p id="dashboard-today">按北京时间整理你的练习日历。</p>
         </div>
-        <div>
-          <p class="sec-lead">继续未完成的练习，处理待复习任务，回看最近的报告。</p>
-          <p id="dashboard-today" class="notes-boundary">按北京时间整理你的练习日历。</p>
-          <a href="/#start" class="link-arrow">开始新练习 ↗</a>
+        <div class="page-header-actions">
+          <!-- @onboarding-launcher -->
+          <a href="/#start" class="notes-button notes-primary">开始新练习</a>
         </div>
-      </section>
-      <!-- 概览读取：只在账户内汇总，失败不显示虚构的零值或旧账户内容。 -->
+      </header>
+      <!-- @task-navigation -->
       <div class="dashboard-toolbar">
-        <p id="dashboard-account">正在检查账户…</p>
+        <div>
+          <p id="dashboard-account">正在检查账户…</p>
+          <p id="dashboard-status" class="dashboard-status" role="status"></p>
+        </div>
         <button id="dashboard-refresh" type="button" class="notes-button">刷新概览</button>
       </div>
-      <p id="dashboard-loading" class="report-loading" role="status">正在读取概览…</p>
-      <section id="dashboard-login" class="notes-message" hidden>
+      <div id="dashboard-loading" class="dashboard-next-step dashboard-skeleton" aria-hidden="true">
+        <div><span class="loading-skeleton"></span><span class="loading-skeleton"></span><span class="loading-skeleton"></span></div>
+        <div><span class="loading-skeleton"></span><span class="loading-skeleton"></span></div>
+      </div>
+      <section id="dashboard-login" class="notes-message empty-state" hidden>
         <h2>登录后查看练习概览</h2>
         <p>登录后，集中查看已保存的练习与复习安排。匿名记录可先在记录页认领。</p>
         <a href="/account" class="notes-button notes-primary">登录账户</a>
       </section>
-      <section id="dashboard-error-panel" class="notes-message" hidden>
+      <section id="dashboard-error-panel" class="notes-message empty-state" hidden>
         <h2>概览暂时无法读取。</h2>
         <p id="dashboard-error" role="alert"></p>
         <button id="dashboard-retry" type="button" class="notes-button">重试读取</button>
@@ -56,9 +61,8 @@
             <a id="dashboard-next-link" class="notes-button notes-primary" href="/#start">开始练习</a>
           </div>
           <div class="dashboard-quick-start">
-            <h3>按今天的空闲时间练一场</h3>
-            <p>选择后核对岗位和配置，再开始。</p>
-            <div class="note-actions">
+            <h3>按空闲时间练一场</h3>
+            <div class="note-actions" aria-label="选择练习时长" role="group">
               <a href="/?duration=5#start" class="notes-button">约 5 分钟</a>
               <a href="/?duration=10#start" class="notes-button">约 10 分钟</a>
               <a href="/?duration=15#start" class="notes-button">约 15 分钟</a>
@@ -66,7 +70,7 @@
           </div>
         </section>
         <nav class="page-jump" aria-label="跳到概览栏目" data-section-links><a href="#dashboard-priority-title">待复习</a><a href="#dashboard-active-title">进行中的练习</a><a href="#dashboard-recent-title">最近报告</a><a href="#dashboard-plans-title">准备计划</a></nav>
-        <section class="dashboard-metrics" aria-label="账户练习与复习统计">
+        <section class="dashboard-metrics metric-grid" aria-label="账户练习与复习统计">
           <a href="/history">
             <span>已经完成的练习</span>
             <strong id="dashboard-finished">—</strong>

@@ -12,11 +12,12 @@
 <body class="notes-page">
   <a class="skip" href="#plans-main">跳到主要内容</a>
   <header class="nav"><div class="container notes-nav">
-    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
+    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a>
     <!-- @workspace-navigation -->
   </div></header>
   <main id="plans-main" class="container notes-main board-main">
-    <section class="notes-intro board-intro page-heading" aria-labelledby="plans-title"><div><h1 id="plans-title">准备计划</h1></div><div><p class="sec-lead">选岗位、主题和目标日期，跟进自己的练习进度。</p><p class="notes-boundary">为自己安排练习节奏。目标日期仅作记录，不发送提醒。</p><a href="#plans-create-panel" class="link-arrow">建立一份准备计划 ↗</a></div></section>
+    <header class="page-header" aria-labelledby="plans-title"><div class="page-header-copy"><h1 id="plans-title">准备计划</h1><p>选岗位、主题和目标日期，跟进练习进度。</p></div><div class="page-header-actions"><!-- @onboarding-launcher --><a href="#plans-create-panel" class="notes-button notes-primary">新建计划</a></div></header>
+    <!-- @task-navigation -->
     <!-- 身份状态：计划仅当前账户可见，失效后清除旧内容和编辑框。 -->
     <p id="plans-loading" class="report-loading" role="status">正在读取账户与计划…</p><p id="plans-error" class="notes-alert" role="alert"></p><p id="plans-notice" class="board-notice" role="status"></p>
     <section id="plans-login" class="notes-message" hidden><h2>登录后，安排自己的准备。</h2><p>计划保存在账户中，重新登录同一服务可找回。</p><a href="/account" class="link-arrow">前往账户登录 ↗</a></section><button id="plans-retry" class="notes-button" type="button" hidden>重新读取计划</button>
@@ -25,7 +26,7 @@
       <section id="plans-focus" class="report-callout" hidden><h2>正在查看一份来源计划</h2><p>查看这份计划的练习安排，或返回全部计划。</p><a href="/plans" class="link-arrow">查看全部计划 ↗</a></section>
       <!-- 计划范围：计数跟随岗位，不受状态和分页影响；目标日按北京时间。 -->
       <section class="plans-toolbar" aria-label="计划筛选"><label for="plans-filter-position">已建岗位<select id="plans-filter-position"><option value="">全部岗位</option></select></label><label for="plans-filter-status">计划状态<select id="plans-filter-status"><option value="active">准备中</option><option value="archived">已归档</option><option value="">全部状态</option></select></label><button id="plans-apply" class="notes-button notes-primary" type="button">筛选计划</button><button id="plans-refresh" class="notes-button" type="button">刷新列表</button><p id="plans-identity" class="notes-boundary"></p></section>
-      <section class="plans-metrics" aria-label="计划统计"><div><span>准备中</span><strong id="plans-active">—</strong></div><div><span>已归档</span><strong id="plans-archived">—</strong></div><div><span>已过目标日期</span><strong id="plans-past">—</strong></div></section>
+      <section class="plans-metrics metric-grid" aria-label="计划统计"><div><span>准备中</span><strong id="plans-active">—</strong></div><div><span>已归档</span><strong id="plans-archived">—</strong></div><div><span>已过目标日期</span><strong id="plans-past">—</strong></div></section>
       <p id="plans-calendar" class="notes-boundary"></p>
       <div class="plans-layout">
         <!-- 计划卡片：完成场次来自关联练习，归档与恢复均不修改练习。 -->

@@ -1,30 +1,33 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>面试报告 · 青栈 QINGZHAN</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/assets/home.css?v=f167232fed4d"><script src="/assets/report.js?v=fdb3c054d0d4" defer></script><script src="/assets/account-menu.js?v=23e6bf65122f" defer></script>
-<script src="/assets/qing-pet.js?v=6647d9257df6" defer></script>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>面试报告 · 青栈 QINGZHAN</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/assets/home.css?v=d5ade403f696"><script src="/assets/report.js?v=b34f01cfcb28" defer></script><script src="/assets/account-menu.js?v=23e6bf65122f" defer></script>
+<script src="/assets/qing-pet.js?v=a5eb1620cdbb" defer></script>
 <script src="/assets/onboarding.js?v=d5466a75c389" defer></script>
 </head>
 <body class="notes-page report-page">
   <a class="skip" href="#report-main">跳到主要内容</a>
-  <header class="nav"><div class="container notes-nav"><a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a><nav class="notes-nav-links" aria-label="报告导航"><a href="/history">练习记录</a><a href="/revision">复习任务</a><a href="/account">账户中心</a></nav><details class="user-menu-group"><summary class="user-menu" aria-label="账户与登录"><span class="user-avatar" aria-hidden="true"><img data-account-image hidden alt=""><span data-user-initial>青</span></span><span data-user-name>登录 / 注册</span><span class="mobile-account-label">账户</span></summary><nav class="user-menu-links" aria-label="个人空间"><a href="/account" data-account-entry>登录 / 注册</a><a href="/dashboard" data-account-only hidden>练习概览</a><a href="/account?view=profile" data-account-only hidden>编辑资料</a><a href="/account#security-settings" data-account-only hidden>账户与安全</a><a href="/admin" data-admin-only hidden>管理工作台</a><a href="/guide">使用指南</a></nav></details></div></header>
-  <div class="container tour-entry"><p id="tour-hint" hidden>建议先看「优先补强」，再读逐轮评分依据。</p><button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" aria-controls="onboarding" hidden>本页指引</button></div>
+  <header class="nav"><div class="container notes-nav"><a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a><nav class="notes-nav-links" aria-label="报告导航"><a href="/history">练习记录</a><a href="/revision">复习任务</a><a href="/account">账户中心</a></nav><details class="user-menu-group"><summary class="user-menu" aria-label="账户与登录"><span class="user-avatar" aria-hidden="true"><img data-account-image hidden alt=""><span data-user-initial>青</span></span><span data-user-name>登录 / 注册</span><span class="mobile-account-label">账户</span></summary><nav class="user-menu-links" aria-label="个人空间"><a href="/account" data-account-entry>登录 / 注册</a><a href="/dashboard" data-account-only hidden>练习概览</a><a href="/account?view=profile" data-account-only hidden>编辑资料</a><a href="/account#security-settings" data-account-only hidden>账户与安全</a><a href="/admin" data-admin-only hidden>管理工作台</a><a href="/guide">使用指南</a></nav></details></div></header>
   <main id="report-main" class="container notes-main board-main">
-    <header class="report-heading"><h1 id="report-title">练习报告</h1><div class="note-actions"><a href="/guide#feedback" class="link-arrow">怎样读报告</a><a href="/history" class="link-arrow">返回练习记录</a></div></header>
+    <header class="page-header"><div class="page-header-copy"><h1 id="report-title">练习报告</h1></div><div class="page-header-actions"><button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" aria-controls="onboarding" hidden>本页指引</button><a href="/history" class="notes-button">练习记录</a></div></header>
     <!-- 报告读取：失败时保留地址和筛选，主动重试不会提交回答。 -->
     <p id="report-loading" class="report-loading" role="status">正在读取报告…</p><section id="report-error-panel" class="notes-message" hidden><h2>暂时无法读取这份报告。</h2><p id="report-error" role="alert"></p><div class="note-actions"><button id="report-retry" type="button" class="notes-button">重试读取</button><a class="link-arrow" href="/account">检查账户 ↗</a></div></section>
     <div id="report-content" hidden>
 
+      <nav class="page-jump" aria-label="跳到报告栏目" data-section-links><a href="#report-overview-title">评分总览</a><a id="report-comparison-jump" href="#report-comparison-title" hidden>同题对照</a><a href="#report-plan-title">下次练习</a><a href="#report-turns-title">逐轮回答</a><a href="#report-tools-title">分享与导出</a></nav>
+      <section class="report-overview" aria-labelledby="report-overview-title"><div><p id="report-state" class="eyebrow"></p><h2 id="report-overview-title">评分总览</h2><p id="report-meta" class="note-context"></p><p id="report-time" class="note-context"></p></div><div class="report-score"><strong id="report-score">—</strong><span>综合得分 / 10</span></div></section>
       <section id="report-comparison" class="report-panel retry-comparison" aria-labelledby="report-comparison-title" hidden>
-        <h2 id="report-comparison-title">同一道题，看看这次怎么回答</h2>
-        <p class="notes-boundary">对照两次主问题的回答、得分和待补强要点。先找出具体变化，再决定下一次练什么。</p>
+        <h2 id="report-comparison-title">同题复练对照</h2>
+        <p id="report-comparison-question" class="retry-question"></p>
+        <div id="report-comparison-summary" class="retry-summary" hidden>
+          <p id="report-comparison-score" class="notes-boundary"></p>
+          <div id="report-comparison-points" class="retry-points"></div>
+        </div>
         <div id="report-comparison-cards" class="retry-comparison-grid"></div>
         <a id="report-comparison-source" class="link-arrow" href="/history">回看上次完整报告</a>
       </section>
-      <nav class="page-jump" aria-label="跳到报告栏目" data-section-links><a href="#report-overview-title">评分总览</a><a href="#report-plan-title">下次练习</a><a href="#report-turns-title">逐轮回答</a><a href="#report-tools-title">分享与导出</a></nav>
-      <section class="report-overview" aria-labelledby="report-overview-title"><div><p id="report-state" class="eyebrow"></p><h2 id="report-overview-title">评分总览</h2><p id="report-meta" class="note-context"></p><p id="report-time" class="note-context"></p></div><div class="report-score"><strong id="report-score">—</strong><span>综合得分 / 10</span></div></section>
       <section id="report-focus" class="report-panel report-focus" aria-labelledby="report-focus-title" hidden>
         <div><h2 id="report-focus-title">优先补强</h2><p id="report-focus-tip" class="notes-boundary"></p></div>
-        <div class="note-actions"><a id="report-focus-evidence" class="notes-button" hidden>查看原回答与依据</a><button id="report-focus-practice" type="button" class="notes-button notes-primary" hidden>练习该主题</button></div>
+        <div class="note-actions"><button id="report-focus-retry" type="button" class="notes-button notes-primary" hidden>重新回答原题</button><button id="report-focus-practice" type="button" class="notes-button notes-primary" hidden>练习该主题</button><a id="report-focus-evidence" class="notes-button" hidden>查看原回答与依据</a></div>
       </section>
       <section id="report-assessment" class="report-panel assessment-panel" hidden aria-labelledby="report-assessment-title"><h2 id="report-assessment-title">表现与改进</h2><p id="report-assessment-summary" class="notes-boundary"></p><div class="assessment-grid"><div><h3>已体现的能力</h3><ul id="report-strengths"></ul></div><div><h3>优先补强</h3><ul id="report-priorities"></ul></div></div></section>
       <!-- 来源与部分报告：保持原始任务关系，取消前用独立确认框。 -->

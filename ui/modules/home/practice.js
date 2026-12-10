@@ -75,7 +75,7 @@
         : '经历背景：参与团队项目，负责沟通需求、制定计划并跟进执行。\n希望展开：我采取的行动、遇到的困难与最终结果。';
       resumeText.dispatchEvent(new Event('input'));
     });
-    select('#stage [data-example-practice]').addEventListener('click', event => {
+    selectAll('[data-example-practice]').forEach(link => link.addEventListener('click', event => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (busy) return;
@@ -85,7 +85,7 @@
       form.dispatchEvent(new Event('change', { bubbles: true }));
       select('#cta-title').focus({ preventScroll: true });
       select('#start').scrollIntoView({ block: 'start' });
-    });
+    }));
     select('#practice-copy').addEventListener('click', async () => {
       const status = select('#practice-copy-status');
       const url = location.origin + location.pathname + '?' + practiceIntentQuery(intent()) + '#start';

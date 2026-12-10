@@ -150,18 +150,14 @@
     margin-block-end: 16px;
     padding-block-end: 12px;
   }
-  .board-intro h1,
-  .roles-hero h1,
-  .react-practice-root .practice-intro h1 {
+  .board-intro h1 {
     font-size: clamp(24px, 7vw, 30px);
     line-height: 1.25;
   }
-  .board-intro :is(.eyebrow, .sec-lead, .notes-boundary),
-  .roles-hero :is(.eyebrow, .sec-lead) {
+  .board-intro :is(.eyebrow, .sec-lead, .notes-boundary) {
     margin-block-start: 8px;
   }
   .board-intro .eyebrow,
-  .roles-hero .eyebrow,
   .voice-page .voice-steps,
   .voice-orb,
   .voice-control-top > .eyebrow {
@@ -177,7 +173,7 @@
   .notes-main :is(summary, button[data-status]),
   .notes-main input[type='file']::file-selector-button,
   .react-practice-root :is(button, summary, .practice-actions a),
-  .qing-root :is(.qing-new, .qing-text-button, .qing-starters button),
+  .qing-root :is(.qing-new, .qing-text-button),
   .landing :is(.btn, button, summary, .theme-options label, .mode-options label) {
     min-height: var(--mobile-touch);
   }
@@ -354,10 +350,6 @@
     min-width: 44px;
     min-height: 44px;
   }
-  .react-practice-page .react-practice-root .practice-intro {
-    gap: 4px;
-    margin-block-end: 10px;
-  }
   .react-practice-page .react-practice-root .practice-status {
     padding: 6px 10px;
     margin-block-end: 8px;
@@ -419,15 +411,8 @@
   .realtime-page[data-immersive='true'] .voice-controls {
     padding-block-end: max(12px, env(safe-area-inset-bottom));
   }
-  .roles-hero {
-    padding-block: 18px;
-  }
-  .assistant-page .qing-welcome .qing-kicker,
-  .assistant-page .qing-welcome-mark {
+  .assistant-page .qing-welcome .qing-kicker {
     display: none;
-  }
-  .assistant-page .qing-starters {
-    gap: 8px;
   }
 }
 

@@ -32,6 +32,50 @@ microphone.js以include注入两种语音页，统一设备选择、授权超时
 
 公共动效时长和缓动定义在 `00-tokens-base.css`。按压反馈使用 100ms，控件状态使用 160ms，内容切换使用 240ms。通用入场改变透明度和位置。开启减少动态效果后，仍可手动切换示例和使用章节导航。
 
+#### 开源 UI 与动效参考
+
+| GitHub 项目 | 许可证 | 青栈中的用法 |
+| --- | --- | --- |
+| [Motion](https://github.com/motiondivision/motion) | MIT | 文字练习室锁定 `motion@15.0.2`、只引入 `motion/mini`。题目切换后先移交焦点，再短暂淡入题干。 |
+| [AutoAnimate](https://github.com/formkit/auto-animate) | MIT | 借鉴结果更新时保持列表区域稳定的思路。题库加载下一页时保留上一组结果的空间。 |
+| [Anime.js](https://github.com/juliangarnier/anime) | MIT | 借鉴交错入场。题库、练习记录、逐轮报告每项相差 18ms，最多延迟 54ms。 |
+| [Open Props](https://github.com/argyleink/open-props/blob/main/package.json) | MIT | 用 CSS 自定义属性统一时长、缓动和交错间隔，供各页面复用。 |
+| [Radix Primitives](https://github.com/radix-ui/primitives) | MIT | 首页示例标签继续用 ARIA 管理选中状态和键盘导航，指示线仅提供视觉辅助。 |
+| [Headless UI](https://github.com/tailwindlabs/headlessui) | MIT | 导航、弹窗和标签保留原生语义，动效由状态驱动。 |
+| [React Spectrum / React Aria](https://github.com/adobe/react-spectrum) | Apache-2.0 | 工作区操作与练习题干增强键盘焦点反馈，题库用状态区播报结果更新。 |
+| [shadcn/ui](https://github.com/shadcn-ui/ui) | MIT | 参考操作层级与状态样式。题库以题干为主，已选主题沿用按钮按下语义。 |
+
+原生页面的动效由本地 CSS 实现。文字练习室在浏览器缺少 Web Animations API 或系统启用减少动态效果时直接呈现新题；在设置切换或组件卸载时取消正在运行的动画。
+
+#### 全站设计参考
+
+| GitHub 项目 | 许可证 | 在青栈中的用法 |
+| --- | --- | --- |
+| [Primer Primitives](https://github.com/primer/primitives) | MIT | 将间距、表面边框和控件尺寸定义为可跨页面使用的变量。 |
+| [Radix Colors](https://github.com/radix-ui/colors) | MIT | 给页面底色、卡片表面、交互背景和文字各自分配色值。 |
+| [USWDS](https://github.com/uswds/uswds) | 大部分 CC0，部分素材另有条款 | 搜索、筛选和操作区使用流式列，窄屏维持阅读与操作顺序。 |
+| [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend) | MIT | 先显示任务标题，再显示同组导航和当前操作，表单状态紧邻控件。 |
+| [Carbon](https://github.com/carbon-design-system/carbon) | Apache-2.0 | 用同一间距刻度区分控件组、页面区块和主要内容。 |
+| [Tabler](https://github.com/tabler/tabler) | 核心 MIT，第三方资源各有条款 | 概览、题库覆盖、账户和计划把同组指标并入一条统计区。 |
+| [Starlight](https://github.com/withastro/starlight) | MIT | 指南桌面保留目录栏，窄屏可折叠，当前章节使用明确的选中状态。 |
+| [Mantine](https://github.com/mantinedev/mantine) | MIT | 岗位题卡按可用宽度排布，资料与统计组件复用同一密度。 |
+
+页面标题和主操作复用 `page-header`。任务导航由 `manifest.json` 定义，模板中的 `<!-- @task-navigation -->` 标记决定其跟随页面标题的位置。路由、权限和练习会话仍由现有层处理。上表为设计模式参考，本轮保留现有构建与依赖。
+
+#### AffectUI 适配
+
+参考 [AffectUI 的公开源码](https://github.com/flohoeller/affectui/tree/b27866820c66b61c103efcb75de4008cc4092d6b)。上游组件面向 React 19，青栈保留 React 18，将样式集中到 `109-affect-patterns.css`，并在交付样式中保留 MIT 许可。原生页面和 React 页面采用同一组界面变量。
+
+| 公开模式 | 项目中的使用位置 |
+| --- | --- |
+| Thinking Loader 与 Shimmer Loader | 小青和悬浮窗播报实际请求阶段，等待首段回答时显示占位。报告、练习概览和管理后台共用有限次扫光，开启减少动态效果时显示静态占位。 |
+| Progress Tracker 与 Segmented Control | 文字练习每轮显示作答、等待保存确认和接收下一步。文字、语音和实时对话使用统一的路径选中样式。 |
+| Tool Call Card 与 Message Actions | 用可展开卡片展示实际返回的参考资料，将复制、查看题库和练习入口放在回答下方。操作在完整回答后显示。 |
+| Smart Recommendation 与 Empty State | 两个聊天入口共用建议卡和登录提示，点击建议填入输入框。题库和历史空状态给出下一步操作。练习概览优先显示下一步，同一登录会话刷新时保留内容，切换账户时立即收起。 |
+| Change Summary | 同题复练分栏显示新增覆盖和仍待补强的要点，继续使用服务端提供的可比性结果。 |
+| Reaction Bar 与 Pagination | 社区归并点赞和收藏，保留举报入口。原生列表在窄屏将上一页、页码和下一页排成一行。 |
+| Grid Background | 首页桌面用渐隐细网格作为静态背景。 |
+
 岗位展示数据由 data/roles.json 与运行题库生成，构建器与服务端共享 backend/app/practice_policy.py。练习方向页为 /roles，首页新请求仅提交岗位、主题、强度和预计用时来预览安排。practicepreview.js 不提交简历文本和账户凭据，错误时保留用户配置。
 
 CSS 与脚本地址附带构建时的内容摘要版本号，生成器在资源内容改变时自动刷新引用地址。统一前端检查同时验证摘要与实际文件一致。

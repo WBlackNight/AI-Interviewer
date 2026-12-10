@@ -2,10 +2,19 @@ import React from 'react';
 
 export function LoginPrompt({ returnTo, fullPage }: { returnTo: string; fullPage?: boolean }) {
   return (
-    <section className="qing-auth-prompt" aria-labelledby="qing-login-heading">
-      {fullPage && <h1>小青助手</h1>}
-      <h2 id="qing-login-heading">登录后才能使用小青助手</h2>
-      <p>登录后可以向小青提问，并在账户中回看对话。</p>
+    <section
+      className="qing-auth-prompt assistant-empty-state"
+      aria-labelledby="qing-login-heading"
+    >
+      {fullPage && (
+        <header className="page-header page-header--embedded">
+          <div className="page-header-copy">
+            <h1>小青助手</h1>
+          </div>
+        </header>
+      )}
+      <h2 id="qing-login-heading">登录后向小青提问</h2>
+      <p>可以按岗位找题，也能回看保存在账户里的对话。</p>
       <a
         className="notes-button notes-primary"
         href={'/account?next=' + encodeURIComponent(returnTo)}

@@ -40,7 +40,7 @@ class Page(HTMLParser):
             self.references.extend(attrs.get(key, "").split())
         if tag == "a" and attrs.get("href", "").startswith("#"):
             self.references.append(attrs["href"][1:])
-        if tag == "blockquote":
+        if tag == "blockquote" and attrs.get("id") == "example-scored-answer":
             self.in_answer = True
 
     def handle_endtag(self, tag):

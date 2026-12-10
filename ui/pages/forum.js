@@ -343,7 +343,10 @@
     }
     const report = button('举报帖子', () => reportDialog(base + '/reports', report));
     update();
-    card.append(append(el('div', '', 'forum-actions'), featured, likes, saved, report));
+    const reactions = append(el('div', '', 'forum-reactions'), likes, saved);
+    reactions.setAttribute('role', 'group');
+    reactions.setAttribute('aria-label', '帖子互动');
+    card.append(append(el('div', '', 'forum-actions'), featured, reactions, report));
   }
   async function detail(postId) {
     const [post, replies] = await Promise.all([api('/posts/' + postId),

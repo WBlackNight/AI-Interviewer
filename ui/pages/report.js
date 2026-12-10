@@ -14,9 +14,11 @@
   let report = null;
   let kind = 'all';
   let page = 0;
+  let pageCount = 1;
   let busy = false;
   let loading = false;
   let loadVersion = 0;
+  let focusQuestionId = null;
   const sharing = reportSharing(find, request, reportId);
 
   // 凭据：账户优先，失败不切换身份。
@@ -52,7 +54,7 @@
   function setBusy(value) {
     busy = value;
     document.querySelectorAll('#report-content button, #report-confirm button').forEach((button) => { button.disabled = value; });
-    if (!value && report) renderTurns();
+    updatePagination();
   }
 
   // 概览：原生刻度，未评分保留空值。
@@ -112,6 +114,7 @@
 
   function renderFocus() {
     const theme = report.is_complete ? report.weak_points?.[0] : null;
+    focusQuestionId = null;
     setHidden('focus', !theme);
     if (!theme) return;
     setText('focus-title', '优先补强 · ' + theme);
@@ -119,31 +122,65 @@
     const turns = report.per_question || [];
     const index = turns.reduce((lowest, turn, i) =>
       turn.theme === theme && (lowest < 0 || turn.score < turns[lowest].score) ? i : lowest, -1);
+    const evidence = turns[index];
+    const main = evidence && turns.find((turn) => turn.theme === theme
+      && turn.probe_depth === 0 && turn.question_id === (evidence.main_question_id || evidence.question_id));
+    if (main?.can_retry && session()) focusQuestionId = main.question_id;
+    setHidden('focus-retry', !focusQuestionId);
     setHidden('focus-evidence', index < 0);
     if (index >= 0) find('focus-evidence').href = '#report-turn-' + (index + 1);
     setHidden('focus-practice', !report.practice_themes?.includes(theme));
+    find('focus-practice').classList.toggle('notes-primary', !focusQuestionId);
   }
 
   function renderComparison() {
     const comparison = report.retry_comparison;
     setHidden('comparison', !comparison);
+    setHidden('comparison-jump', !comparison);
     find('comparison-cards').replaceChildren();
     if (!comparison) return;
+    setText('comparison-question', comparison.original.content);
+    setHidden('comparison-summary', !comparison.current);
+    const points = find('comparison-points');
+    points.replaceChildren();
+    if (comparison.current) {
+      const delta = comparison.score_delta;
+      setText('comparison-score', Number.isFinite(delta)
+        ? delta === 0 ? '两次主问题得分相同' : '本次主问题得分' + (delta > 0 ? '提高 ' : '降低 ') + Math.abs(delta).toFixed(1) + ' 分'
+        : '分数仅供各轮参考，请结合两次回答与评分依据查看。');
+      addComparisonPoints(points, '本次补上的要点', comparison.new_points, 'covered');
+      addComparisonPoints(points, '本次仍待补强', comparison.current.key_points_missed, 'practice');
+    }
     for (const [label, result] of [['上次回答', comparison.original], ['本次回答', comparison.current]]) {
       const card = node('article', undefined, 'retry-answer');
       card.append(node('h3', label));
       if (result) {
-        card.append(node('strong', Number(result.score).toFixed(1) + ' / 10', 'retry-score'));
-        card.append(node('p', result.content));
-        card.append(node('p', result.answer_text || '本轮未记录回答文本。', 'report-answer-text'));
-        card.append(node('p', '已覆盖：' + (result.key_points_hit?.join('、') || '暂无'), 'report-evidence'));
-        card.append(node('p', '待补强：' + (result.key_points_missed?.join('、') || '本轮未记录待补强要点'), 'report-missed'));
+        const origin = result.scoring_origin;
+        const sources = { heuristic: '规则评分', llm: '模型评分', heuristic_fallback: '规则回退评分' };
+        const source = origin?.scorer_version === 'explicit-skip-v1' ? '主动跳过' : sources[origin?.source] || '评分来源未记录';
+        const details = node('details', undefined, 'report-answer');
+        details.append(node('summary', '查看' + label + '及评分依据'),
+          node('p', result.answer_text || '本轮未记录回答文本。', 'report-answer-text'),
+          node('p', result.evidence || '本轮未记录评分依据。', 'report-evidence'));
+        addComparisonPoints(details, '已覆盖的要点', result.key_points_hit);
+        addComparisonPoints(details, '待补强的要点', result.key_points_missed);
+        card.append(node('strong', Number(result.score).toFixed(1) + ' / 10', 'retry-score'),
+          node('p', source, 'note-context'), details);
       } else {
         card.append(node('p', '完成本次主问题作答后，在这里对照两次表现。'));
       }
       find('comparison-cards').append(card);
     }
     if (/^[a-f0-9]{32}$/.test(comparison.source_interview_id)) find('comparison-source').href = '/report/' + comparison.source_interview_id;
+  }
+  function addComparisonPoints(parent, label, points, tone) {
+    if (!points?.length) return;
+    const group = node('div', undefined, 'retry-point-group');
+    if (tone) group.dataset.tone = tone;
+    const list = node('ul');
+    list.append(...points.map((point) => node('li', point)));
+    group.append(node('p', label), list);
+    parent.append(group);
   }
   function updateReviewLink() {
     const query = new URLSearchParams({ position: report.position });
@@ -175,7 +212,8 @@
     const selected = find('theme').value;
     const visible = turns.map((turn, i) => ({ turn, id: 'report-turn-' + (i + 1) }))
       .filter(({ turn }) => (!selected || turn.theme === selected) && (kind === 'all' || (kind === 'weak' ? turn.score < threshold : turn.probe_depth > 0)));
-    page = Math.min(page, Math.max(0, Math.ceil(visible.length / pageSize) - 1));
+    pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+    page = Math.min(page, pageCount - 1);
     setText('filter-count', '匹配' + visible.length + ' / ' + turns.length + ' 轮；待补强低于 ' + threshold + ' 分。导出始终包含完整报告。');
     document.querySelectorAll('[data-kind]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.kind === kind)));
     const open = new Set(Array.from(find('turns').querySelectorAll('details[open]'), details => details.parentElement.id));
@@ -206,19 +244,19 @@
       if (turn.can_retry && session()) {
         const retry = node('button', '重新回答这道题', 'notes-button');
         retry.type = 'button'; retry.disabled = busy;
-        retry.addEventListener('click', () => action('/interview/' + reportId + '/question-practice', true, (data) => {
-          if (!data.account_owned || !/^[a-f0-9]{32}$/.test(data.interview_id)) throw new Error('创建结果不完整，请先查看练习记录。');
-          location.assign('/interview/' + data.interview_id);
-        }, { question_id: turn.question_id }));
+        retry.addEventListener('click', () => startQuestionRetry(turn.question_id));
         card.append(retry, node('p', '从原题重新作答。已有未完成的同题复练时，将继续该场练习。', 'notes-boundary'));
       }
       find('turns').append(card);
     });
     setHidden('empty', visible.length > 0);
-    setHidden('pagination', visible.length <= pageSize);
-    setText('page', '第 ' + (page + 1) + ' / ' + Math.max(1, Math.ceil(visible.length / pageSize)) + ' 页');
+    setHidden('pagination', pageCount === 1);
+    setText('page', '第 ' + (page + 1) + ' / ' + pageCount + ' 页');
+    updatePagination();
+  }
+  function updatePagination() {
     find('previous').disabled = busy || page === 0;
-    find('next').disabled = busy || (page + 1) * pageSize >= visible.length;
+    find('next').disabled = busy || page + 1 >= pageCount;
   }
   function openEvidence() {
     const match = location.hash.match(/^#report-turn-(\d+)$/);
@@ -284,8 +322,15 @@
       location.assign('/interview/' + data.interview_id);
     });
   }
+  function startQuestionRetry(questionId) {
+    return action('/interview/' + reportId + '/question-practice', true, (data) => {
+      if (!data.account_owned || !/^[a-f0-9]{32}$/.test(data.interview_id)) throw new Error('创建结果不完整，请先查看练习记录。');
+      location.assign('/interview/' + data.interview_id);
+    }, { question_id: questionId });
+  }
   find('practice').addEventListener('click', () => startPractice());
   find('focus-practice').addEventListener('click', () => startPractice(report.weak_points[0]));
+  find('focus-retry').addEventListener('click', () => { if (focusQuestionId) void startQuestionRetry(focusQuestionId); });
 
   // 导出：沿用身份，回收临时地址。
   document.querySelectorAll('[data-export]').forEach((button) => button.addEventListener('click', async () => {

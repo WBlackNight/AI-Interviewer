@@ -3,7 +3,8 @@ from dataclasses import replace
 from sqlalchemy import select, func
 
 from app.models.entities import Interview
-from app.score_origin import question_version
+from app.score_origin import question_version, read_origin
+from app.services.question_retry import compare_attempts
 from tests.test_accounts import users, auth, resource
 from tests.test_ws_recovery import api, connect, answer, receive_turn
 from tests.test_score_origin_review import add_session, record
@@ -34,6 +35,8 @@ def test_exact_question_retry_reuses_active_session_and_compares_answers(users):
     assert retry["account_owned"] and retry["access_token"] is None
     assert retry["plan"][0]["question_id"] == question.id
     assert client.post(path, json=payload, headers=auth(a)).json()["interview_id"] == retry["interview_id"]
+    pending = client.get(f'/api/interview/{retry["interview_id"]}/report', headers=resource(a)).json()["retry_comparison"]
+    assert pending["current"] is None and pending["score_delta"] is None and pending["new_points"] == []
     with connect(client, {**retry, "access_token": a["access_token"]}) as (socket, state):
         assert state["current_question"]["id"] == question.id
         assert state["current_question"]["content"] == question.content
@@ -45,8 +48,25 @@ def test_exact_question_retry_reuses_active_session_and_compares_answers(users):
     comparison = result.json()["retry_comparison"]
     assert comparison["original"]["answer_text"] == "上次回答"
     assert comparison["current"]["answer_text"] == "跳过"
+    assert comparison["score_delta"] is None
     assert client.get(f'/api/interview/{retry["interview_id"]}/report', headers=resource(b)).status_code == 403
     assert client.get(f"/api/interview/{sid}/report", headers=resource(a)).json()["per_question"][0]["answer_text"] == "上次回答"
+
+
+def test_attempt_comparison_checks_question_version_and_scoring_profile():
+    origin = read_origin({"source": "llm", "scorer_version": "v1", "question_version": "first",
+                          "model": "same-model", "prompt_digest": "same-digest", "config_version": "v2"})
+    original = {"score": 5.3, "scoring_origin": origin, "key_points_missed": ["边界", "验证"]}
+    current = {"score": 8.1, "scoring_origin": {**origin, "cached": True},
+               "key_points_hit": ["前提", "验证", "验证"]}
+    assert compare_attempts(original, current) == {"score_delta": 2.8, "new_points": ["验证"]}
+    for profile_change in ({"source": "heuristic_fallback"}, {"prompt_digest": "new-digest"},
+                           {"config_version": "v3"}, {"model": "another-model"}):
+        updated = {**current, "scoring_origin": {**origin, **profile_change}}
+        assert compare_attempts(original, updated) == {"score_delta": None, "new_points": ["验证"]}
+    for missing_or_changed_version in (None, "second"):
+        updated = {**current, "scoring_origin": {**origin, "question_version": missing_or_changed_version}}
+        assert compare_attempts(original, updated) == {"score_delta": None, "new_points": []}
 
 
 def test_retry_rejects_unknown_changed_or_unfinished_source(users):

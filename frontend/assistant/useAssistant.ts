@@ -167,7 +167,7 @@ export function useAssistant(initialDraft = '') {
     setMessages([
       ...attempt.base,
       { role: 'user', content: attempt.text },
-      { role: 'assistant', content: '' },
+      { role: 'assistant', content: '', incomplete: true },
     ]);
     const abort = new AbortController();
     controller.current = abort;
@@ -207,6 +207,7 @@ export function useAssistant(initialDraft = '') {
         if (event.type === 'evidence') patchLast((last) => ({ ...last, evidence: event }));
         if (event.type === 'mode') patchLast((last) => ({ ...last, mode: event }));
         if (event.type === 'done') {
+          patchLast((last) => ({ ...last, incomplete: false }));
           if (conversation) setCurrent({ ...conversation, version: event.version });
           retryTurn.current = null;
         }

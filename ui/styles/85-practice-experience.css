@@ -9,9 +9,6 @@
 .hero-demo-panel:not([hidden]) .iv-me { animation-delay: 160ms; }
 .hero-demo-panel:not([hidden]) .iv-follow { animation-delay: 300ms; }
 @media (max-width: 640px) { .app-notice { right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); max-width: calc(100vw - 40px); } }
-.roles-hero { max-width: 850px; padding-block: 12px 24px; }
-.roles-hero h1 { margin-block: 0 12px; font: 600 clamp(32px, 4.5vw, 56px)/1.35 var(--sans); letter-spacing: -.035em; }
-.roles-hero .sec-lead { max-width: 640px; }
 .practice-modes, .focus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
 .practice-mode-card { position: relative; display: flex; flex-direction: column; align-items: start; gap: 20px; padding: 32px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), border-color var(--t-fast); }
 .mode-index { color: var(--sage-deep); font: 13px var(--mono); letter-spacing: .06em; }

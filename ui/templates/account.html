@@ -9,7 +9,7 @@
     <img src="/assets/login-bamboo.webp" alt="" width="1672" height="941" loading="lazy" decoding="async">
   </div>
   <a class="skip" href="#account-main">跳到主要内容</a>
-  <header class="nav"><div class="container notes-nav"><a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a><!-- @workspace-navigation --></div></header>
+  <header class="nav"><div class="container notes-nav"><a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a><!-- @workspace-navigation --></div></header>
   <main class="container notes-main" id="account-main">
     <div class="account-layout">
       <section class="account-intro" aria-labelledby="account-title">
@@ -22,7 +22,7 @@
         <p id="account-checking" role="status">正在检查登录状态…</p><p id="account-alert" class="notes-alert" role="alert"></p><p id="account-notice" class="board-notice" role="status"></p><button id="account-retry" type="button" class="notes-button" hidden>重试检查</button>
         <!-- 登录注册：密码只经显式提交发送到同源接口，不写入URL或本地存储。 -->
         <form id="account-auth" class="account-form" method="post" action="/api/auth/login" hidden>
-          <h1 id="account-form-title">登录账户</h1><p id="account-form-description" class="account-help">继续你的练习与复盘。</p><div class="account-modes" role="group" aria-label="账户操作"><button type="button" class="notes-button" data-mode="login" aria-pressed="true">登录</button><button type="button" class="notes-button" data-mode="register" aria-pressed="false">注册</button></div>
+          <header class="page-header page-header--embedded"><div class="page-header-copy"><h1 id="account-form-title">登录账户</h1><p id="account-form-description" class="account-help">继续你的练习与复盘。</p></div></header><div class="account-modes" role="group" aria-label="账户操作"><button type="button" class="notes-button" data-mode="login" aria-pressed="true">登录</button><button type="button" class="notes-button" data-mode="register" aria-pressed="false">注册</button></div>
           <p id="account-register-help" class="account-help" hidden>用户名为3–32位字母、数字或下划线，密码至少8个字符。</p><label for="account-username">用户名</label><input id="account-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]+">
           <p id="account-username-status" class="account-help" role="status"></p><label for="account-password">密码</label><div class="password-control"><input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"><button type="button" class="password-eye" data-password-toggle="account-password" aria-label="显示密码" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-strike" d="M3 3l18 18"/></svg></button></div><p id="account-password-status" class="account-help" role="status" hidden></p><div id="register-fields" hidden><label for="account-password-confirm">确认密码</label><div class="password-control"><input id="account-password-confirm" name="password_confirm" type="password" autocomplete="new-password"  minlength="8" maxlength="128"><button type="button" class="password-eye" data-password-toggle="account-password-confirm" aria-label="显示确认密码" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-strike" d="M3 3l18 18"/></svg></button></div><label for="account-captcha-code">图形验证码</label><div class="captcha-row"><img id="account-captcha-image" alt="图形验证码，请输入图片中的5位字符"><button id="account-captcha-refresh" class="notes-button" type="button">换一张</button></div><input id="account-captcha-code" name="captcha_code" maxlength="5" minlength="5" pattern="[A-Za-z0-9]{5}" autocomplete="off" placeholder="输入5位字符，不区分大小写"><p id="account-captcha-status" role="status" class="account-help">点击注册后加载验证码。</p></div><p class="account-help">会话仅保留在当前标签页，请勿在公共设备上保留登录。</p><button id="account-submit" type="submit" class="notes-button notes-primary" disabled>登录</button>
         </form>
@@ -41,7 +41,7 @@
           <a id="account-return-collection" class="link-arrow" href="/library" hidden>返回这道题，继续收藏</a>
           <section class="personal-overview" aria-labelledby="personal-overview-title">
             <div class="section-heading"><h2 id="personal-overview-title">练习近况</h2><a href="/history">全部记录</a></div>
-            <dl class="personal-metrics" hidden>
+            <dl class="personal-metrics metric-grid" hidden>
               <div><dt>已完成</dt><dd id="account-finished">—</dd></div>
               <div><dt>进行中</dt><dd id="account-active-count">—</dd></div>
               <div><dt>待复习</dt><dd id="account-task-count">—</dd></div>

@@ -8,10 +8,10 @@
      ============================================================ */
 
 :root {
-    --paper: #f5f8f6;
-    --paper-2: #edf3ef;
+    --paper: #f6f8f5;
+    --paper-2: #edf3ed;
     --ink: #20332d;
-    --ink-2: #53655c;
+    --ink-2: #4e6258;
     --line: #14211B1F;
     --line-2: #14211B1A;
     --sage: #83A183;
@@ -31,8 +31,17 @@
     --t-base: 240ms;
     --t-scene: 360ms;
     --t-exit: 140ms;
+    --motion-step: 18ms;
     --nav-h: 56px;
     --card: #ffffff;
+    --panel-border: #d6e1d9;
+    --control-size: 44px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
     --line-strong: #14211b33;
     --on-pine: #f6f4ee;
     --on-pine-muted: #d2ddd3;

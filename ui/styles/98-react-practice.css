@@ -2,27 +2,6 @@
 .react-practice-root {
   padding-block: 24px 64px;
 }
-.practice-intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 24px;
-  margin-bottom: 16px;
-}
-.practice-intro h1 {
-  font-size: clamp(27px, 3vw, 38px);
-  line-height: 1.5;
-  font-weight: 550;
-  letter-spacing: -0.035em;
-}
-.practice-intro h1 span {
-  color: #648471;
-}
-.practice-intro > p {
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.9;
-}
 .practice-status {
   display: flex;
   justify-content: space-between;
@@ -66,7 +45,7 @@
   background: white;
   color: #355c43;
   padding: 10px 15px;
-  min-height: 42px;
+  min-height: 44px;
   font: inherit;
   font-size: 14px;
   line-height: 1.4;
@@ -91,7 +70,8 @@
 }
 .react-practice-root button:focus-visible,
 .react-practice-root a:focus-visible,
-.react-practice-root summary:focus-visible {
+.react-practice-root summary:focus-visible,
+.react-practice-root h2[tabindex]:focus-visible {
   outline: 3px solid #629574;
   outline-offset: 4px;
 }
@@ -132,11 +112,11 @@
   line-height: 1.8;
 }
 .practice-question h2 {
-  font-size: 22px;
+  font-size: clamp(19px, 2.2vw, 26px);
+  line-height: 1.55;
   margin: 12px 0 24px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  animation: practice-enter var(--t-scene) var(--ease);
 }
 .practice-question label {
   display: flex;
@@ -396,25 +376,14 @@
 .practice-complete {
   text-align: center;
   padding: 42px 28px;
-  animation: practice-enter 0.45s var(--ease);
-}
-.practice-complete-icon {
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  margin: 0 auto 22px;
-  border-radius: 20px;
-  font-size: 28px;
-  color: #42774f;
-  background: #eaf4e9;
+  background: var(--paper-2);
 }
 .practice-complete h2 {
   font-size: 27px;
   margin: 12px 0;
 }
-.practice-complete > p:not(.eyebrow) {
-  color: #718478;
+.practice-complete > p {
+  color: var(--ink-2);
   font-size: 14px;
   line-height: 1.9;
 }
@@ -467,16 +436,6 @@
     opacity: 0.35;
   }
 }
-@keyframes practice-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @media (max-width: 900px) {
   .practice-grid {
     grid-template-columns: minmax(0, 1fr) 255px;
@@ -484,11 +443,6 @@
   }
   .practice-card {
     padding: 22px;
-  }
-  .practice-intro {
-    align-items: start;
-    flex-direction: column;
-    gap: 12px;
   }
 }
 @media (max-width: 700px) {
@@ -517,15 +471,6 @@
   }
   .practice-sidebar {
     grid-template-columns: 1fr;
-  }
-  .practice-intro h1 {
-    font-size: 27px;
-  }
-  .practice-intro h1 span {
-    display: block;
-  }
-  .practice-intro > p {
-    font-size: 13px;
   }
   .practice-status {
     padding: 12px;
@@ -560,8 +505,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .practice-question h2,
-  .practice-complete,
   .practice-status-dot {
     animation: none !important;
   }
@@ -590,11 +533,5 @@
   .react-practice-root .practice-modes a span {
     font-size: 10px;
     line-height: 1.5;
-  }
-  .practice-intro {
-    margin-bottom: 20px;
-  }
-  .practice-intro > p {
-    line-height: 1.8;
   }
 }

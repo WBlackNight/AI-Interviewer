@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Message, notice, safeLink } from './types';
 import { AnswerText } from './AnswerText';
+import { AnswerSkeleton } from './AssistantPatterns';
 
 export function QingMark({ small = false }: { small?: boolean }) {
   return (
@@ -23,65 +24,81 @@ export function QingMark({ small = false }: { small?: boolean }) {
   );
 }
 
-const Answer = React.memo(function Answer({ message }: { message: Message }) {
-  const [copied, setCopied] = useState(false);
+const Answer = React.memo(function Answer({
+  message,
+  waiting,
+}: {
+  message: Message;
+  waiting: boolean;
+}) {
+  const [copied, setCopied] = useState('');
   useEffect(() => {
     if (copied) {
-      const timer = setTimeout(() => setCopied(false), 2000);
+      const timer = setTimeout(() => setCopied(''), 2000);
       return () => clearTimeout(timer);
     }
   }, [copied]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(message.content);
-      setCopied(true);
+      setCopied(message.content);
       notice('回答已复制');
     } catch {
       notice('复制失败，可选择文字手动复制。', 'error');
     }
   }
+  const sources = message.evidence?.sources || [];
+  const actions = message.evidence?.actions || [];
   return (
     <>
-      <AnswerText text={message.content || '正在整理相关资料…'} />
+      {message.content ? (
+        <AnswerText text={message.content} />
+      ) : waiting ? (
+        <AnswerSkeleton />
+      ) : (
+        <p className="qing-answer-note">本次未收到完整回答。</p>
+      )}
       {message.mode && <p className="qing-answer-note">{message.mode.label}</p>}
-      {message.evidence && (
-        <>
-          <details className="qing-evidence">
-            <summary>参考资料 · {message.evidence.sources.length} 项</summary>
-            <div>
-              {message.evidence.sources.map((source) =>
-                source.content ? (
-                  <article className="qing-guide-source" key={source.id}>
-                    <span>{source.id} · 学习指引</span>
+      {sources.length > 0 && (
+        <details className="assistant-evidence">
+          <summary>
+            <span>参考资料</span>
+            <small>{sources.length} 项</small>
+          </summary>
+          <ul>
+            {sources.map((source) => (
+              <li key={source.id}>
+                {source.content ? (
+                  <article className="assistant-source">
                     <h4>{source.title}</h4>
+                    <small>学习指引 · {source.id}</small>
                     <p>{source.content}</p>
                   </article>
                 ) : (
-                  <a href={safeLink(source.href)} key={source.id}>
-                    <span>{source.id}</span>
-                    <p>
-                      {source.theme && <small>{source.theme}</small>}
-                      {source.title}
-                    </p>
+                  <a className="assistant-source" href={safeLink(source.href)}>
+                    <strong>{source.title}</strong>
+                    <small>
+                      {source.theme ? source.theme + ' · ' : ''}
+                      {source.id}
+                    </small>
                   </a>
-                )
-              )}
-            </div>
-          </details>
-          <div className="qing-answer-actions">
-            {message.evidence.actions.map((action) => (
-              <a href={safeLink(action.href)} key={action.href}>
-                {action.label}
-                <span aria-hidden="true">↗</span>
-              </a>
+                )}
+              </li>
             ))}
-          </div>
-        </>
+          </ul>
+        </details>
       )}
-      {message.content && (
-        <button className="qing-copy" type="button" onClick={() => void copy()}>
-          {copied ? '已复制' : '复制回答'}
-        </button>
+      {message.content && !message.incomplete && (
+        <div className="assistant-message-actions" role="group" aria-label="回答操作">
+          <button type="button" onClick={() => void copy()}>
+            {copied === message.content ? '已复制' : '复制回答'}
+          </button>
+          {actions.map((action) => (
+            <a href={safeLink(action.href)} key={action.href}>
+              {action.label}
+            </a>
+          ))}
+        </div>
       )}
     </>
   );
@@ -90,6 +107,7 @@ const Answer = React.memo(function Answer({ message }: { message: Message }) {
 export function ChatPanel({ messages, busy }: { messages: Message[]; busy: boolean }) {
   const scroll = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
+  const lastMessage = messages[messages.length - 1];
   useEffect(() => {
     if (follow.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [messages, busy]);
@@ -118,12 +136,21 @@ export function ChatPanel({ messages, busy }: { messages: Message[]; busy: boole
             )}
           </div>
           <div className="qing-message-body">
-            {message.role === 'assistant' ? <Answer message={message} /> : <p>{message.content}</p>}
+            {message.role === 'assistant' ? (
+              <Answer message={message} waiting={busy && index === messages.length - 1} />
+            ) : (
+              <p>{message.content}</p>
+            )}
           </div>
         </article>
       ))}
       <span className="sr-only" role="status">
-        {busy ? '小青正在回答' : messages.length ? '回答已结束，可阅读对话内容' : ''}
+        {!busy &&
+        lastMessage?.role === 'assistant' &&
+        lastMessage.content &&
+        !lastMessage.incomplete
+          ? '回答已完成'
+          : ''}
       </span>
     </div>
   );

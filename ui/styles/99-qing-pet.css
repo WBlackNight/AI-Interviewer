@@ -229,11 +229,6 @@
   .qing-widget-tools > button:hover {
     background: #dcece0;
   }
-  .qing-widget-welcome > button:hover {
-    background: #eaf4ed;
-    border-color: #9fc6ab;
-    box-shadow: 0 3px 8px #254d3210;
-  }
   .qing-widget-composer button:not(:disabled):hover {
     background: #285841;
     box-shadow: 0 3px 8px #28584126;
@@ -333,33 +328,6 @@
   color: #60766a;
   font-size: 13px;
 }
-.qing-widget-welcome > button {
-  display: block;
-  width: 100%;
-  border: 1px solid #dce9df;
-  background: #fbfdf9;
-  text-align: left;
-  border-radius: 11px;
-  min-height: 46px;
-  padding: 12px 14px;
-  margin-top: 8px;
-  color: #42664e;
-  font-size: 13px;
-}
-.qing-widget-welcome .qing-widget-guest {
-  font-size: 12px;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 3px 8px;
-  margin: 12px 0 0;
-}
-.qing-widget-guest a {
-  display: block;
-  color: #3f7550;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .qing-widget .qing-chat-log {
   flex: 1;
   min-height: 0;
@@ -437,70 +405,6 @@
   color: #8a978d;
   font-size: 11px;
   margin-top: 10px;
-}
-.qing-widget .qing-evidence {
-  margin-top: 12px;
-  border-top: 1px solid #e4ece3;
-  padding-top: 8px;
-  font-size: 12px;
-  color: #617e68;
-}
-.qing-widget .qing-evidence summary {
-  cursor: pointer;
-}
-.qing-widget .qing-evidence a,
-.qing-widget .qing-guide-source {
-  display: block;
-  padding: 10px;
-  background: #f7faf5;
-  margin-top: 8px;
-  border-radius: 9px;
-}
-.qing-widget .qing-evidence a > span,
-.qing-widget .qing-guide-source > span {
-  font-size: 10px;
-  color: #8c9b8d;
-}
-.qing-widget .qing-evidence small {
-  display: block;
-  color: #8c9b8d;
-}
-.qing-widget .qing-guide-source h4 {
-  font-size: 12px;
-  font-weight: 550;
-}
-.qing-widget .qing-guide-source p {
-  font-size: 12px;
-}
-.qing-widget .qing-answer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 12px;
-}
-.qing-widget .qing-answer-actions a {
-  display: flex;
-  gap: 8px;
-  padding: 6px 9px;
-  border: 1px solid #dce7d9;
-  border-radius: 8px;
-  font-size: 11px;
-  color: #567b5d;
-}
-.qing-widget .qing-copy {
-  border: 0;
-  background: none;
-  color: #7b9182;
-  padding: 5px 0;
-  font-size: 11px;
-  margin-top: 5px;
-}
-.qing-widget-stage {
-  padding: 8px 18px;
-  margin: 0;
-  line-height: 1.7;
-  font-size: 12px;
-  color: #709079;
 }
 .qing-widget-error {
   margin: 8px 12px 12px;

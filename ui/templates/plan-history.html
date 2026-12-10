@@ -12,11 +12,12 @@
 <body class="notes-page">
   <a class="skip" href="#plan-history-main">跳到主要内容</a>
   <header class="nav"><div class="container notes-nav">
-    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
+    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a>
     <!-- @workspace-navigation -->
   </div></header>
   <main id="plan-history-main" class="container notes-main board-main">
-    <section class="notes-intro board-intro page-heading" aria-labelledby="plan-history-title"><div><h1 id="plan-history-title">计划练习记录</h1></div><div><p class="sec-lead">继续这份计划里的练习，或回看已完成的报告。</p><p class="notes-boundary">这里只整理仍保留的关联场次；记录数量不表示能力，完成练习不改变计划目标。</p><a href="/dashboard" class="link-arrow">返回练习概览 ↗</a></div></section>
+    <header class="page-header" aria-labelledby="plan-history-title"><div class="page-header-copy"><h1 id="plan-history-title">计划练习记录</h1><p>继续这份计划里的练习，或回看已完成的报告。</p></div><div class="page-header-actions"><!-- @onboarding-launcher --><a href="/plans" class="notes-button">准备计划</a></div></header>
+    <!-- @task-navigation -->
     <!-- 身份与地址：先检查会话及计划编号，不枚举他人的记录。 -->
     <p id="plan-history-loading" class="report-loading" role="status">正在读取计划练习记录…</p>
     <section id="plan-history-login" class="notes-message" hidden><h2>登录后，接着自己的准备。</h2><p>请登录所属账户，再从准备计划打开这份记录。</p><a href="/account" class="notes-button notes-primary">前往登录</a></section>
@@ -26,7 +27,7 @@
       <!-- 当前计划：名称和日期实时读取，归档保留记录，移除不删除练习。 -->
       <section class="plan-history-summary" aria-labelledby="plan-history-name"><div><p id="plan-history-state" class="eyebrow"></p><h2 id="plan-history-name"></h2><p id="plan-history-range" class="plans-topics"></p><p id="plan-history-target" class="notes-boundary"></p></div><a id="plan-history-plan" href="/plans" class="notes-button notes-primary">打开来源计划</a></section>
       <!-- 状态计数：按全部有效关联汇总，筛选及翻页不截断总数。 -->
-      <section class="plan-history-metrics" aria-label="本计划练习状态统计"><div><span>未开始</span><strong id="plan-history-created">—</strong></div><div><span>进行中</span><strong id="plan-history-running">—</strong></div><div><span>已完成</span><strong id="plan-history-finished">—</strong></div><div><span>已取消</span><strong id="plan-history-cancelled">—</strong></div></section>
+      <section class="plan-history-metrics metric-grid" aria-label="本计划练习状态统计"><div><span>未开始</span><strong id="plan-history-created">—</strong></div><div><span>进行中</span><strong id="plan-history-running">—</strong></div><div><span>已完成</span><strong id="plan-history-finished">—</strong></div><div><span>已取消</span><strong id="plan-history-cancelled">—</strong></div></section>
       <!-- 主题复盘：按需读取已完成场次，回看证据并显式加入本场复习任务。 -->
       <details id="plan-history-review" class="report-panel plan-theme-review">
         <summary>按主题复盘这份计划</summary>

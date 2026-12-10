@@ -7,7 +7,7 @@ from sqlalchemy.orm import aliased
 
 from app.agent.skill_tree import load_skill_tree
 from app.models.entities import Interview, QuestionScore, ResourceOwner, ScoreOriginRecord, TurnMetadata, PreparationPractice
-from app.score_origin import read_origin
+from app.score_origin import SCORING_PROFILE_FIELDS, read_origin
 
 
 def account_review(db, account_id, skill_tree_dir, *, position=None, theme=None, offset=0, limit=20, plan_id=None):
@@ -70,10 +70,8 @@ def account_review(db, account_id, skill_tree_dir, *, position=None, theme=None,
                     main_id = row.main_question_id or origin.get("main_question_id") or row.question_id.split("#p")[0]
                     mains[main_id].append(row)
                     origins[origin["source"]] += 1
-                    fields = ("source", "scorer_version", "model", "prompt_version", "prompt_digest",
-                              "config_version", "fallback_reason", "sandbox_applied")
-                    key = tuple(origin.get(field) for field in fields)
-                    profile = profiles.setdefault(key, {field: origin.get(field) for field in fields} |
+                    key = tuple(origin[field] for field in SCORING_PROFILE_FIELDS)
+                    profile = profiles.setdefault(key, {field: origin[field] for field in SCORING_PROFILE_FIELDS} |
                         {"answer_count": 0, "cached_count": 0})
                     profile["answer_count"] += 1
                     profile["cached_count"] += bool(origin["cached"])

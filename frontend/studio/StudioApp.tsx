@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { animate } from 'motion/mini';
 import { notice } from '../assistant/types';
 import { useStudio } from './useStudio';
 import { SavedTurn, terminal } from './state';
@@ -11,6 +12,7 @@ const PHASE = {
   cancelled: '本场练习已取消',
   error: '连接已暂停，请检查后重新同步',
 };
+const TURN_STEPS = ['作答', '保存答复', '接收下一步'];
 function History({ turns, hideEvidence }: { turns: SavedTurn[]; hideEvidence: boolean }) {
   const [page, setPage] = useState(0);
   const saved = turns.filter((row) => row.answer !== undefined || row.score);
@@ -65,6 +67,8 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
   const finished = terminal(s),
     question = s.question,
     blocked = Boolean(s.pending) || studio.cancelling;
+  const turnStep =
+    s.phase === 'waiting' ? 2 : s.phase === 'active' && question ? Number(!!s.pending) : -1;
   const length = Array.from(s.text).length;
   const codeBytes = new TextEncoder().encode(s.code).length;
   const canSubmit =
@@ -80,12 +84,27 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
   }, [s.denied, finished]);
   useEffect(() => {
     const turn = question?.turn_id;
-    if (previousTurn.current && previousTurn.current !== turn) {
-      const heading = finished ? completeTitle.current : questionTitle.current;
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({ block: 'nearest' });
-    }
+    const previous = previousTurn.current;
     previousTurn.current = turn;
+    const heading = finished ? completeTitle.current : questionTitle.current;
+    if (!heading || previous === turn || (!turn && !finished)) return;
+    if (previous) {
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'nearest' });
+    }
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches || typeof heading.animate !== 'function') return;
+    const transition = animate(
+      heading,
+      { opacity: [0.72, 1], transform: ['translateY(4px)', 'none'] },
+      { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
+    );
+    const cancel = () => transition.cancel();
+    reducedMotion.addEventListener('change', cancel);
+    return () => {
+      reducedMotion.removeEventListener('change', cancel);
+      cancel();
+    };
   }, [question?.turn_id, finished]);
   async function copyRecovery() {
     try {
@@ -97,20 +116,11 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
   }
   return (
     <>
-      <section className="practice-intro">
-        <h1>文字练习室</h1>
-      </section>
-      <section className="practice-status" aria-label="练习连接状态">
-        <p role="status">
-          <span data-phase={s.phase} className="practice-status-dot" />
-          {s.pending && s.phase === 'active' ? '正在提交，等待服务端确认' : PHASE[s.phase]}
-        </p>
-        {!finished && (s.phase !== 'active' || s.pending) && (
-          <button type="button" onClick={studio.sync} disabled={studio.cancelling}>
-            重新同步
-          </button>
-        )}
-      </section>
+      <header className="page-header page-header--scene">
+        <div className="page-header-copy">
+          <h1>文字练习室</h1>
+        </div>
+      </header>
       {!finished && (
         <nav className="practice-modes" aria-label="练习方式">
           <a href="?mode=text" aria-current="page">
@@ -124,6 +134,37 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
           </a>
         </nav>
       )}
+      <section className="practice-status" aria-label="练习进度与连接状态">
+        <div className="practice-status-copy">
+          {!finished && !s.denied && (
+            <ol className="practice-steps" aria-label="每轮进度" role="list">
+              {TURN_STEPS.map((label, index) => (
+                <li
+                  key={label}
+                  aria-current={index === turnStep ? 'step' : undefined}
+                  data-done={index < turnStep}
+                >
+                  <span aria-hidden="true">{index < turnStep ? '✓' : index + 1}</span>
+                  {label}
+                </li>
+              ))}
+            </ol>
+          )}
+          <p role="status">
+            <span data-phase={s.phase} className="practice-status-dot" aria-hidden="true" />
+            {s.pending && s.phase === 'active'
+              ? '正在提交，等待服务端确认'
+              : s.phase === 'active' && !question
+                ? '已同步，正在准备题目'
+                : PHASE[s.phase]}
+          </p>
+        </div>
+        {!finished && (s.phase !== 'active' || s.pending) && (
+          <button type="button" onClick={studio.sync} disabled={studio.cancelling}>
+            重新同步
+          </button>
+        )}
+      </section>
       {s.error && (!question || s.denied) && (
         <p className="practice-error" role="alert">
           {s.error}
@@ -148,14 +189,8 @@ export function StudioApp({ interviewId }: { interviewId: string }) {
                 className="practice-card practice-complete"
                 aria-labelledby="practice-complete-title"
               >
-                <span className="practice-complete-icon" aria-hidden="true">
-                  {s.phase === 'finished' ? '✓' : '—'}
-                </span>
-                <p className="eyebrow">
-                  {s.phase === 'finished' ? 'PRACTICE COMPLETE' : 'PRACTICE SAVED'}
-                </p>
                 <h2 id="practice-complete-title" ref={completeTitle} tabIndex={-1}>
-                  {s.phase === 'finished' ? '这一场练习，完成了。' : '已结束本场练习。'}
+                  {s.phase === 'finished' ? '练习已完成' : '练习已结束'}
                 </h2>
                 <p>
                   {s.phase === 'finished'

@@ -12,17 +12,19 @@
 <body class="notes-page forum-page">
   <a class="skip" href="#forum-main">跳到社区内容</a>
   <header class="nav"><div class="container notes-nav">
-    <a class="brand" href="/" aria-label="青栈首页"><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
+    <a class="brand" href="/" aria-label="青栈首页"><span class="brand-mark">青栈</span></a>
     <!-- @workspace-navigation -->
   </div></header>
   <main id="forum-main" class="container forum-shell">
-    <header class="forum-heading">
-      <div><h1>面试社区</h1><p>交流面试经历，查找备考经验。</p></div>
-      <nav class="forum-heading-actions" aria-label="社区操作">
+    <header class="page-header">
+      <div class="page-header-copy"><h1>面试社区</h1><p>找备考经验，交流真实的面试经历。</p></div>
+      <nav class="page-header-actions forum-heading-actions" aria-label="社区操作">
+        <!-- @onboarding-launcher -->
         <a id="forum-inbox" class="forum-button" href="/forum?view=messages">私信</a>
         <a class="forum-button forum-primary" href="/forum?view=new">发帖</a>
       </nav>
     </header>
+    <!-- @task-navigation -->
     <div id="forum-content" role="region" aria-label="社区内容"><p role="status">正在读取社区…</p></div>
     <p id="forum-status" class="forum-status" role="status"></p>
   </main>

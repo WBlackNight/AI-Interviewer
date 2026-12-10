@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useAssistant } from '../assistant/useAssistant';
 import { ChatPanel, QingMark } from '../assistant/ChatPanel';
 import { LoginPrompt } from '../assistant/LoginPrompt';
+import { AssistantActivity, Recommendations } from '../assistant/AssistantPatterns';
 
 function pagePrompt() {
   const path = location.pathname;
@@ -52,10 +53,7 @@ export function WidgetApp() {
       <header className="qing-widget-header">
         <div>
           <QingMark small />
-          <span>
-            <strong>小青</strong>
-            <small>你的面试准备搭子</small>
-          </span>
+          <strong>小青</strong>
         </div>
         <nav aria-label="小青窗口操作">
           <a href={full}>完整页面</a>
@@ -111,37 +109,28 @@ export function WidgetApp() {
           <QingMark />
           <h2>有个问题，想一起理理吗？</h2>
           <p>讲清知识点，整理经历，或找到下一道值得练的题。</p>
-          <button
-            onClick={() => {
-              chat.setDraft(pagePrompt());
+          <Recommendations
+            disabled={chat.busy}
+            items={[
+              {
+                title: '从当前页面开始',
+                description: '找一个现在能做的准备任务',
+                prompt: pagePrompt(),
+              },
+              {
+                title: '把经历讲清楚',
+                description: '练习描述你的行动和结果',
+                prompt: '怎样把项目经历讲得更具体？',
+              },
+            ]}
+            onSelect={(item) => {
+              chat.setDraft(item.prompt);
               textarea.current?.focus();
             }}
-          >
-            从当前准备开始
-          </button>
-          <button
-            onClick={() => {
-              chat.setDraft('怎样把项目经历讲得更具体？');
-              textarea.current?.focus();
-            }}
-          >
-            把经历讲清楚
-          </button>
-          {!chat.identity && (
-            <p className="qing-widget-guest">
-              当前可体验题库指引。
-              <a href={'/account?next=' + encodeURIComponent(location.pathname + location.search)}>
-                登录后保存对话
-              </a>
-            </p>
-          )}
+          />
         </section>
       )}
-      {chat.stage && (
-        <p className="qing-widget-stage" role="status">
-          {chat.stage}
-        </p>
-      )}
+      <AssistantActivity stage={chat.stage} />
       {chat.error && (
         <div className="qing-widget-error" role="alert">
           <p>{chat.error}</p>

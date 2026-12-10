@@ -171,17 +171,13 @@ export function AdminApp() {
     <div className="admin-layout">
       <aside className="admin-sidebar" aria-label="管理导航">
         <div className="admin-sidebar-heading">
-          <span className="admin-workspace-mark">青</span>
-          <div>
-            <strong>管理工作台</strong>
-            <small>QINGZHAN CONSOLE</small>
-          </div>
+          <strong>管理工作台</strong>
           <button
             type="button"
             className="admin-mobile-toggle"
             aria-expanded={expanded}
             aria-controls="admin-side-links"
-            aria-label="展开或收起管理导航"
+            aria-label={expanded ? '收起管理导航' : '展开管理导航'}
             onClick={() => setExpanded((v) => !v)}
           >
             <Icon name="menu" />
@@ -200,7 +196,7 @@ export function AdminApp() {
                 href={'/admin?view=' + view}
                 aria-current={route.view === view ? 'page' : undefined}
                 onClick={(e) => {
-                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                     e.preventDefault();
                     navigate({ view }, true);
                   }
@@ -220,14 +216,14 @@ export function AdminApp() {
         </nav>
       </aside>
       <div className="admin-main" id="admin-main-content">
-        <header className="admin-page-header">
-          <div>
+        <header className="admin-page-header page-header">
+          <div className="page-header-copy">
             <h1 id="admin-section-title" ref={heading} tabIndex={-1}>
               {views[route.view]}
             </h1>
             <p>{descriptions[route.view]}</p>
           </div>
-          <div className="admin-header-actions">
+          <div className="admin-header-actions page-header-actions">
             {data.data && (
               <span className="admin-badge">
                 {data.data.overview.role === 'administrator' ? '管理员' : '只读观察员'}
@@ -319,19 +315,13 @@ export function AdminApp() {
             </div>
           </section>
         ) : data.loading || !data.data ? (
-          <section
-            className="admin-loading"
-            role="status"
-            aria-label="正在加载管理数据"
-            aria-busy="true"
-          >
-            <span className="sr-only">正在读取统计与记录，请稍候。</span>
-            <div className="admin-skeleton-metrics">
+          <section className="admin-loading">
+            <p role="status">正在读取管理数据…</p>
+            <div className="admin-skeleton-metrics" aria-hidden="true">
               {[1, 2, 3, 4].map((n) => (
                 <div key={n} />
               ))}
             </div>
-            <div className="admin-skeleton-panel" />
             <div className="admin-skeleton-panel" />
           </section>
         ) : (

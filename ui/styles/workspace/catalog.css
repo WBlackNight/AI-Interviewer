@@ -14,12 +14,14 @@
 
 .catalog-card { padding: 24px 28px; }
 
-.catalog-card .eyebrow { line-height: 1.9; }
+.catalog-card-meta { color: var(--sage-deep); font-size: 13px; font-weight: 600; line-height: 1.5; }
 
 .catalog-card h3 { margin-top: 18px; font: 500 19px/1.9 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .catalog-card .list-row-actions { margin-top: 14px; }
-.catalog-card .list-row-actions > .link-arrow { margin-inline-start: auto; }
+.catalog-card .list-row-actions > .link-arrow { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: auto; }
+.catalog-card:focus-within { border-color: var(--control-border); }
+#catalog-content[aria-busy] .catalog-list { opacity: .72; }
 .catalog-results h2[tabindex] { scroll-margin-block-start: calc(var(--nav-h) + 16px); }
 
 .catalog-card [aria-pressed="true"] { background: var(--mint); border-color: var(--sage); }

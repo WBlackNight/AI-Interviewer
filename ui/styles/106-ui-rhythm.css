@@ -16,7 +16,7 @@
 }
 
 .notes-page .notes-intro h1,
-.notes-page :is(.account-panel, .guide-main, .roles-hero, .practice-intro, .qing-root, .admin-root) h1 {
+.notes-page :is(.account-panel, .guide-main, .qing-root, .admin-root) h1 {
   line-height: var(--ui-heading-leading);
   text-wrap: balance;
   overflow-wrap: anywhere;

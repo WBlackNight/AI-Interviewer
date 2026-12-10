@@ -77,6 +77,7 @@ function listNavigation(root) {
 	const find = (id) => document.querySelector('#catalog-' + id);
 	const navigation = listNavigation(find('main'));
 	const detail = find('detail');
+	const content = find('content');
 	const chosen = new Set();
 	const names = { easy: '基础', mid: '进阶', hard: '挑战' };
 	let filters = address();
@@ -119,7 +120,7 @@ function listNavigation(root) {
 		});
 		document.querySelectorAll('[data-add-theme]').forEach((button) => {
 			const selected = chosen.has(button.dataset.addTheme);
-			button.textContent = selected ? '已选主题 · 移除' : '加入这个主题';
+			button.textContent = selected ? '移除主题' : '加入主题';
 			button.setAttribute('aria-pressed', String(selected));
 			button.disabled = locked || (!selected && chosen.size >= limit);
 		});
@@ -170,16 +171,16 @@ function listNavigation(root) {
 		find('list').replaceChildren();
 		data.items.forEach((item) => {
 			const card = element('article', undefined, 'note-card catalog-card');
-			card.append(element('p', item.theme + ' · ' + (item.is_coding ? '编程题' : '知识题') + ' · ' + (names[item.difficulty] || item.difficulty), 'eyebrow'), element('h3', item.content));
+			card.append(element('p', item.theme + ' · ' + (names[item.difficulty] || item.difficulty) + (item.is_coding ? ' · 编程题' : ''), 'catalog-card-meta'), element('h3', item.content));
 			const actions = element('div', undefined, 'note-actions list-row-actions');
 			const inspect = element('button', '题目详情', 'notes-button'); inspect.type = 'button';
 			inspect.setAttribute('aria-haspopup', 'dialog');
 			inspect.addEventListener('click', () => inspectQuestion(item, inspect)); actions.append(inspect);
 			if (item.can_practice) {
-				const button = element('button', '加入这个主题', 'notes-button'); button.type = 'button'; button.dataset.addTheme = item.theme;
+				const button = element('button', undefined, 'notes-button'); button.type = 'button'; button.dataset.addTheme = item.theme;
 				button.addEventListener('click', () => selectTheme(item.theme)); actions.prepend(button);
 			} else card.append(element('p', item.is_coding ? '编程环节由综合面试大纲与服务配置决定，不加入本页知识专项。' : '本主题当前不可创建知识专项。', 'notes-boundary'));
-			const link = element('a', '查看或收藏这题 ↗', 'link-arrow');
+			const link = element('a', '查看或收藏', 'link-arrow');
 			link.href = libraryLink(item);
 			link.dataset.listReturn = item.id;
 			actions.append(link); card.append(actions);
@@ -209,7 +210,10 @@ function listNavigation(root) {
 	async function load() {
 		if (reading || creating || creationResult) return;
 		reading = true; const version = ++requestVersion; lock();
-		find('error').textContent = ''; find('loading').hidden = false; find('content').hidden = true;
+		find('error').textContent = '';
+		find('scope').textContent = content.hidden ? '正在读取题库…' : '正在更新题目…';
+		content.inert = true;
+		content.setAttribute('aria-busy', 'true');
 		const controller = new AbortController(); reader = controller; const timer = setTimeout(() => controller.abort(), 15000);
 		try {
 			if (Array.from(filters.query).length > 100) throw new Error('关键词最多100个字符。');
@@ -223,11 +227,21 @@ function listNavigation(root) {
 				filters.offset = Math.floor((result.total - 1) / 6) * 6; reading = false; return load();
 			}
 			if (!result.total) result.offset = 0;
-			data = result; render(); find('content').hidden = false; navigation.restore();
+			data = result; render(); content.hidden = false; navigation.restore();
 		} catch (error) {
 			if (version !== requestVersion) return;
+			content.hidden = true;
+			find('scope').textContent = '';
 			find('error').textContent = error.name === 'AbortError' ? '读取超时，请刷新题库重试。' : error instanceof TypeError ? '连接失败，请检查本机服务。' : error.message;
-		} finally { clearTimeout(timer); if (version === requestVersion) { reading = false; find('loading').hidden = true; lock(); } }
+		} finally {
+			clearTimeout(timer);
+			if (version === requestVersion) {
+				reading = false;
+				content.inert = false;
+				content.removeAttribute('aria-busy');
+				lock();
+			}
+		}
 	}
 	function apply(kind = filters.kind) {
 		filters = { position: find('position').value, theme: find('theme').value, difficulty: find('level').value, query: find('query').value.trim(), kind, offset: 0 }; navigate();
@@ -245,7 +259,7 @@ function listNavigation(root) {
 	async function paginate(offset) {
 		filters.offset = offset;
 		await navigate();
-		if (!find('content').hidden) find('results-title').focus();
+		if (!content.hidden) find('results-title').focus();
 	}
 	find('previous').addEventListener('click', () => void paginate(Math.max(0, filters.offset - 6)));
 	find('next').addEventListener('click', () => { if (data?.has_more) void paginate(filters.offset + 6); });

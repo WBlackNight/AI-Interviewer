@@ -9,6 +9,7 @@ export type Message = {
   evidence?: Evidence;
   mode?: { value: string; label: string };
   request_id?: string;
+  incomplete?: boolean;
 };
 export type Conversation = {
   id: string;

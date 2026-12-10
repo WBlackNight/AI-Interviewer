@@ -12,11 +12,12 @@
 <body class="notes-page">
   <a class="skip" href="#catalog-main">跳到主要内容</a>
   <header class="nav"><div class="container notes-nav">
-    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
+    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a>
     <!-- @workspace-navigation -->
   </div></header>
   <main id="catalog-main" class="container notes-main board-main">
-    <header class="list-page-heading"><h1 id="catalog-title">题库探索</h1></header>
+    <header class="page-header"><div class="page-header-copy"><h1 id="catalog-title">题库探索</h1><p>筛选题目，选一个主题开始专项练习。</p></div><div class="page-header-actions"><!-- @onboarding-launcher --></div></header>
+    <!-- @task-navigation -->
     <!-- 题库筛选：由服务端做字面匹配和严格难度筛选，失败保留已应用范围。 -->
     <section class="notes-toolbar" aria-label="题库筛选">
       <form id="catalog-filters">
@@ -32,13 +33,13 @@
       <p id="catalog-scope" class="board-counts" role="status"></p>
       
     </section>
-    <p id="catalog-error" class="notes-alert" role="alert"></p><p id="catalog-notice" class="board-notice" role="status"></p><p id="catalog-loading" class="report-loading" role="status">正在读取题库…</p>
+    <p id="catalog-error" class="notes-alert" role="alert"></p><p id="catalog-notice" class="board-notice" role="status"></p>
     <div id="catalog-content" class="catalog-layout" hidden>
       <!-- 题目预览：分页限制页面规模，加入按钮只选择主题，不指定题目ID。 -->
       <section class="catalog-results" aria-labelledby="catalog-results-title">
         <div class="notes-toolbar-heading"><h2 id="catalog-results-title" tabindex="-1">题目列表</h2><a id="catalog-build-link" href="#catalog-build" data-list-return="theme-builder" class="link-arrow">查看已选主题（0）</a></div>
         <div id="catalog-list" class="catalog-list"></div>
-        <section id="catalog-empty" class="notes-message" hidden><h2>没有匹配的题目</h2><p>请调整关键词或清除筛选。</p><div class="note-actions"><button id="catalog-reset-empty" class="notes-button" type="button">清除筛选</button></div></section>
+        <section id="catalog-empty" class="notes-message empty-state" hidden><h2>没有匹配的题目</h2><p>试试更短的关键词，或清除筛选查看全部题目。</p><div class="note-actions"><button id="catalog-reset-empty" class="notes-button" type="button">清除筛选</button></div></section>
         <nav id="catalog-pagination" class="notes-pagination" aria-label="题库分页" hidden><button id="catalog-previous" type="button" class="notes-button">上一页</button><span id="catalog-page"></span><button id="catalog-next" type="button" class="notes-button">下一页</button></nav>
       </section>
       <!-- 专项配置：选择岗位内可练主题；创建只在显式点击后发生，不自动重试。 -->

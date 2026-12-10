@@ -2,8 +2,8 @@
   --workspace-gap: clamp(14px, 2vw, 24px);
   --workspace-pad: clamp(16px, 3vw, 28px);
   --workspace-radius: 16px;
-  --workspace-border: #d7e2d8;
-  --workspace-tint: #edf5ed;
+  --workspace-border: var(--panel-border);
+  --workspace-tint: var(--paper-2);
   --workspace-heading: #173429;
   --workspace-action: #22583e;
 }
@@ -48,28 +48,29 @@
 
 .notes-page .notes-main {
   min-width: 0;
-  padding-block: clamp(24px, 4vw, 54px) clamp(36px, 6vw, 72px);
+  padding-block: clamp(20px, 3.5vw, 44px) clamp(36px, 6vw, 72px);
 }
 .notes-page .tour-entry:has(.tour-open:not([hidden])) { gap: 6px 14px; padding-block: 4px 0; }
 .notes-page .tour-entry + .notes-main { padding-block-start: clamp(12px, 2.5vw, 32px); }
 .notes-page .tour-entry .tour-open { border-radius: 8px; background: transparent; }
 .task-navigation {
   display: flex;
-  flex-wrap: wrap;
-  gap: 3px 6px;
-  margin-block-end: clamp(12px, 2vw, 20px);
-  padding-block-end: 4px;
+  gap: var(--space-1);
+  overflow-x: auto;
+  margin-block-end: var(--workspace-gap);
   border-block-end: 1px solid var(--workspace-border);
 }
 .task-navigation a {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  min-height: 44px;
-  padding-inline: 12px;
-  border-radius: 8px;
+  min-height: var(--control-size);
+  padding-inline: var(--space-3);
+  border-radius: 8px 8px 0 0;
   color: var(--ink-2);
   font-size: 14px;
   text-decoration: none;
+  white-space: nowrap;
 }
 .task-navigation a:is(:hover, [aria-current]) {
   background-color: var(--workspace-tint);
@@ -81,39 +82,91 @@
   .task-navigation { animation: workspace-nav-enter var(--t-fast) ease-out both; }
   .task-navigation a { transition: background-color var(--t-fast) ease, color var(--t-fast) ease; }
   @keyframes workspace-nav-enter { from { opacity: .75; translate: 0 3px; } }
+
+  :is(#catalog-list, #history-list, #report-turns) > article {
+    --motion-opacity: .82;
+    --motion-y: 4px;
+    animation: motion-enter var(--t-fast) var(--ease) both;
+  }
+  :is(#catalog-list, #history-list, #report-turns) > article:nth-child(2) { animation-delay: var(--motion-step); }
+  :is(#catalog-list, #history-list, #report-turns) > article:nth-child(3) { animation-delay: calc(2 * var(--motion-step)); }
+  :is(#catalog-list, #history-list, #report-turns) > article:nth-child(n + 4) { animation-delay: calc(3 * var(--motion-step)); }
 }
-.notes-page :is(.page-heading, .roles-hero, .guide-hero[aria-labelledby="guide-title"], .forum-heading) {
+.notes-page :is(.page-jump a, .list-row-actions a, .list-row-actions button):focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 3px;
+}
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   min-width: 0;
-  margin-block: 0 var(--workspace-gap);
+  gap: var(--space-3) var(--space-6);
+  margin-block-end: var(--workspace-gap);
+}
+.page-header--accent {
   padding: var(--workspace-pad);
   border: 1px solid var(--workspace-border);
   border-radius: var(--workspace-radius);
   background: var(--workspace-tint);
 }
-.notes-page .notes-main .page-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  text-align: start;
-  gap: 8px;
+.page-header-copy {
+  flex: 1 1 220px;
+  min-width: 0;
 }
-.notes-page :is(.page-heading, .roles-hero, .guide-hero, .forum-heading) h1 {
+.notes-page .page-header h1 {
   margin: 0;
   color: var(--workspace-heading);
-  font: 730 clamp(27px, 4.2vw, 43px)/1.22 var(--sans);
+  font: 710 clamp(25px, 3.8vw, 40px)/1.22 var(--sans);
   letter-spacing: -.035em;
-  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
-.notes-page .page-heading :is(.sec-lead, .notes-boundary),
-.notes-page :is(.roles-hero, .guide-hero[aria-labelledby="guide-title"]) > p,
-.notes-page .forum-heading > div > p {
-  max-width: 54em;
-  margin: 3px 0 0;
+.page-header-copy > p {
+  max-width: 58ch;
+  margin: var(--space-2) 0 0;
   color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.65;
+  text-wrap: pretty;
 }
-.notes-page .page-heading .notes-boundary { font-size: 13px; line-height: 1.6; }
-.notes-page .page-heading > div > :is(a, .note-actions) { margin-top: 6px; }
-.notes-page .roles-hero { max-width: none; }
+.page-header-copy > p:empty { display: none; }
+.page-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.page-header-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-size);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.page-header-actions a.notes-button { text-decoration: none; }
+.page-header--embedded { margin-block-end: var(--space-3); }
+#plans-main:has(#plans-workspace[hidden]) .page-header-actions a,
+#library-main:has(#library-workspace[hidden]) .page-header-actions a { display: none; }
+.notes-page .page-header--scene h1 { font-size: clamp(24px, 3.2vw, 35px); }
+.roles-results > .notes-toolbar-heading { margin-block-end: var(--space-2); }
+.roles-results .roles-search { width: min(100%, 28rem); }
+.notes-page .roles-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 278px), 1fr));
+  gap: var(--workspace-gap);
+}
+.notes-page .metric-grid {
+  overflow: clip;
+  gap: 1px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-border);
+}
+.metric-grid > :is(div, a) {
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 24px);
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+}
+.notes-page .metric-grid a:focus-visible { outline-offset: -4px; }
+.metric-grid a:hover { background: var(--workspace-tint); }
 .notes-page :is(.dashboard-next-step, .report-overview) {
   border-color: var(--workspace-border);
   border-radius: var(--workspace-radius);
@@ -160,6 +213,7 @@
   background: var(--card);
 }
 .notes-page .notes-toolbar { margin-top: 0; }
+.notes-page :is(.notes-toolbar, .dashboard-toolbar, .coverage-toolbar, .plans-toolbar) :is(input, select, button) { min-block-size: var(--control-size); }
 .notes-page #catalog-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(3, auto);
@@ -186,6 +240,15 @@
   border-radius: var(--workspace-radius);
 }
 .notes-page .notes-message { padding: var(--workspace-pad); }
+.notes-page .report-loading {
+  min-height: 0;
+  margin-block: var(--workspace-gap);
+  padding: var(--space-4) var(--workspace-pad);
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--card);
+  text-align: start;
+}
 .notes-page .notes-message h2 { font: 690 clamp(17px, 2.5vw, 22px)/1.35 var(--sans); }
 .notes-page .notes-message p { margin-block: 8px 14px; }
 .notes-page :is(.notes-alert, .board-notice):empty { display: none; }
@@ -197,13 +260,12 @@
   outline-offset: 2px;
 }
 .notes-page .site-foot { border-block-start: 1px solid var(--workspace-border); }
+.notes-page .task-navigation a:focus-visible { outline-offset: -3px; }
 .notes-page .site-foot .foot-row { gap: 8px 16px; }
 
 /* Time and connection controls remain separate from the question or composer. */
 .notes-page :is(.practice-modes, .practice-status, .voice-connection) { border-radius: 10px; }
 .notes-page .practice-modes a[aria-current] { border-color: #7ca691; background: var(--workspace-tint); color: var(--workspace-action); }
-.notes-page .voice-intro { padding: clamp(12px, 2vw, 20px); }
-.notes-page .shared-heading { margin-block-end: 16px; }
 .notes-page #share-content > section { scroll-margin-top: 8px; }
 .notes-page #share-content { min-width: 0; overflow-wrap: anywhere; }
 .notes-page .admin-overview-actions {
@@ -237,8 +299,9 @@
   .notes-page #catalog-filters > .notes-button { padding-inline: 8px; font-size: 13px; }
   .notes-page .page-jump { gap: 0 4px; }
   .notes-page .page-jump a { padding-inline: 7px; font-size: 13px; }
-  .task-navigation { gap: 2px 4px; }
-  .task-navigation a { padding-inline: 8px; font-size: 13px; }
+  .task-navigation a { padding-inline: var(--space-2); font-size: 13px; }
+  .page-header { gap: var(--space-3); align-items: start; }
+  .page-header-copy { flex-basis: min(100%, 11rem); }
 }
 
 @media (max-width: 360px) {
@@ -249,7 +312,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nav .workspace-nav-panel,
-  .notes-page :is(.page-heading, .notes-main, .notes-button, .practice-modes a) {
+  .notes-page :is(.page-header, .notes-main, .notes-button, .practice-modes a) {
     animation: none !important;
     transition: none !important;
   }

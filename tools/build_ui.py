@@ -95,15 +95,20 @@ def task_navigation(group, page):
 
 def add_onboarding(text, page, guide, template):
     home = page == 'home'
+    marker = '<!-- @onboarding-launcher -->'
     entry = ('<button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" '
              'aria-controls="onboarding" hidden>' + ('新手指引' if home else '本页指引') + '</button>')
     if home:
-        text = text.replace('<!-- @onboarding-launcher -->', entry)
+        text = text.replace(marker, entry)
         finish = '<a id="tour-finish" class="notes-button notes-primary" href="#start" hidden>去配置练习</a>'
     else:
-        hint = html.escape(guide['hint'])
-        entry = ('<div class="container tour-entry"><p id="tour-hint" hidden>' + hint + '</p>' + entry + '</div>')
-        text = re.sub(r'<main\b', lambda match: entry + '\n  ' + match[0], text, count=1)
+        if marker in text:
+            assert text.count(marker) == 1, page
+            text = text.replace(marker, entry)
+        else:
+            hint = html.escape(guide['hint'])
+            entry = ('<div class="container tour-entry"><p id="tour-hint" hidden>' + hint + '</p>' + entry + '</div>')
+            text = re.sub(r'<main\b', lambda match: entry + '\n  ' + match[0], text, count=1)
         finish = '<button id="tour-finish" class="notes-button notes-primary" type="button" hidden>完成指引</button>'
     values = {'page': page, 'title': html.escape(guide['title']),
               'steps': html.escape(json.dumps(guide['steps'], ensure_ascii=False), quote=True),
@@ -139,10 +144,10 @@ def outputs():
         if page['workspace_navigation'] or page['key'] == 'home':
             text = text.replace('<!-- @workspace-navigation -->', workspace_navigation(manifest, page['route'], page.get('navigation_parent')))
         if group := task_groups.get(page['key']):
-            text, matches = re.subn(r'<main\b[^>]*>',
-                                    lambda match: match[0] + '\n    ' + task_navigation(group, page),
-                                    text, count=1)
-            assert matches == 1, page['template']
+            marker = '<!-- @task-navigation -->'
+            assert text.count(marker) == 1, page['template']
+            text = text.replace(marker, task_navigation(group, page))
+        assert '<!-- @task-navigation -->' not in text
         assert '<!-- @workspace-navigation -->' not in text
         # Scene-specific headers keep their focused links, with the same destination names.
         def header_labels(match):

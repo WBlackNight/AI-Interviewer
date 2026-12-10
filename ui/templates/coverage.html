@@ -12,11 +12,12 @@
 <body class="notes-page">
   <a class="skip" href="#coverage-main">跳到主要内容</a>
   <header class="nav"><div class="container notes-nav">
-    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
+    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a>
     <!-- @workspace-navigation -->
   </div></header>
   <main id="coverage-main" class="container notes-main board-main">
-    <section class="notes-intro board-intro page-heading" aria-labelledby="coverage-title"><div><h1 id="coverage-title">题库覆盖与来源</h1></div><div><p class="sec-lead">查看各岗位和难度的可练题目、待补主题与题目来源。</p><p class="notes-boundary">这里统计正在运行的题库。题数不代表知识覆盖质量，参考资料核对也不等于专家审题或独立评测。</p><a href="/catalog" class="link-arrow">回到题干，选择一场练习 ↗</a></div></section>
+    <header class="page-header" aria-labelledby="coverage-title"><div class="page-header-copy"><h1 id="coverage-title">题库覆盖与来源</h1><p>查看当前题库各岗位的可练题量、待补主题和参考来源。</p></div><div class="page-header-actions"><!-- @onboarding-launcher --><a href="/catalog" class="notes-button">浏览题目</a></div></header>
+    <!-- @task-navigation -->
     <!-- 范围选择：只读取公开岗位条件，刷新可恢复；缺口视图在当前统计中筛选。 -->
     <section class="coverage-toolbar" aria-label="覆盖范围"><label for="coverage-position">查看岗位<select id="coverage-position"><option value="">全部岗位</option></select></label><button id="coverage-gaps" class="notes-button" type="button" aria-pressed="false">仅看待补主题</button><button id="coverage-refresh" class="notes-button" type="button">刷新统计</button><button id="coverage-export" class="notes-button notes-primary" type="button" disabled>导出待补清单 JSON</button></section>
     <p id="coverage-error" class="notes-alert" role="alert"></p><p id="coverage-loading" class="report-loading" role="status">正在读取当前题库…</p><p id="coverage-notice" class="board-notice" role="status"></p>
@@ -25,7 +26,7 @@
         <a href="#coverage-matrix-title">主题与难度</a><a href="#coverage-sources-title">题目来源</a><a href="#coverage-next-title">补题流程</a>
       </nav>
       <!-- 规模摘要：只展示真实数量，待补格为知识主题的三种难度空格。 -->
-      <section class="coverage-metrics" aria-label="题库规模"><div><span>当前题目</span><strong id="coverage-total">—</strong><small id="coverage-kinds"></small></div><div><span>知识根主题</span><strong id="coverage-roots">—</strong><small>仅编码主题另列</small></div><div><span>难度待补格</span><strong id="coverage-missing">—</strong><small>当前题数为零的难度格</small></div><div><span>资料尚未核对题目</span><strong id="coverage-review">—</strong><small>按来源登记状态统计</small></div></section>
+      <section class="coverage-metrics metric-grid" aria-label="题库规模"><div><span>当前题目</span><strong id="coverage-total">—</strong><small id="coverage-kinds"></small></div><div><span>知识根主题</span><strong id="coverage-roots">—</strong><small>仅编码主题另列</small></div><div><span>难度待补格</span><strong id="coverage-missing">—</strong><small>当前题数为零的难度格</small></div><div><span>资料尚未核对题目</span><strong id="coverage-review">—</strong><small>按来源登记状态统计</small></div></section>
       <!-- 覆盖矩阵：每个难度格提供对应题库范围链接，编码题不冒充知识题覆盖。 -->
       <section class="coverage-section" aria-labelledby="coverage-matrix-title"><div class="notes-toolbar-heading"><div><h2 id="coverage-matrix-title">主题与难度分布</h2></div><span id="coverage-theme-count" class="notes-boundary"></span></div><p id="coverage-definition" class="notes-boundary"></p><div id="coverage-matrix" class="coverage-matrix"></div><p id="coverage-empty" class="notes-message" hidden>当前范围没有待补主题，可切回全部主题查看。</p></section>
       <!-- 来源登记：展示来源声明与资料核对状态；参考链接仅在主动点击时打开。 -->

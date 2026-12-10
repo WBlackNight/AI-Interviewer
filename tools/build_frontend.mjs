@@ -49,6 +49,16 @@ const inputs = [
     "frontend/admin",
   ].flatMap(sourceFiles),
 ].sort();
+const studioLicenses = () =>
+  ["motion", "framer-motion"]
+    .map((name) => {
+      const folder = path.dirname(
+        requireFrontend.resolve(name + "/package.json"),
+      );
+      const license = fs.readFileSync(path.join(folder, "LICENSE.md"), "utf8");
+      return "/*!\n" + license.trim().replaceAll("*/", "* /") + "\n*/\n";
+    })
+    .join("");
 for (const [name, entry] of Object.entries(entries)) {
   if (requested && requested !== name) continue;
   const results = await build({
@@ -76,7 +86,9 @@ for (const [name, entry] of Object.entries(entries)) {
   const bundle = outputs.find((item) => item.type === "chunk");
   if (!bundle || outputs.length !== 1)
     throw new Error("Expected one self-contained entry");
-  const bytes = Buffer.from(bundle.code),
+  const bytes = Buffer.from(
+      (name === "studio" ? studioLicenses() : "") + bundle.code,
+    ),
     output = path.join(root, "ui/compiled");
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, name + ".js"), bytes);

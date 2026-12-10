@@ -6,25 +6,24 @@
   <meta name="color-scheme" content="light">
   <title>我的题单 · 青栈 QINGZHAN</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/assets/home.css?v=f167232fed4d">
+  <link rel="stylesheet" href="/assets/home.css?v=d5ade403f696">
   <script src="/assets/library.js?v=a8483b6e8126" defer></script>
 <script src="/assets/account-menu.js?v=23e6bf65122f" defer></script>
-<script src="/assets/qing-pet.js?v=6647d9257df6" defer></script>
+<script src="/assets/qing-pet.js?v=a5eb1620cdbb" defer></script>
 <script src="/assets/onboarding.js?v=d5466a75c389" defer></script>
 </head>
 <body class="notes-page">
   <a class="skip" href="#library-main">跳到主要内容</a>
   <header class="nav"><div class="container notes-nav">
-    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
+    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a>
     <nav class="notes-nav-links workspace-navigation" aria-label="工作区导航"><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/guide">使用指南</a><details class="workspace-nav-more" data-navigation-menu><summary data-current-section><span class="desktop-nav-label">全部功能</span><span class="mobile-nav-label">菜单</span></summary><div class="workspace-nav-panel"><div class="workspace-nav-section mobile-nav-primary" role="group" aria-label="常用入口"><p aria-hidden="true">常用入口</p><a href="/assistant">小青助手</a><a href="/roles">练习方向</a><a href="/catalog">题库探索</a><a href="/guide">使用指南</a></div><div class="workspace-nav-section" role="group" aria-label="记录与复盘"><p aria-hidden="true">记录与复盘</p><a href="/dashboard">练习概览</a><a href="/history">练习记录</a><a href="/review">跨场复盘</a></div><div class="workspace-nav-section" role="group" aria-label="账户与帮助"><p aria-hidden="true">账户与帮助</p><a href="/forum">面试社区</a><a href="/account">账户中心</a></div><div class="workspace-nav-section" role="group" aria-label="我的准备"><p aria-hidden="true">我的准备</p><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library" aria-current="page">我的题单</a></div></div></details><a class="workspace-start-link" href="/#cta-title">开始练习</a></nav>
   <details class="user-menu-group"><summary class="user-menu" aria-label="账户与登录"><span class="user-avatar" aria-hidden="true"><img data-account-image hidden alt=""><span data-user-initial>青</span></span><span data-user-name>登录 / 注册</span><span class="mobile-account-label">账户</span></summary><nav class="user-menu-links" aria-label="个人空间"><a href="/account" data-account-entry>登录 / 注册</a><a href="/dashboard" data-account-only hidden>练习概览</a><a href="/account?view=profile" data-account-only hidden>编辑资料</a><a href="/account#security-settings" data-account-only hidden>账户与安全</a><a href="/admin" data-admin-only hidden>管理工作台</a><a href="/guide">使用指南</a></nav></details></div></header>
-  <div class="container tour-entry"><p id="tour-hint" hidden>从题单回到值得再练的问题。</p><button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" aria-controls="onboarding" hidden>本页指引</button></div>
   <main id="library-main" class="container notes-main board-main">
+    <header class="page-header" aria-labelledby="library-title">
+      <div class="page-header-copy"><h1 id="library-title">我的题单</h1><p>收藏题目，按主题整理和复练。</p></div>
+      <div class="page-header-actions"><button id="tour-open" class="tour-open" type="button" aria-haspopup="dialog" aria-controls="onboarding" hidden>本页指引</button><a href="#library-discover" class="notes-button">添加题目</a></div>
+    </header>
     <nav class="task-navigation" aria-label="准备与复习"><a href="/plans">准备计划</a><a href="/revision">复习任务</a><a href="/notes">复习笔记</a><a href="/library" aria-current="page">我的题单</a></nav>
-    <section class="notes-intro board-intro page-heading" aria-labelledby="library-title">
-      <div><h1 id="library-title">我的题单</h1></div>
-      <div><p class="sec-lead">收藏题目、整理复习进度，按主题再练一次。</p><p class="notes-boundary">选择当前页题目，一次收藏或整理多道。</p><a href="#library-discover" class="link-arrow">从题库挑选几道 ↗</a></div>
-    </section>
     <!-- 身份检查：未登录或账户失效时隐藏题单，不把个人内容留在页面。 -->
     <p id="library-loading" class="report-loading" role="status">正在读取账户与题单…</p>
     <p id="library-error" class="notes-alert" role="alert"></p>

@@ -3,31 +3,29 @@ import { ChatPanel, QingMark } from './ChatPanel';
 import { Conversation } from './types';
 import { useAssistant } from './useAssistant';
 import { LoginPrompt } from './LoginPrompt';
+import { AssistantActivity, Recommendation, Recommendations } from './AssistantPatterns';
 
 const MYSQL_EXAMPLE =
   '帮我找一道 Java 后端的 MySQL 索引题，说明 B+ 树和哈希索引的区别，并给我一个练习方式。';
 
-const STARTERS = [
+const STARTERS: Recommendation[] = [
   {
-    icon: '01',
     title: '把知识讲明白',
     description: '从原理、例子到使用边界',
     prompt: '我想理解这个方向常见问题的核心原理，帮我找一道题并讲讲回答思路。',
   },
   {
-    icon: '02',
     title: '让回答更有条理',
     description: '理清背景、行动和具体证据',
     prompt: '面试时总是回答得很散，怎样把经历说得清楚、有重点？请给我一个练习方法。',
   },
   {
-    icon: '03',
     title: '安排下一步练习',
     description: '把准备拆成今天能做的小事',
     prompt: '我今天有15分钟准备面试，请结合这个方向的题库给我安排练习步骤。',
   },
   {
-    icon: '04',
+    position: 'english_interview',
     title: '试试英语表达',
     description: '把经历说成自然的英文',
     prompt:
@@ -65,9 +63,10 @@ export function AssistantApp() {
     if (operation && (await chat.manage(operation.action, operation.item, title)))
       dialog.current?.close();
   }
-  function starter(prompt: string, english = false) {
-    if (english && !chat.current) chat.setPosition('english_interview');
-    chat.setDraft(prompt);
+  function starter(item: Recommendation) {
+    if (item.position && !chat.current && chat.roles[item.position])
+      chat.setPosition(item.position);
+    chat.setDraft(item.prompt);
     textarea.current?.focus();
   }
   if (!chat.identity)
@@ -82,9 +81,7 @@ export function AssistantApp() {
       <aside className="qing-sidebar" aria-label="对话管理">
         <a className="qing-sidebar-brand" href="/assistant">
           <QingMark small />
-          <span>
-            小青<span>你的面试准备搭子</span>
-          </span>
+          <span>小青</span>
         </a>
         <button className="qing-new" type="button" onClick={chat.reset} disabled={chat.busy}>
           <span aria-hidden="true">＋</span>新建对话
@@ -155,8 +152,7 @@ export function AssistantApp() {
           )}
         </div>
         <div className="qing-sidebar-bottom">
-          <span className="qing-live-dot" />
-          从提问，到下一次进步。<a href="/guide">了解青栈</a>
+          <a href="/guide#qing-guide">小青使用指南</a>
         </div>
       </aside>
       <section className="qing-main" aria-labelledby="qing-page-title">
@@ -182,41 +178,17 @@ export function AssistantApp() {
         </header>
         {!chat.messages.length ? (
           <div className="qing-welcome">
-            <div className="qing-welcome-mark">
-              <QingMark />
-            </div>
             <h2>想准备哪一类面试题？</h2>
             <p className="qing-welcome-lead">
               选一个话题开始，也可以请小青查找题库、梳理知识点或帮你组织项目经历。
             </p>
-            <div className="qing-starters">
-              {STARTERS.map((item) => (
-                <button
-                  type="button"
-                  key={item.icon}
-                  onClick={() => starter(item.prompt, item.icon === '04')}
-                  disabled={chat.busy}
-                >
-                  <strong>{item.title}</strong>
-                  <small>{item.description}</small>
-                </button>
-              ))}
-            </div>
+            <Recommendations items={STARTERS} disabled={chat.busy} onSelect={starter} />
           </div>
         ) : (
           <ChatPanel messages={chat.messages} busy={chat.busy} />
         )}
         <div className="qing-compose-area">
-          {chat.stage && (
-            <p className="qing-stage" role="status">
-              <span className="qing-stage-dots" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-              {chat.stage}
-            </p>
-          )}
+          <AssistantActivity stage={chat.stage} />
           {chat.error && (
             <div className="qing-error" role="alert">
               <p>{chat.error}</p>

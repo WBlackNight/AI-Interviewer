@@ -6,11 +6,29 @@ from app.domain import PlanItem
 from app.models.entities import Interview, ResourceOwner
 from app.repositories import get_interview
 from app.schemas import InterviewCreateResponse
-from app.score_origin import question_version
+from app.score_origin import SCORING_PROFILE_FIELDS, question_version
 from app.security import has_access
 from app.services.accounts import lock_account
 from app.services.interviews import save_interview
 from app.services.report import build_report
+
+
+def compare_attempts(original, current):
+    """Compare matching rubric points, and compare scores only under matching scoring profiles."""
+    if current is None:
+        return {"score_delta": None, "new_points": []}
+    before, after = original["scoring_origin"], current["scoring_origin"]
+    same_question = bool(before.get("question_version") and
+                         before["question_version"] == after.get("question_version"))
+    skipped = any(origin.get("scorer_version") == "explicit-skip-v1" for origin in (before, after))
+    same_scoring = (same_question and not skipped and before["source"] != "unknown"
+                    and before.get("scorer_version")
+                    and all(before[field] == after[field] for field in SCORING_PROFILE_FIELDS))
+    previous_missed = set(original["key_points_missed"])
+    new_points = (list(dict.fromkeys(point for point in current["key_points_hit"] if point in previous_missed))
+                  if same_question and not skipped else [])
+    return {"score_delta": round(current["score"] - original["score"], 1) if same_scoring else None,
+            "new_points": new_points}
 
 
 def enrich_retry_report(db, interview, report, tree, bank, token):
@@ -36,7 +54,7 @@ def enrich_retry_report(db, interview, report, tree, bank, token):
                                 if row["question_id"] == question_id and row["probe_depth"] == 0), None)
                 if original and (not current or original["content"] == current["content"]):
                     report["retry_comparison"] = {"source_interview_id": source_id,
-                        "original": original, "current": current}
+                        "original": original, "current": current, **compare_attempts(original, current)}
     return report
 
 

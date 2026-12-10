@@ -19,7 +19,7 @@
 .realtime-stage .note-actions > button { flex: 1 1 150px; }
 .realtime-stage #rt-end { border-color: #b87459; color: #813c29; background: #fff6f2; }
 .realtime-page[data-immersive="true"] > .nav,
-.realtime-page[data-immersive="true"] .voice-intro,
+.realtime-page[data-immersive="true"] .page-header--scene,
 .realtime-page[data-immersive="true"] .practice-modes,
 .realtime-page[data-immersive="true"] > .site-foot { display: none; }
 .realtime-page[data-immersive="true"] { background: #e9efeb; }

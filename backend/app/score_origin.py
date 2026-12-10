@@ -6,6 +6,8 @@ import json
 from app.domain import Question, ScoreOrigin
 
 SOURCES = ("heuristic", "llm", "heuristic_fallback", "unknown")
+SCORING_PROFILE_FIELDS = ("source", "scorer_version", "model", "prompt_version", "prompt_digest",
+                          "config_version", "fallback_reason", "sandbox_applied")
 
 
 def question_version(question: Question) -> str:

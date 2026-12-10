@@ -12,14 +12,15 @@
 <body class="notes-page">
   <a class="skip" href="#library-main">跳到主要内容</a>
   <header class="nav"><div class="container notes-nav">
-    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span><span class="brand-en">QINGZHAN</span></a>
+    <a class="brand" href="/" aria-label="青栈首页"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5h20v14H13l-6 5v-5H4zM9 10h10M9 14h6"/></svg><span class="brand-mark">青栈</span></a>
     <!-- @workspace-navigation -->
   </div></header>
   <main id="library-main" class="container notes-main board-main">
-    <section class="notes-intro board-intro page-heading" aria-labelledby="library-title">
-      <div><h1 id="library-title">我的题单</h1></div>
-      <div><p class="sec-lead">收藏题目、整理复习进度，按主题再练一次。</p><p class="notes-boundary">选择当前页题目，一次收藏或整理多道。</p><a href="#library-discover" class="link-arrow">从题库挑选几道 ↗</a></div>
-    </section>
+    <header class="page-header" aria-labelledby="library-title">
+      <div class="page-header-copy"><h1 id="library-title">我的题单</h1><p>收藏题目，按主题整理和复练。</p></div>
+      <div class="page-header-actions"><!-- @onboarding-launcher --><a href="#library-discover" class="notes-button">添加题目</a></div>
+    </header>
+    <!-- @task-navigation -->
     <!-- 身份检查：未登录或账户失效时隐藏题单，不把个人内容留在页面。 -->
     <p id="library-loading" class="report-loading" role="status">正在读取账户与题单…</p>
     <p id="library-error" class="notes-alert" role="alert"></p>

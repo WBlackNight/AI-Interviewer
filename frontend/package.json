@@ -16,6 +16,7 @@
     "format:check": "prettier --check \"{assistant,studio,shared,widget,admin}/**/*.{ts,tsx}\" vite.config.mjs tsconfig.web.json prettier.config.mjs ../tools/build_frontend.mjs ../tools/start_web.mjs ../ui/styles/97-assistant.css ../ui/styles/98-react-practice.css ../ui/styles/99-qing-pet.css ../ui/styles/91-avatar-dialog.css ../ui/styles/100-admin.css"
   },
   "dependencies": {
+    "motion": "15.0.2",
     "next": "15.5.29",
     "react": "18.3.1",
     "react-dom": "18.3.1"

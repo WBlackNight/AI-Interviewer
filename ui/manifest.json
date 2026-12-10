@@ -21,7 +21,8 @@
     "104-account-entry.css",
     "105-onboarding.css",
     "106-ui-rhythm.css",
-    "108-workspace-refresh.css"
+    "108-workspace-refresh.css",
+    "109-affect-patterns.css"
   ],
   "images": ["login-bamboo.webp"],
   "shared_scripts": [
@@ -288,7 +289,7 @@
       "route": null,
       "template": "report.html",
       "script": "report.js",
-      "javascript_budget": 24000,
+      "javascript_budget": 26000,
       "workspace_navigation": false
     },
     {

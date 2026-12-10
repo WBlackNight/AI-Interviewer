@@ -6,7 +6,7 @@
 .admin-layout {
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
-  gap: 28px;
+  gap: var(--space-6);
   align-items: start;
 }
 .admin-layout .sr-only {
@@ -21,10 +21,9 @@
   position: sticky;
   top: 80px;
   padding: 20px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: var(--surface-rest);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--workspace-radius);
+  background: var(--card);
 }
 .admin-sidebar-heading {
   display: flex;
@@ -32,27 +31,9 @@
   gap: 10px;
   padding: 0 8px 24px;
 }
-.admin-workspace-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: 13px;
-  color: #fff;
-  background: var(--sage-deep);
-  font: 600 20px var(--serif);
-}
 .admin-sidebar-heading strong {
   display: block;
   font-size: 15px;
-}
-.admin-sidebar-heading small {
-  display: block;
-  margin-top: 3px;
-  font: 10px var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--ink-2);
 }
 .admin-side-links {
   display: grid;
@@ -65,19 +46,22 @@
   padding: 12px;
   min-height: 46px;
   border-radius: 12px;
+  border-inline-start: 3px solid transparent;
   text-decoration: none;
   font-size: 14px;
   color: var(--ink-2);
   transition:
-    color var(--t-fast),
-    background-color var(--t-fast);
+    color var(--t-fast) var(--ease-state),
+    background-color var(--t-fast) var(--ease-state),
+    border-color var(--t-fast) var(--ease-state);
 }
 .admin-side-links > a[aria-current] {
   color: var(--sage-deep);
   background: var(--mint);
+  border-inline-start-color: var(--sage-deep);
   font-weight: 600;
 }
-.admin-side-links > a:hover {
+.admin-side-links > a:is(:hover, :focus-visible):not([aria-current]) {
   background: #f0f6f2;
   color: var(--sage-deep);
 }
@@ -191,15 +175,16 @@
   padding: 20px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--workspace-radius);
   text-decoration: none;
   box-shadow: var(--surface-rest);
   transition:
     border-color var(--t-fast),
     box-shadow var(--t-fast);
 }
-.admin-metrics > a:hover {
-  border-color: #a0c0aa;
+.admin-metrics > a:is(:hover, :focus-visible) {
+  border-color: var(--control-border);
+  background: var(--paper-2);
   box-shadow: var(--surface-shadow);
 }
 .admin-metrics > a > div {
@@ -216,8 +201,9 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #edf5ee;
-  color: #4b7b5e;
+  background: var(--mint);
+  color: var(--sage-deep);
+  flex-shrink: 0;
 }
 .admin-metrics > a > strong {
   display: block;
@@ -749,6 +735,11 @@
 .admin-loading {
   margin-top: 28px;
 }
+.admin-loading > p {
+  margin-bottom: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
 .admin-skeleton-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -756,9 +747,9 @@
 }
 .admin-skeleton-metrics > div,
 .admin-skeleton-panel {
-  background: #e7efe8;
-  border-radius: 18px;
-  animation: admin-loading 1.6s ease-in-out infinite alternate;
+  background-color: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--workspace-radius);
 }
 .admin-skeleton-metrics > div {
   height: 150px;
@@ -766,11 +757,6 @@
 .admin-skeleton-panel {
   height: 280px;
   margin-top: 24px;
-}
-@keyframes admin-loading {
-  to {
-    opacity: 0.5;
-  }
 }
 .admin-detail {
   width: min(640px, calc(100vw - 32px));
@@ -857,7 +843,8 @@
     grid-template-columns: 190px minmax(0, 1fr);
     gap: 20px;
   }
-  .admin-metrics {
+  .admin-metrics,
+  .admin-skeleton-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .admin-chart-grid,
@@ -895,8 +882,8 @@
     display: grid;
     place-items: center;
     margin-left: auto;
-    width: 40px;
-    height: 40px;
+    width: var(--control-size);
+    height: var(--control-size);
     border: 1px solid var(--line);
     background: #fff;
     color: var(--sage-deep);
@@ -989,15 +976,6 @@
   .admin-status-chart {
     grid-template-columns: 120px minmax(0, 1fr);
     gap: 14px;
-  }
-  .admin-skeleton-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .admin-skeleton-metrics > div,
-  .admin-skeleton-panel {
-    animation: none;
   }
 }
 .admin-review {
